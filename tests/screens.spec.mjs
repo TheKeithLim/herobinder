@@ -1,6 +1,6 @@
 // Every main screen opens without errors and fits its width.
 import { test, expect } from "@playwright/test";
-import { PHONE, trackErrors, startHero, go, view } from "./helpers.mjs";
+import { CHARS, PHONE, trackErrors, startHero, go, view } from "./helpers.mjs";
 
 const screens = (id) => [
   ["Home", "#/"],
@@ -162,6 +162,60 @@ test("Actions are split into Attack, Bonus action and Reaction, and All actions 
   await all.getByText("All actions").click();
   for (const a of ["Attack", "Grapple", "Shove", "Dash", "Disengage", "Dodge", "Help", "Hide", "Ready", "Search", "Use an Object"])
     await expect(all.getByText(a, { exact: true })).toBeVisible();
+});
+
+const SMITE =
+  "Use after you hit with a melee weapon. Costs no action. Spend a spell slot: +2d8 radiant damage, +1d8 for each slot level above 1st (5d8 at most), +1d8 against undead or fiends.";
+// Change the hero in storage, then open its sheet again.
+const reopen = async (page, id, patch) => {
+  await page.evaluate(
+    ([k, id, patch]) => {
+      const cs = JSON.parse(localStorage.getItem(k));
+      Object.assign(cs.find((c) => c.id === id), patch);
+      localStorage.setItem(k, JSON.stringify(cs));
+    },
+    [CHARS, id, patch],
+  );
+  await page.goto(`./#/sheet/${id}`);
+  await page.reload();
+  await expect(page.locator(".act-action .cf-card").first()).toBeVisible();
+};
+
+test("Divine Smite is listed after a paladin's weapon attacks, with a note to use it after a hit", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const id = await startHero(page, "Champion Fighter"),
+    smite = page.locator(".cf-colact .cf-card").filter({ has: page.locator(".nm", { hasText: "Divine Smite" }) }),
+    rogue = { classId: "rogue", subclassId: null, level: 3, hpRolls: [] },
+    paladin = (level) => ({ classId: "paladin", subclassId: null, level, hpRolls: [] });
+  await reopen(page, id, { classId: "paladin", subclassId: null, level: 1, choices: {}, multiclass: [] });
+  await expect(page.locator(".act-action")).toContainText("Divine Sense"); // it is a paladin
+  await expect(smite).toHaveCount(0);
+
+  await reopen(page, id, { level: 2 });
+  await expect(smite).toHaveCount(1);
+  await expect(smite.locator("small")).toHaveText("Paladin");
+  await expect(smite.locator(".meta")).toHaveText(SMITE);
+  await expect(smite.locator("button")).toHaveCount(0);
+  // After every weapon attack, before the features that take an action; nowhere else.
+  const cards = await page.locator(".act-action .cf-card").evaluateAll((els) => els.map((e) => (e.classList.contains("atk") ? "attack" : e.querySelector(".nm").firstChild.textContent)));
+  const at = cards.indexOf("Divine Smite");
+  expect(at).toBeGreaterThan(0);
+  expect(cards.slice(0, at).every((c) => c === "attack")).toBe(true);
+  expect(cards.slice(at + 1)).not.toContain("attack");
+  expect(cards.slice(at + 1)).toContain("Divine Sense");
+
+  // No weapons at all; higher levels, where Improved Divine Smite needs no card of its own.
+  await reopen(page, id, { level: 11, equipmentMode: "gold", equipment: {}, purchases: {}, extraItems: {} });
+  await expect(page.locator(".act-action .cf-card.atk .nm")).toHaveText(["Unarmed strike"]);
+  await expect(smite).toHaveCount(1);
+
+  // Several classes: only the paladin levels count.
+  await reopen(page, id, { classId: "fighter", level: 6, multiclass: [paladin(1)] });
+  await expect(smite).toHaveCount(0);
+  await reopen(page, id, { level: 7, multiclass: [paladin(2)] });
+  await expect(smite).toHaveCount(1);
+  await reopen(page, id, { level: 20, multiclass: [rogue] });
+  await expect(smite).toHaveCount(0);
 });
 
 test("tooltips are readable in dark mode", async ({ browser }) => {

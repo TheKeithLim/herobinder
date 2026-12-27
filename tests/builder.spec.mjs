@@ -272,6 +272,29 @@ test("paper sheet page 1 matches the play sheet: skills by ability, save and ski
   expect(await bar.evaluate((e) => getComputedStyle(e).color)).toBe("rgb(255, 255, 255)");
 });
 
+test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still fits one sheet", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.waitForURL(/#\/build\//);
+  const id = (await storage(page, CHARS))[0].id;
+  const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
+  for (const [classId, level, n] of [["paladin", 1, 0], ["paladin", 2, 1], ["paladin", 20, 1], ["fighter", 20, 0]]) {
+    await page.evaluate(([k, p]) => {
+      const cs = JSON.parse(localStorage.getItem(k));
+      Object.assign(cs[0], p);
+      localStorage.setItem(k, JSON.stringify(cs));
+    }, [CHARS, { classId, level, subclassId: null, choices: {} }]);
+    await page.goto(`./#/print/${id}`);
+    await page.reload();
+    await expect(attacks).toHaveCount(1);
+    const line = attacks.locator("p", { hasText: "Divine Smite:" });
+    await expect(line, `${classId} ${level}`).toHaveCount(n);
+    if (n) await expect(line).toContainText("Use after you hit with a melee weapon. Costs no action.");
+    const h = await page.locator('section.pp[aria-label="Page 1"], section.pp[aria-label="Page 2"]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(h[0], `${classId} ${level} page height`).toBe(h[1]);
+  }
+});
+
 test("paper sheet: white pages, A4 by default, no Save ink, Notes under Equipment", async ({ page }) => {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.27 — 2026-12-27
+
+### Divine Smite with a paladin's attacks
+- From paladin level 2, the Play sheet lists Divine Smite after your weapon attacks, with a note to use it after you hit. The paper sheet has the same note under Attacks.
+
 ## v1.26 — 2026-12-26
 
 ### Undo with two devices open

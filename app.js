@@ -28430,6 +28430,11 @@ function gj({ c: n, d: o, tips: u }) {
                         " attacks each time you take the Attack action.",
                       ],
                     }),
+                  cfSmite(o) &&
+                    l.jsxs("p", {
+                      className: "pp-small",
+                      children: [l.jsx("b", { children: "Divine Smite:" }), " ", cfSmite(o)],
+                    }),
                   l.jsx(Pl, {
                     show: u,
                     children:
@@ -43022,7 +43027,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.26 · part of ",
+          "Herobinder v1.27 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -45729,6 +45734,13 @@ function cfActFeats(m) {
   }
   return feats;
 }
+// Divine Smite is part of a hit, not an action, so it isn't in cfActFeats: it goes with
+// the weapon attacks. The note, for a hero who has it (m.features stops at their level).
+function cfSmite(m) {
+  return m.features.some((f) => f.srd?.id === "divine-smite" && f.srd.cls === "paladin")
+    ? "Use after you hit with a melee weapon. Costs no action. Spend a spell slot: +2d8 radiant damage, +1d8 for each slot level above 1st (5d8 at most), +1d8 against undead or fiends."
+    : null;
+}
 // Racial and class notes about saving throws, e.g. Dwarven Resilience.
 function cfSaveNotes(m) {
   return [...m.traits, ...m.features]
@@ -45758,6 +45770,7 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
       } catch {}
     },
     feats = cfActFeats(m),
+    smite = cfSmite(m),
     cfRoller = pr(),
     cfNote = (t) => cfRoller?.note(t);
   const fcards = (b) =>
@@ -45851,6 +45864,7 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
             `atk-${a.name}`,
           );
         }),
+        smite && l.jsx(CfCard, { title: "Divine Smite", sub: "Paladin", meta: smite, kind: "feat" }, "divine-smite"),
         ...fcards("action"),
         ...cfRaceSpellCards(m, play, setPlay, "action", cfNote),
       ),
