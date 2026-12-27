@@ -318,6 +318,9 @@ main {
   background: var(--accent);
   color: #fff;
 }
+.seg .term-btn {
+  color: inherit;
+}
 .seg.small button {
   padding: 0.25em 0.8em;
   min-height: 32px;
@@ -5455,6 +5458,9 @@ html[data-theme="light"] body:has(.sheet) {
   font-weight: 700;
   font-size: 0.8rem;
   color: var(--brass);
+}
+.selected .cf-syn {
+  color: var(--ink);
 }
 .rail-count {
   background: transparent !important;

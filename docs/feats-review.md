@@ -5,7 +5,6 @@ They follow the 2014 Player's Handbook with its errata and were written from mem
 nothing here has been compared with the book yet. The page numbers are the ones the app had already.
 
 - **Doubt** (22): a rule the writer wasn't sure of, or left out on purpose.
-- **App differs** (22): where the app's summary, calculation or Actions note says something else. The app hasn't been changed.
 
 A test keeps these texts the same as the app's. Correct a text in both places.
 
@@ -23,8 +22,6 @@ A test keeps these texts the same as the app's. Correct a text in both places.
 - A creature you can’t see gets no advantage on its attack rolls against you for being unseen.
 
 > **Doubt:** The last benefit follows the errata as I remember them (“unseen by you”). The first printing said “hidden from you”, which covers less.
->
-> **App differs:** The summary says “hidden attackers”, as in the first printing. An attacker can be unseen without hiding, for instance when it’s invisible.
 
 ## Athlete (p. 165)
 
@@ -38,8 +35,6 @@ A test keeps these texts the same as the app's. Correct a text in both places.
 - When you take the Dash action on your turn, you can use a bonus action to make one melee weapon attack or to shove a creature.
 - If you moved at least 10 feet in a straight line right before that bonus action, it’s stronger. The attack deals 5 extra damage if it hits, or the shove pushes the target up to 10 feet away if it succeeds.
 
-> **App differs:** The summary gives +5 damage for the attack but leaves out what the run-up does for a shove (up to 10 feet).
-
 ## Crossbow Expert (p. 165)
 
 - You ignore the loading property of crossbows you’re proficient with, so you can fire one more than once when you have several attacks.
@@ -49,8 +44,6 @@ A test keeps these texts the same as the app's. Correct a text in both places.
 > **Doubt:** The first printing said “a loaded hand crossbow you are holding”. I believe the errata took out “loaded”, and left it out.
 >
 > **Doubt:** The hand crossbow has the ammunition property, so loading it still takes a free hand. That isn’t part of the feat’s own text, so I left it out.
->
-> **App differs:** The summary says “after attacking”. It takes the Attack action and an attack with a one-handed weapon, so not a heavy or light crossbow.
 
 ## Defensive Duelist (p. 165)
 
@@ -58,15 +51,11 @@ Prerequisite: Dexterity 13 or higher
 
 - When a creature hits you with a melee attack while you’re wielding a finesse weapon you’re proficient with, you can use your reaction to add your proficiency bonus to your AC. It counts for that one attack and can turn the hit into a miss.
 
-> **App differs:** The summary leaves out that you have to be proficient with the finesse weapon.
-
 ## Dual Wielder (p. 165)
 
 - With a melee weapon in each hand, you have +1 to AC.
 - You can fight with two weapons even when the one-handed melee weapons you hold aren’t light.
 - Whenever you could draw or stow a single one-handed weapon, you can do it with two.
-
-> **App differs:** The sheet doesn’t add the +1 AC: nothing in the calculation uses this feat.
 
 ## Dungeon Delver (p. 166)
 
@@ -76,10 +65,6 @@ Prerequisite: Dexterity 13 or higher
 - Travel: at a fast pace, your passive Wisdom (Perception) score doesn’t take the usual −5.
 
 > **Doubt:** The last benefit: I believe the errata replaced “search for traps at a normal pace” with the fast-pace rule. I’m fairly sure, not certain. If the book you use has the older rule, the last line should be: “Travel: you can look for traps at a normal pace, not only at a slow one.”
->
-> **App differs:** The summary says advantage “to spot traps”. As I remember it, the checks are for secret doors; for traps it’s only the saving throws.
->
-> **App differs:** The summary has the first printing’s “search for traps at normal pace”.
 
 ## Durable (p. 166)
 
@@ -87,8 +72,6 @@ Prerequisite: Dexterity 13 or higher
 - When you roll a hit die to regain hit points, the least you can regain from that roll is twice your Constitution modifier, and never less than 2.
 
 > **Doubt:** Whether the minimum applies to each die separately. I wrote “from that roll”.
->
-> **App differs:** The summary leaves out the minimum of 2.
 
 ## Elemental Adept (p. 166)
 
@@ -100,24 +83,16 @@ Prerequisite: The ability to cast at least one spell
 - You can take this feat again later, but each time for another damage type.
 
 > **Doubt:** “Immunity still does” is a clarification of mine: the feat names only resistance.
->
-> **App differs:** Someone who takes this feat twice can pick the same damage type both times, without a warning.
 
 ## Great Weapon Master (p. 167)
 
 - When you score a critical hit with a melee weapon on your turn, or bring a creature to 0 hit points with one, you can make one melee weapon attack as a bonus action that turn.
 - Before you make a melee attack with a heavy weapon you’re proficient with, you can choose to take −5 to the attack roll. If the attack hits, it deals 10 extra damage.
 
-> **App differs:** The summary and the Actions note don’t say that the critical hit or kill has to happen on your own turn.
->
-> **App differs:** The summary leaves out that the −5/+10 needs proficiency with the heavy weapon.
-
 ## Healer (p. 167)
 
 - When you use a healer’s kit to stabilize a dying creature, it also regains 1 hit point.
 - As an action, you can spend one use of a healer’s kit on a creature. It regains 1d6 + 4 hit points, plus as many as its maximum number of hit dice. It can’t regain hit points from this feat again until it finishes a short or long rest.
-
-> **App differs:** The summary and the Actions note say “its number of hit dice”: it’s the maximum number, not how many are left.
 
 ## Heavily Armored (p. 167)
 
@@ -143,8 +118,6 @@ Prerequisite: Charisma 13 or higher
 - Each has to be able to see or hear you, and to understand you.
 - Each gains temporary hit points equal to your level + your Charisma modifier.
 - A creature can’t gain temporary hit points from this feat again until it finishes a short or long rest.
-
-> **App differs:** The summary leaves out the limit of once per short or long rest for each creature, the 30 feet, and that you can include yourself (it says “allies”).
 
 ## Keen Mind (p. 167)
 
@@ -181,8 +154,6 @@ Prerequisite: Charisma 13 or higher
 - If you damage a creature while it concentrates on a spell, it makes its saving throw to keep concentration with disadvantage.
 - When the caster of a spell is within 5 feet of you, you have advantage on your saving throws against that spell.
 
-> **App differs:** The summary says “when you hit”; the rule is about damaging the creature. In play that’s rarely different.
-
 ## Magic Initiate (p. 168)
 
 - Choose a class: bard, cleric, druid, sorcerer, warlock or wizard. You learn two cantrips of your choice from its spell list.
@@ -206,8 +177,6 @@ Prerequisite: Proficiency with medium armor
 - Wearing medium armor doesn’t give you disadvantage on Dexterity (Stealth) checks.
 - In medium armor you can add up to 3 from your Dexterity modifier to your AC instead of 2. That takes a Dexterity of 16 or higher.
 
-> **App differs:** The Stealth note on the sheet still says “Disadvantage” for a hero with this feat in medium armor such as half plate.
-
 ## Mobile (p. 168)
 
 - Your speed goes up by 10 feet.
@@ -228,8 +197,6 @@ Prerequisite: Proficiency with light armor
 - When an attack targets your mount, you can make it target you instead.
 - When your mount makes a Dexterity saving throw to take half damage from an effect, it takes no damage if it succeeds and half if it fails.
 
-> **App differs:** The summary says “smaller unmounted foes”: the size is compared with your mount, not with you, and the advantage is for melee attacks only.
-
 ## Observant (p. 168)
 
 - Ability increase: Intelligence or Wisdom goes up by 1, up to 20.
@@ -242,8 +209,6 @@ Prerequisite: Proficiency with light armor
 - While you’re wielding a glaive, halberd, pike, quarterstaff or spear, other creatures provoke an opportunity attack from you when they enter the reach you have with that weapon.
 
 > **Doubt:** Spears for both benefits, and the pike for the second only: that follows the errata as I remember them and matches what the app already says.
->
-> **App differs:** The Actions note leaves out that you must have attacked with only that weapon.
 
 ## Resilient (p. 168)
 
@@ -276,8 +241,6 @@ Prerequisite: Intelligence or Wisdom 13 or higher
 - The Disengage action doesn’t help against you: a creature that leaves your reach still provokes an opportunity attack.
 - When a creature within 5 feet of you attacks a target other than you, you can use your reaction to make a melee weapon attack against the attacker. This doesn’t work if the target has this feat too.
 
-> **App differs:** The Actions note leaves out the exception for a target that also has Sentinel.
-
 ## Sharpshooter (p. 170)
 
 - At long range you make ranged weapon attacks without the usual disadvantage.
@@ -287,8 +250,6 @@ Prerequisite: Intelligence or Wisdom 13 or higher
 > **Doubt:** “Total cover still does” is a clarification of mine: the feat names only the two lesser kinds.
 >
 > **Doubt:** The −5/+10 needs a ranged weapon, so it doesn’t work with a thrown melee weapon such as a dagger or handaxe. The text says “with a ranged weapon” and doesn’t explain it.
->
-> **App differs:** The summary leaves out that the −5/+10 needs proficiency with the ranged weapon.
 
 ## Shield Master (p. 170)
 
@@ -298,14 +259,10 @@ Prerequisite: Intelligence or Wisdom 13 or higher
 - When an effect lets you make a Dexterity saving throw to take half damage and you succeed, you can use your reaction to take no damage instead.
 
 > **Doubt:** Whether you can shove before you attack. The official answer has changed over the years; the text only says that you need the Attack action.
->
-> **App differs:** The summary leaves out that the bonus to the saving throw is only for effects that target you alone, so it doesn’t help against a fireball that catches others too.
 
 ## Skilled (p. 170)
 
 - You gain proficiency in any mix of three skills or tools of your choice.
-
-> **App differs:** The app offers and counts only skills. By the rule, any of the three can be a tool.
 
 ## Skulker (p. 170)
 
@@ -335,8 +292,6 @@ Prerequisite: The ability to cast at least one spell
 - When you hit a creature with an unarmed strike or an improvised weapon on your turn, you can use a bonus action to try to grapple it.
 
 > **Doubt:** The first printing also gave proficiency with unarmed strikes. The errata made everyone proficient with those, so I left it out.
->
-> **App differs:** The summary doesn’t say that the hit has to be with an unarmed strike or an improvised weapon.
 
 ## Tough (p. 170)
 

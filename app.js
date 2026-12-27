@@ -21959,7 +21959,7 @@ const r0 = {
       name: "Alert",
       page: 165,
       summary:
-        "+5 to initiative, you can’t be surprised while conscious, and hidden attackers don’t get advantage against you.",
+        "+5 to initiative, you can’t be surprised while conscious, and attackers you can’t see don’t get advantage against you.",
     },
     {
       id: "athlete",
@@ -21975,7 +21975,7 @@ const r0 = {
       name: "Charger",
       page: 165,
       summary:
-        "After you Dash, use a bonus action to make one melee attack (+5 damage) or shove, if you moved 10 ft. straight first.",
+        "After you Dash, use a bonus action to make one melee weapon attack or shove. If you moved 10 ft. straight first: +5 damage, or push 10 ft.",
     },
     {
       id: "crossbow-expert",
@@ -21983,7 +21983,7 @@ const r0 = {
       name: "Crossbow Expert",
       page: 165,
       summary:
-        "Ignore the loading property of crossbows, no disadvantage shooting in melee, and fire a hand crossbow as a bonus action after attacking.",
+        "Ignore the loading property of crossbows, no disadvantage shooting in melee, and fire a hand crossbow as a bonus action after you use the Attack action with a one-handed weapon.",
     },
     {
       id: "defensive-duelist",
@@ -21992,7 +21992,7 @@ const r0 = {
       page: 165,
       prereq: { abilities: ["dex"], text: "Dexterity 13 or higher" },
       summary:
-        "Reaction while wielding a finesse weapon: add your proficiency bonus to AC against one melee attack.",
+        "Reaction while wielding a finesse weapon you’re proficient with: add your proficiency bonus to AC against one melee attack.",
     },
     {
       id: "dual-wielder",
@@ -22006,7 +22006,7 @@ const r0 = {
       name: "Dungeon Delver",
       page: 166,
       summary:
-        "Advantage to spot and save against traps, resistance to trap damage, and search for traps at normal pace.",
+        "Advantage to find secret doors and on saves against traps, resistance to trap damage, and no −5 to passive Perception at a fast pace.",
     },
     {
       id: "durable",
@@ -22014,7 +22014,7 @@ const r0 = {
       page: 166,
       half: ["con"],
       summary:
-        "When you roll a hit die to heal, you regain at least twice your Constitution modifier.",
+        "When you roll a hit die to heal, you regain at least twice your Constitution modifier (minimum 2).",
     },
     {
       id: "elemental-adept",
@@ -22056,22 +22056,22 @@ const r0 = {
     {
       id: "great-weapon-master",
       use: {
-        bonus: "After a melee weapon critical hit, or when you drop a creature to 0 HP with one, make one melee weapon attack.",
+        bonus: "On your turn, after a melee weapon critical hit or when you drop a creature to 0 HP with one, make one melee weapon attack.",
       },
       name: "Great Weapon Master",
       page: 167,
       summary:
-        "After a melee critical or a kill, make a bonus-action attack. With a heavy weapon you may take −5 to hit for +10 damage.",
+        "After a melee critical or a kill on your turn, make a bonus-action attack. With a heavy weapon you’re proficient with, you may take −5 to hit for +10 damage.",
     },
     {
       id: "healer",
       use: {
-        action: "Spend one use of a healer’s kit: a creature regains 1d6 + 4 + its number of hit dice in HP, once per rest.",
+        action: "Spend one use of a healer’s kit: a creature regains 1d6 + 4 + its maximum number of hit dice in HP, once per rest.",
       },
       name: "Healer",
       page: 167,
       summary:
-        "A healer’s kit stabilizes a creature and gives it 1 HP, or heals 1d6 + 4 + its number of hit dice once per rest.",
+        "A healer’s kit stabilizes a creature and gives it 1 HP, or heals 1d6 + 4 + its maximum number of hit dice once per rest.",
     },
     {
       id: "heavily-armored",
@@ -22097,7 +22097,7 @@ const r0 = {
       page: 167,
       prereq: { abilities: ["cha"], text: "Charisma 13 or higher" },
       summary:
-        "A 10-minute speech gives up to six allies temporary HP equal to your level + Charisma modifier.",
+        "A 10-minute speech gives up to six friendly creatures within 30 ft. (you too) temporary HP equal to your level + Charisma modifier, once per rest for each.",
     },
     {
       id: "keen-mind",
@@ -22146,7 +22146,7 @@ const r0 = {
       name: "Mage Slayer",
       page: 168,
       summary:
-        "Reaction attack against nearby casters, they have disadvantage keeping concentration when you hit, and advantage on saves against nearby spells.",
+        "Reaction attack against nearby casters, they have disadvantage keeping concentration when you damage them, and advantage on saves against nearby spells.",
     },
     {
       id: "magic-initiate",
@@ -22235,7 +22235,7 @@ const r0 = {
       name: "Mounted Combatant",
       page: 168,
       summary:
-        "While mounted: advantage against smaller unmounted foes, redirect attacks to yourself, and your mount gains evasion.",
+        "While mounted: advantage on melee attacks against unmounted creatures smaller than your mount, redirect attacks to yourself, and your mount gains evasion.",
     },
     {
       id: "observant",
@@ -22248,7 +22248,7 @@ const r0 = {
     {
       id: "polearm-master",
       use: {
-        bonus: "After you attack with a glaive, halberd, quarterstaff or spear, attack with its other end: 1d4 bludgeoning damage.",
+        bonus: "After you take the Attack action with only a glaive, halberd, quarterstaff or spear, attack with its other end: 1d4 bludgeoning damage.",
         reaction: "While you hold a glaive, halberd, pike, quarterstaff or spear: make an opportunity attack when a creature enters your reach.",
       },
       name: "Polearm Master",
@@ -22305,7 +22305,7 @@ const r0 = {
     {
       id: "sentinel",
       use: {
-        reaction: "When a creature within 5 ft. of you attacks someone else, make a melee weapon attack against it.",
+        reaction: "When a creature within 5 ft. of you attacks someone else who doesn’t have this feat, make a melee weapon attack against it.",
       },
       name: "Sentinel",
       page: 169,
@@ -22317,7 +22317,7 @@ const r0 = {
       name: "Sharpshooter",
       page: 170,
       summary:
-        "No disadvantage at long range, ignore half and three-quarters cover, and optionally take −5 to hit for +10 damage.",
+        "No disadvantage at long range, ignore half and three-quarters cover, and with a ranged weapon you’re proficient with, optionally take −5 to hit for +10 damage.",
     },
     {
       id: "shield-master",
@@ -22328,20 +22328,20 @@ const r0 = {
       name: "Shield Master",
       page: 170,
       summary:
-        "Shove with your shield as a bonus action, add its AC bonus to DEX saves, and avoid damage on successful DEX saves.",
+        "Shove with your shield as a bonus action, add its AC bonus to DEX saves against effects that target only you, and avoid damage on successful DEX saves.",
     },
     {
       id: "skilled",
       name: "Skilled",
       page: 170,
-      summary: "Gain proficiency in three skills of your choice.",
+      summary: "Gain proficiency in any mix of three skills or tools.",
       choices: [
         {
           id: "skills",
-          label: "Skilled: three skills",
+          label: "Skilled: three skills or tools",
           choose: 3,
-          effect: "skill",
-          source: { kind: "skills" },
+          effect: "skillOrTool",
+          source: { kind: "skillsOrTools" },
         },
       ],
     },
@@ -22390,7 +22390,7 @@ const r0 = {
       page: 170,
       half: ["str", "con"],
       summary:
-        "Proficiency with improvised weapons, unarmed strikes deal 1d4, and you can grapple as a bonus action after a hit.",
+        "Proficiency with improvised weapons, unarmed strikes deal 1d4, and you can grapple as a bonus action after you hit with either.",
     },
     {
       id: "tough",
@@ -25338,7 +25338,7 @@ const U0 = () => [
 function $0(n, o) {
   const u = [],
     c = (m, b) =>
-      ["skill", "expertise", "skillAndExpertise"].includes(m.effect)
+      ["skill", "expertise", "skillAndExpertise", "skillOrTool"].includes(m.effect)
         ? "skills"
         : b,
     d = (m, b, p, y = n.level) => {
@@ -25380,10 +25380,20 @@ function $0(n, o) {
     );
   }
   o.subrace && o.subrace.choices?.forEach((m) => d(m, o.subrace.name, "race"));
-  for (const m of hc(n, o))
+  const feats = hc(n, o);
+  for (const [i, m] of feats.entries())
     for (const b of L0(m))
       d(
-        b,
+        // Taken again, a feat offers only what the earlier ones left.
+        m.feat.repeatable
+          ? {
+              ...b,
+              exclusiveWith: feats
+                .slice(0, i)
+                .filter((x) => x.feat === m.feat)
+                .map((x) => b.id.replace(um(m.slot, ""), um(x.slot, ""))),
+            }
+          : b,
         `${m.feat.name} (feat, ${m.label})`,
         m.slot === "race" ? "race" : "feats",
       );
@@ -25487,6 +25497,7 @@ function Y0(n, o = Vs(n)) {
       (["skill", "skillAndExpertise"].includes(x.effect) && (d[C] ??= x.id),
         x.effect === "language" && (h[C] ??= x.id),
         x.effect === "tool" && (m[C] ??= x.id),
+        x.effect === "skillOrTool" && ((C in Ie ? d : m)[C] ??= x.id),
         x.effect === "cantrip" && (b[C] ??= x.id));
   }
   const p = {
@@ -25504,7 +25515,16 @@ function Y0(n, o = Vs(n)) {
   for (const x of Object.keys(d)) x in Ie && p.skills.add(x);
   const N = c.map(({ spec: x, source: j, step: C }) => {
     const A = n.choices[x.id] ?? [],
-      B = (g, T) => g[T] !== void 0 && g[T] !== x.id;
+      B = (g, T) => g[T] !== void 0 && g[T] !== x.id,
+      skills = (from) =>
+        from
+          .filter((g) => !u.skills.has(g) && !B(d, g))
+          .map((g) => ({
+            id: g,
+            name: Ie[g].name,
+            summary: `${je[Ie[g].ability]}. ${or[g].text}`,
+          })),
+      tools = (list) => list.filter((q) => !u.tools.has(q.id) && !B(m, q.id));
     let D = [];
     const k = x.source;
     switch (k.kind) {
@@ -25522,13 +25542,10 @@ function Y0(n, o = Vs(n)) {
         }
         break;
       case "skills":
-        D = (k.from ?? Ft)
-          .filter((g) => !u.skills.has(g) && !B(d, g))
-          .map((g) => ({
-            id: g,
-            name: Ie[g].name,
-            summary: `${je[Ie[g].ability]}. ${or[g].text}`,
-          }));
+        D = skills(k.from ?? Ft);
+        break;
+      case "skillsOrTools":
+        D = [...skills(Ft), ...tools(U0())];
         break;
       case "expertise":
         ((D = Ft.filter((g) => p.skills.has(g)).map((g) => ({
@@ -25554,14 +25571,14 @@ function Y0(n, o = Vs(n)) {
           k.category === "artisanOrInstrument"
             ? ["artisan", "instrument"]
             : [k.category];
-        D = (
+        D = tools(
           k.category === "any"
             ? U0()
             : St.filter((q) => g.includes(q.category)).map((q) => ({
                 id: q.id,
                 name: q.name,
-              }))
-        ).filter((q) => !u.tools.has(q.id) && !B(m, q.id));
+              })),
+        );
         break;
       }
       case "cantrips": {
@@ -25586,7 +25603,9 @@ function Y0(n, o = Vs(n)) {
     for (const C of j) {
       const B = `${o.cls && x.spec.id === `${o.cls.id}-skills` ? `${x.source} class` : x.source.replace(/ \d+ · /, " ")} (your pick)`;
       switch (
-        ((x.spec.effect === "skill" || x.spec.effect === "skillAndExpertise") &&
+        ((x.spec.effect === "skill" ||
+          x.spec.effect === "skillAndExpertise" ||
+          (x.spec.effect === "skillOrTool" && C in Ie)) &&
           y(`skill:${C}`, B),
         (x.spec.effect === "expertise" ||
           x.spec.effect === "skillAndExpertise") &&
@@ -25595,6 +25614,9 @@ function Y0(n, o = Vs(n)) {
       ) {
         case "skill":
           p.skills.add(C);
+          break;
+        case "skillOrTool":
+          (C in Ie ? p.skills : p.tools).add(C);
           break;
         case "skillAndExpertise":
           (p.skills.add(C), p.expertise.add(C));
@@ -25972,7 +25994,7 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
           className: "warn-inline",
           children: [
             "No longer available: ",
-            h.join(", "),
+            h.map((C) => n.spec.source.options?.find((A) => A.id === C)?.name ?? C).join(", "),
             ".",
             " ",
             l.jsx("button", {
@@ -27184,6 +27206,16 @@ function hl(n, o = ia()) {
       value: w.acBonus,
     })),
     ...k("ac"),
+    // The sheet knows what's equipped, not what's in which hand: two one-handed
+    // melee weapons and no shield count as one in each hand.
+    ...(D("dual-wielder") &&
+    !za &&
+    F.items.reduce((w, X) => {
+      const he = X.equipped && ir[X.itemId];
+      return w + (he && he.kind === "melee" && !he.props.includes("two-handed") ? X.qty : 0);
+    }, 0) > 1
+      ? [{ label: "Dual Wielder feat", value: 1 }]
+      : []),
   ];
   for (const w of ke) w.parts.push(...kt);
   const gl = ke.reduce((w, X) => (gm(X.parts) > gm(w.parts) ? X : w), ke[0]),
@@ -28486,7 +28518,7 @@ function gj({ c: n, d: o, tips: u, less }) {
                           l.jsx("li", { className: "pp-skgrp", children: je[a] }, "g-" + a),
                           ...Ft.filter((d) => Ie[d].ability === a).map((d) => {
                             const h = o.skills[d],
-                              nt = cfSkillNote(n, d);
+                              nt = cfSkillNote(n, d, o);
                             return l.jsxs(
                               "li",
                               {
@@ -29287,7 +29319,7 @@ function PpSpellBody({ d, casters }) {
             "h" + g.level,
           ),
           ...g.spells.map((s) => {
-          const x = srd && (srd.s[s.id] || srd.s[s.name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")]);
+          const x = srd && (cfSpellText(srd, s) || srd.s[s.name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")]);
           return l.jsxs(
             "article",
             {
@@ -29316,6 +29348,7 @@ function PpSpellBody({ d, casters }) {
                           ],
                         }),
                         l.jsx(CfSrdParas, { p: x.p }),
+                        x.pg && l.jsx(CfTextSrc, { page: x.pg }),
                       ],
                     })
                   : l.jsx("p", { children: s.summary }),
@@ -29329,7 +29362,7 @@ function PpSpellBody({ d, casters }) {
       srd &&
         l.jsx("p", {
           className: "pp-small pp-srd-src",
-          children: "Spell text from the System Reference Document 5.1 by Wizards of the Coast, CC-BY-4.0.",
+          children: "Unless it says “in our own words”, spell text from the System Reference Document 5.1 by Wizards of the Coast, CC-BY-4.0.",
         }),
     ],
   });
@@ -38877,7 +38910,7 @@ function cfGearInfo(id, m) {
         ),
       ),
       a.strReq && out.push(ch(`needs STR ${a.strReq}`)),
-      a.stealthDisadv &&
+      cfStealthBad(a, m) &&
         out.push(
           ch(
             cfT("stealth disadvantage", "Stealth disadvantage", CF_ARM.stealth),
@@ -43477,7 +43510,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.29 · part of ",
+          "Herobinder v1.30 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -45365,13 +45398,17 @@ function CfPlates({ m }) {
     ),
   });
 }
-function cfSkillNote(c, k) {
+// Whether armor a gives this hero disadvantage on Stealth
+const cfStealthBad = (a, m) =>
+  !!a?.stealthDisadv &&
+  !(a.type === "medium" && [...m.features, ...m.traits].some((f) => f.srd?.ft === "Medium Armor Master"));
+function cfSkillNote(c, k, m) {
   if (k === "stealth") {
     try {
       const a = wy(c)
         .items.filter((w) => w.equipped)
         .map((w) => rr[w.itemId])
-        .find((x) => x?.stealthDisadv);
+        .find((x) => cfStealthBad(x, m));
       if (a) return `Disadvantage: ${a.name.replace(/ armor$/i, "").toLowerCase()}`;
     } catch {}
   }
@@ -45473,7 +45510,7 @@ function CfChecks({ m, c, heads }) {
             className: "rows",
             children: sk.map((k) => {
               const T = m.skills[k],
-                note = cfSkillNote(c, k);
+                note = cfSkillNote(c, k, m);
               return cfH(
                 "li",
                 { key: k, className: `cf-sk ${mark(T.level)}` },
@@ -47677,12 +47714,12 @@ function cfSrdLoad() {
 }
 // null while loading, false if it failed (offline before first load)
 function useSrd() {
-  const [d, setD] = Z.useState(cfSrdData),
+  const [d, setD] = Z.useState(cfFullS.d),
     [err, setErr] = Z.useState(!1);
   Z.useEffect(() => {
     if (d) return;
     let live = !0;
-    cfSrdLoad().then(
+    cfFullFetch().then(
       (x) => live && setD(x),
       () => live && setErr(!0),
     );
@@ -47782,6 +47819,12 @@ function CfSrdParas({ p }) {
   );
 }
 const cfSrdCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// Whose words a text is in; ours name the Player's Handbook page of the rule.
+const CfTextSrc = ({ page }) =>
+  page
+    ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook p. ${page}` })
+    : l.jsx(CfSrdSrc, {});
+const cfSpellText = (d, s) => d.s[s.id] || d.ours.spell[s.id];
 function CfSrdSrc() {
   return l.jsxs("p", {
     className: "cf-srd-src",
@@ -47812,7 +47855,7 @@ function CfSrdSpellBody({ x }) {
         ],
       }),
       l.jsx(CfSrdParas, { p: x.p }),
-      l.jsx(CfSrdSrc, {}),
+      l.jsx(CfTextSrc, { page: x.pg }),
     ],
   });
 }
@@ -47826,7 +47869,7 @@ function CfSrdSpellText({ s }) {
       children:
         "Full text hasn’t been downloaded yet. Open it once while online.",
     });
-  const x = d.s[s.id];
+  const x = cfSpellText(d, s);
   return x
     ? l.jsx(CfSrdSpellBody, { x })
     : l.jsx("p", {
@@ -47844,7 +47887,9 @@ function CfSrdSpell({ s }) {
 function CfSrdFeat({ k, sel }) {
   const d = useSrd();
   if (!d) return null;
-  const x = cfSrdFind(d, k),
+  const srd = cfSrdFind(d, k),
+    feat = !srd && k?.ft && ec.find((f) => f.name === k.ft && d.ours.feat[f.id]),
+    x = srd || (feat && d.ours.feat[feat.id]),
     extra = (sel || [])
       .map((s) => [s, cfSrdFind(d, { ...k, f: s, id: null })])
       .filter(([, v]) => v && v !== x);
@@ -47877,7 +47922,8 @@ function CfSrdFeat({ k, sel }) {
               s,
             ),
           ),
-          l.jsx(CfSrdSrc, {}),
+          feat && l.jsx(CfTextSrc, { page: feat.page }),
+          (srd || extra.length > 0) && l.jsx(CfSrdSrc, {}),
         ],
       }),
     ],
@@ -47999,7 +48045,8 @@ function cfFull(d, kind, a, b) {
     };
   if (kind === "spell") {
     if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
-    return d.s[a.id] ? { t: [{ x: d.s[a.id] }], miss: [] } : one(null);
+    const x = cfSpellText(d, a);
+    return x ? { t: [{ x }], miss: [] } : one(null);
   }
   if (kind === "class")
     return feats(
@@ -48058,14 +48105,20 @@ const CF_FULL_KEY = "cfpublic.fulltext.v1",
   cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null, d: null };
 /** The SRD's texts, with ours under `ours`: own-text.json holds, by kind and the app's id,
  *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's. */
+let cfFullP = null;
 function cfFullFetch() {
-  return Promise.all([
+  return (cfFullP ||= Promise.all([
     cfSrdLoad(),
     fetch("own-text.json").then((r) => {
       if (!r.ok) throw Error(`own-text.json ${r.status}`);
       return r.json();
     }),
-  ]).then(([d, ours]) => (cfFullS.d = { ...d, ours }));
+  ])
+    .then(([d, ours]) => (cfFullS.d = { ...d, ours }))
+    .catch((e) => {
+      cfFullP = null;
+      throw e;
+    }));
 }
 function cfFullBump() {
   cfFullS.n++;
@@ -48137,9 +48190,7 @@ const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
       x.miss.length > 0 && l.jsx(CfFullLater, { names: x.t.length > 1 || x.miss.length > 1 ? x.miss : null }),
       !x.own &&
         !x.t[0]?.x &&
-        (x.page
-          ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook p. ${x.page}` })
-          : l.jsx(CfSrdSrc, {})),
+        l.jsx(CfTextSrc, { page: x.page }),
     ],
   });
 }, (o, n) => o.d === n.d && !!n.d && o.kind === n.kind && o.a === n.a && o.b === n.b && o.head === n.head);
