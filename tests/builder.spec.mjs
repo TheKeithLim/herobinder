@@ -272,6 +272,65 @@ test("paper sheet page 1 matches the play sheet: skills by ability, save and ski
   expect(await bar.evaluate((e) => getComputedStyle(e).color)).toBe("rgb(255, 255, 255)");
 });
 
+test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still fits one sheet", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.waitForURL(/#\/build\//);
+  const id = (await storage(page, CHARS))[0].id;
+  const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
+  for (const [classId, level, n] of [["paladin", 1, 0], ["paladin", 2, 1], ["paladin", 20, 1], ["fighter", 20, 0]]) {
+    await page.evaluate(([k, p]) => {
+      const cs = JSON.parse(localStorage.getItem(k));
+      Object.assign(cs[0], p);
+      localStorage.setItem(k, JSON.stringify(cs));
+    }, [CHARS, { classId, level, subclassId: null, choices: {} }]);
+    await page.goto(`./#/print/${id}`);
+    await page.reload();
+    await expect(attacks).toHaveCount(1);
+    const line = attacks.locator("p.pp-hits", { hasText: "Divine Smite" });
+    await expect(line, `${classId} ${level}`).toHaveCount(n);
+    if (n) await expect(line).toContainText("Divine Smite spend a spell slot after a melee weapon hit: +2d8 radiant");
+    const h = await page.locator('section.pp[aria-label="Page 1"], section.pp[aria-label="Page 2"]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+    expect(h[0], `${classId} ${level} page height`).toBe(h[1]);
+  }
+});
+
+test("paper sheet: on-a-hit abilities are under Attacks, and page 1 still fits one sheet", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.waitForURL(/#\/build\//);
+  const id = (await storage(page, CHARS))[0].id;
+  const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
+  const maneuvers = ["trip-attack", "precision-attack", "menacing-attack", "sweeping-attack", "evasive-footwork", "riposte", "parry", "rally", "commanders-strike"];
+  const multi = { classId: "fighter", subclassId: "battle-master", choices: { maneuvers }, multiclass: [{ classId: "paladin", subclassId: "vengeance", level: 7, hpRolls: [] }] };
+  for (const [hero, hits] of [
+    [{ classId: "monk", subclassId: "open-hand" }, ["Open Hand Technique", "Stunning Strike", "Quivering Palm"]],
+    [{ classId: "fighter", subclassId: "battle-master", choices: { maneuvers } }, ["Maneuvers"]],
+    [{ classId: "rogue", subclassId: "thief" }, ["Sneak Attack"]],
+    [{ classId: "paladin", subclassId: "vengeance", choices: { "paladin-fighting-style": ["protection"] } }, ["Divine Smite", "Relentless Avenger"]],
+    [{ classId: "sorcerer", raceId: "dragonborn", subraceId: "dragonborn-red" }, []],
+    [multi, ["Divine Smite", "Relentless Avenger", "Maneuvers"]],
+  ]) {
+    await page.evaluate(([k, p]) => {
+      const cs = JSON.parse(localStorage.getItem(k));
+      Object.assign(cs[0], { level: 20, raceId: "human", subraceId: null, subclassId: null, choices: {}, multiclass: [] }, p);
+      localStorage.setItem(k, JSON.stringify(cs));
+    }, [CHARS, hero]);
+    await page.goto(`./#/print/${id}`);
+    await page.reload();
+    await expect(attacks).toHaveCount(1);
+    for (const paper of ["a4", "letter"]) {
+      await page.locator(".print-toolbar select").last().selectOption(paper);
+      expect(await attacks.locator(".pp-hits b").allTextContents()).toEqual(hits);
+      const over = () => page.locator('section.pp[aria-label="Page 1"]').evaluate((e) => e.offsetHeight - parseFloat(getComputedStyle(e).minHeight));
+      await expect.poll(over, `${hero.subclassId ?? hero.classId} on ${paper}`).toBeLessThanOrEqual(1);
+      // The notes only go when there's no room for them, and then the names point to page 2.
+      if (hero.subclassId === "thief") await expect(attacks.locator(".pp-hits")).toContainText("+10d6 once per turn");
+      if (hero === multi) await expect(attacks.locator(".pp-hits")).toContainText("(see page 2)");
+    }
+  }
+});
+
 test("paper sheet: white pages, A4 by default, no Save ink, Notes under Equipment", async ({ page }) => {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();
