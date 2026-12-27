@@ -135,7 +135,15 @@ test("the switch opens every step, is remembered, and is off at first", async ({
     if (step === "feats") await page.getByRole("radio", { name: /Take a feat/ }).evaluate((e) => e.click()); // (no tooltip in the way)
     await expect(all(page)).toBeChecked();
     await expect(page.locator('.cf-full[aria-expanded="true"]').first()).toBeVisible();
-    await expect(page.locator('.cf-full[aria-expanded="false"]')).toHaveCount(0);
+    // The twelve class cards are too long to open at once: those stay closed until tapped.
+    const closed = page.locator('.cf-full[aria-expanded="false"]');
+    await expect(closed).toHaveCount(step === "class" ? 12 : 0);
+    if (step === "class") {
+      await expect(link(page, "Barbarian")).toHaveAttribute("aria-expanded", "false");
+      await expect(link(page, "School of Evocation")).toHaveAttribute("aria-expanded", "true");
+      await link(page, "Barbarian").click();
+      await expect(closed).toHaveCount(11);
+    }
     expect(await sideways(page), step).toBeLessThanOrEqual(0);
     expect(await badLinks(page), step).toEqual([]);
   }

@@ -48148,7 +48148,8 @@ function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
     x = Z.useMemo(() => (d ? cfFull(d, kind, a, b) : void 0), [d, kind, a, b]),
     hb = a.homebrew && (kind === "spell" || kind === "feat"),
     own = cfFullS.open.get(key),
-    on = own ?? (cfFullAll() && !!d);
+    // All twelve classes at levels 1-20 are 75 phone screens, so those cards open one by one.
+    on = own ?? (kind !== "class" && cfFullAll() && !!d);
   if (!kind || (hb && shown) || x === null) return [null, null];
   if (!d && (b?.id === "dragonborn" || (kind === "opt" && cfOptBare(a, b)))) return [null, null];
   if (x && ((x.same && shown) || (x.own && !x.t.length))) return [null, null];
