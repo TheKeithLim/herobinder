@@ -18,6 +18,7 @@ const FILES = [
   "./app.css",
   "./boot.js",
   "./srd.json",
+  "./own-text.json",
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",

@@ -1,13 +1,13 @@
 // The offline cache: works with no network, and offers a reload after a deploy.
 import { test, expect } from "@playwright/test";
-import { cp, mkdtemp, appendFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, appendFile, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { serve } from "./serve.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SITE = ["index.html", "app.js", "cloud-config.js", "app.css", "boot.js", "srd.json", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts"];
+const SITE = ["index.html", "app.js", "cloud-config.js", "app.css", "boot.js", "srd.json", "own-text.json", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts"];
 
 let dir, server, url;
 test.beforeEach(async () => {
@@ -53,4 +53,20 @@ test("a changed file brings up the Reload prompt, and Reload loads it", async ({
   const css = await page.evaluate(() => fetch("app.css").then((r) => r.text()));
   expect(css).toContain("deploy-marker");
   await expect(page.locator("#cf-upd")).toHaveCount(0);
+});
+
+test("our own descriptions work offline, and an update replaces them", async ({ page, context }) => {
+  await installed(page);
+  const own = () => page.evaluate(() => fetch("own-text.json").then((r) => r.json())).then((d) => d.feat.alert[0]);
+  await context.setOffline(true);
+  await page.reload();
+  expect(await own()).toContain("5");
+  await context.setOffline(false);
+  const f = path.join(dir, "own-text.json"), d = JSON.parse(await readFile(f, "utf8"));
+  d.feat.alert[0] = "A corrected line.";
+  await writeFile(f, JSON.stringify(d));
+  await page.reload();
+  await page.locator("#cf-upd").getByRole("button", { name: "Reload" }).click();
+  await page.waitForLoadState();
+  expect(await own()).toBe("A corrected line.");
 });

@@ -7175,7 +7175,8 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-srd-meta b {
   color: var(--ink);
 }
-.cf-srd-src {
+.cf-srd-src,
+.cf-own-src {
   font-size: 0.75rem;
   color: var(--muted);
   margin: 0 !important;

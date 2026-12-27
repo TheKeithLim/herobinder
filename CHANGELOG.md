@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.29 — 2026-12-27
+
+- Every feat now has a full description. The free System Reference Document 5.1 only covers Grappler. The other 41 are described in our own words, with the Player's Handbook page under the text: prerequisite, ability increase, and each benefit with its trigger, range, uses and exceptions.
+- They're the 2014 rules with the errata, written from memory. `docs/feats-review.md` has all 41 for checking against the book, with the doubtful points marked.
+- They work offline, and an update replaces them together with the rest of the app.
+
 ## v1.28 — 2026-12-27
 
 - Full descriptions in the builder. Under each summary there's now a "Full description" link that opens the whole text right there: spells and cantrips, classes with their features at every level, subclasses, races and subraces with their traits, backgrounds, feats, fighting styles, invocations, metamagic, pacts and other options. It's in the level-up box too. Opening one never picks it, moves it or closes another.

@@ -43477,7 +43477,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.28 · part of ",
+          "Herobinder v1.29 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -47980,7 +47980,8 @@ const cfFullF = (d, f, scope, cls) =>
 // dragon is a row of the Dragon Ancestor feature's own table.
 const cfOptBare = (o, choice) => !o.summary || choice === "dragon-ancestor";
 /** The full text of an entry: null when it gets no link at all, or
- *  { t: [{ h: heading, p: paragraphs, x: spell }], miss: [names without text], own: homebrew, same: only the summary again } */
+ *  { t: [{ h: heading, p: paragraphs, x: spell }], miss: [names without text], own: homebrew,
+ *    page: ours, with the Player's Handbook page of the rule, same: only the summary again } */
 function cfFull(d, kind, a, b) {
   const one = (p, name = a.name) => ({
       t: p ? [{ p }] : [],
@@ -48033,7 +48034,11 @@ function cfFull(d, kind, a, b) {
     // The background's own description is still to come, also where its feature has one.
     return kind === "bgf" ? one(p, a.feature.name) : { t: p ? [{ h: `Feature: ${a.feature.name}`, p }] : [], miss: [a.name] };
   }
-  if (kind === "feat") return a.homebrew ? { ...cfOwn([{ summary: a.summary }]), same: !0 } : one(cfSrdFind(d, { ft: a.name }));
+  if (kind === "feat") {
+    if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
+    const p = cfSrdFind(d, { ft: a.name });
+    return p ? one(p) : { ...one(d.ours.feat[a.id]), page: a.page };
+  }
   if (kind === "opt") {
     // Feats that teach spells use the spell's name as its id.
     const s = Wn.find((x) => x.name === a.name && (a.id === x.id || a.id === x.name));
@@ -48050,7 +48055,18 @@ function cfFull(d, kind, a, b) {
 }
 // One store for the whole builder: the text, the switch, and which links are open.
 const CF_FULL_KEY = "cfpublic.fulltext.v1",
-  cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null };
+  cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null, d: null };
+/** The SRD's texts, with ours under `ours`: own-text.json holds, by kind and the app's id,
+ *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's. */
+function cfFullFetch() {
+  return Promise.all([
+    cfSrdLoad(),
+    fetch("own-text.json").then((r) => {
+      if (!r.ok) throw Error(`own-text.json ${r.status}`);
+      return r.json();
+    }),
+  ]).then(([d, ours]) => (cfFullS.d = { ...d, ours }));
+}
 function cfFullBump() {
   cfFullS.n++;
   cfFullS.subs.forEach((f) => f());
@@ -48072,12 +48088,12 @@ function cfFullSetAll(on) {
   cfFullBump();
 }
 function cfFullLoad() {
-  if (cfSrdData || cfFullS.busy) return;
+  if (cfFullS.d || cfFullS.busy) return;
   ((cfFullS.busy = !0), (cfFullS.err = !1));
   const done = (err) => {
     ((cfFullS.busy = !1), (cfFullS.err = err), cfFullBump());
   };
-  cfSrdLoad().then(
+  cfFullFetch().then(
     () => done(!1),
     () => done(!0),
   );
@@ -48093,7 +48109,7 @@ function useCfFullStore() {
   Z.useEffect(() => {
     cfFullS.err || cfFullLoad();
   }, []);
-  return cfSrdData;
+  return cfFullS.d;
 }
 const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
   const x = d && cfFull(d, kind, a, b);
@@ -48119,7 +48135,11 @@ const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
             ),
       ),
       x.miss.length > 0 && l.jsx(CfFullLater, { names: x.t.length > 1 || x.miss.length > 1 ? x.miss : null }),
-      !x.own && !x.t[0]?.x && l.jsx(CfSrdSrc, {}),
+      !x.own &&
+        !x.t[0]?.x &&
+        (x.page
+          ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook p. ${x.page}` })
+          : l.jsx(CfSrdSrc, {})),
     ],
   });
 }, (o, n) => o.d === n.d && !!n.d && o.kind === n.kind && o.a === n.a && o.b === n.b && o.head === n.head);

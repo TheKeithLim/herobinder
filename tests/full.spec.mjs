@@ -278,7 +278,7 @@ test("the level-up box has descriptions too", async ({ page }) => {
 test("every entry has a full text or is on the list of those that don't yet", async ({ page }) => {
   await page.route("**/app.js", async (route) => {
     const r = await route.fetch();
-    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { classes: _s, races: Zo, feats: ec, bgs: Po, spells: Wn, full: cfFull, load: cfSrdLoad };" });
+    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { classes: _s, races: Zo, feats: ec, bgs: Po, spells: Wn, full: cfFull, load: cfFullFetch };" });
   });
   await page.goto("./");
   const out = await page.evaluate(async () => {
