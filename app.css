@@ -7291,6 +7291,108 @@ html[data-theme="light"] body:has(.sheet) {
     display: none !important;
   }
 }
+/* "Full description" in the builder: a link under each summary, opened in place */
+.cf-full {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: fit-content;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.3rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.cf-full:hover {
+  color: var(--ink);
+}
+.cf-full-later {
+  margin: 0;
+  padding: 0.35rem 0.3rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.cf-full-box {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cf-full-box .cf-srd-body {
+  margin: 0 0 0.4rem;
+}
+.cf-full-h {
+  font-size: 1rem;
+  font-weight: 700;
+}
+.cf-full-sub {
+  margin-top: 0.8rem !important;
+  font-weight: 700;
+}
+.cf-full-err {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+}
+.cf-full-err .link {
+  min-height: 44px;
+}
+.cf-full-all {
+  margin: 0 0 0.4rem;
+}
+.cf-full-all .check-inline {
+  min-height: 44px;
+  cursor: pointer;
+}
+.cf-full-all input {
+  width: 18px;
+  height: 18px;
+}
+/* The text goes under the whole row of cards; the cards beside it fill the row first,
+   so opening one never moves what was tapped. */
+.card-grid,
+.chip-grid.wide,
+.feat-list {
+  grid-auto-flow: dense;
+}
+.cf-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.cf-cell > button:first-child {
+  flex: 1 0 auto;
+  width: 100%;
+  height: auto;
+}
+.cf-cell-li {
+  display: contents;
+}
+.card-grid > .cf-full-box,
+.chip-grid > .cf-full-box,
+.cf-cell-li > .cf-full-box {
+  grid-column: 1 / -1;
+}
+.spell-pick li > .cf-full,
+.spell-pick li > .cf-full-later {
+  grid-column: 2 / -1;
+  margin: -0.6rem 0 -0.4rem;
+}
+.spell-pick li > .cf-full-box {
+  grid-column: 1 / -1;
+}
+.spell-free {
+  columns: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 0 1.4rem;
+  align-items: start;
+}
 /* New picks created by another choice (level up, Pact of the Tome, feats) */
 .cf-newpicks {
   margin: 0.6rem 0 1rem;

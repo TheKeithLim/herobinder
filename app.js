@@ -26020,32 +26020,43 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
         className: N ? "chip-grid wide" : "chip-grid",
         children: n.options.map((C) => {
           const A = m.includes(C.id);
-          return l.jsxs(
-            "button",
+          return l.jsx(
+            CfFullCard,
             {
-              type: "button",
-              className: `chip ${A ? "on" : ""}`,
-              "aria-pressed": A,
-              disabled: !A && b && n.spec.choose > 1,
-              onClick: () => p(C.id),
-              title: !u || !N ? C.summary : void 0,
-              children: [
-                l.jsxs("span", {
-                  className: "chip-name",
-                  children: [
-                    C.name,
-                    C.needsSpell &&
-                      l.jsxs("span", {
-                        className: `need-tag ${x(C) ? "unmet" : ""}`,
-                        children: ["needs ", C.needsSpell],
-                      }),
-                  ],
-                }),
-                u &&
-                  N &&
-                  C.summary &&
-                  l.jsx("span", { className: "chip-sum", children: C.summary }),
-              ],
+              // Skills, tools, languages and weapons aren't descriptions.
+              kind: /^(record|cantrip)$/.test(n.spec.effect) && "opt",
+              a: C,
+              b: n.spec.id,
+              name: C.name,
+              shown: u,
+              children: l.jsxs("button", {
+                type: "button",
+                className: `chip ${A ? "on" : ""}`,
+                "aria-pressed": A,
+                disabled: !A && b && n.spec.choose > 1,
+                onClick: () => p(C.id),
+                title: !u || !N ? C.summary : void 0,
+                children: [
+                  l.jsxs("span", {
+                    className: "chip-name",
+                    children: [
+                      C.name,
+                      C.needsSpell &&
+                        l.jsxs("span", {
+                          className: `need-tag ${x(C) ? "unmet" : ""}`,
+                          children: ["needs ", C.needsSpell],
+                        }),
+                    ],
+                  }),
+                  u &&
+                    N &&
+                    C.summary &&
+                    l.jsx("span", {
+                      className: "chip-sum",
+                      children: C.summary,
+                    }),
+                ],
+              }),
             },
             C.id,
           );
@@ -26512,7 +26523,7 @@ function W0({ rules: n, setRules: o, onBack: u }) {
                   l.jsx("span", {
                     className: "muted small",
                     children:
-                      "The ¶ next to each spell opens its full rules text from the System Reference Document 5.1.",
+                      "On the play sheet, the ¶ next to a spell opens its full rules text from the System Reference Document 5.1.",
                   }),
                 ],
               }),
@@ -30196,6 +30207,7 @@ function hv({ c: n, d: o, slot: u, update: c, guided: d }) {
           ],
         }),
         l.jsx("p", { className: "small", children: y.summary }),
+        l.jsx(CfFull, { kind: "feat", a: y, name: y.name, place: "now-" }),
         !D.ok &&
           l.jsxs("p", {
             className: "warn-inline",
@@ -30253,8 +30265,12 @@ function hv({ c: n, d: o, slot: u, update: c, guided: d }) {
             g = x.has(D.id) && !D.repeatable,
             T = !k.ok || g;
           return l.jsx(
-            "li",
+            CfFullCard,
             {
+              li: !0,
+              kind: "feat",
+              a: D,
+              name: D.name,
               children: l.jsxs("button", {
                 type: "button",
                 className: `feat-card ${y?.id === D.id ? "selected" : ""}`,
@@ -30424,7 +30440,8 @@ function Aj(n) {
     [m, b] = pc(c);
   return l.jsxs("div", {
     children: [
-      l.jsxs(Rt, {
+      l.jsx(CfFullSwitch, {}),
+l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -30451,24 +30468,30 @@ function Aj(n) {
         className: `card-grid ${d ? "" : "compact"}`,
         children: Zo.map((p) =>
           l.jsx(
-            zs,
+            CfFullCard,
             {
-              selected: o.raceId === p.id,
-              onSelect: () =>
-                o.raceId !== p.id && b(`your race to ${p.name}`, Sj(o, p.id)),
-              title: l.jsxs(l.Fragment, {
-                children: [
-                  p.name,
-                  p.homebrew &&
-                    l.jsx("span", {
-                      className: "tag hb",
-                      children: "homebrew",
-                    }),
-                ],
+              kind: "race",
+              a: p,
+              name: p.name,
+              shown: d,
+              children: l.jsx(zs, {
+                selected: o.raceId === p.id,
+                onSelect: () =>
+                  o.raceId !== p.id && b(`your race to ${p.name}`, Sj(o, p.id)),
+                title: l.jsxs(l.Fragment, {
+                  children: [
+                    p.name,
+                    p.homebrew &&
+                      l.jsx("span", {
+                        className: "tag hb",
+                        children: "homebrew",
+                      }),
+                  ],
+                }),
+                meta: cfRaceMeta(p, u),
+                icon: cfRaceIc[p.id] || ["⭐", "#5A4A36"],
+                children: d && p.summary,
               }),
-              meta: cfRaceMeta(p, u),
-              icon: cfRaceIc[p.id] || ["⭐", "#5A4A36"],
-              children: d && p.summary,
             },
             p.id,
           ),
@@ -30494,13 +30517,19 @@ function Aj(n) {
                 )
                 .map((p) =>
                   l.jsx(
-                    zs,
+                    CfFullCard,
                     {
-                      selected: o.subraceId === p.id,
-                      onSelect: () => c({ subraceId: p.id }),
-                      title: p.name,
-                      meta: cfSubMeta(p, u),
-                      children: p.summary,
+                      kind: "subrace",
+                      a: p,
+                      b: h,
+                      name: p.name,
+                      children: l.jsx(zs, {
+                        selected: o.subraceId === p.id,
+                        onSelect: () => c({ subraceId: p.id }),
+                        title: p.name,
+                        meta: cfSubMeta(p, u),
+                        children: p.summary,
+                      }),
                     },
                     p.id,
                   ),
@@ -30525,9 +30554,9 @@ function Aj(n) {
                 .map((p) => p.name)
                 .join(" · "),
             }),
-            l.jsx(Am, {
+            l.jsx(CfFullDrawer, {
               title: `What each trait does (PHB p. ${h.page})`,
-              children: l.jsx("ul", {
+              children: [l.jsx("ul", {
                 children: [...h.traits, ...(u.L.subrace?.traits ?? [])].map(
                   (p) =>
                     l.jsxs(
@@ -30539,12 +30568,28 @@ function Aj(n) {
                           p.summary,
                           " ",
                           l.jsx(va, { page: p.page }),
+                          !h.homebrew &&
+                            l.jsx(CfFull, {
+                              kind: "trait",
+                              a: p,
+                              b: h.traits.includes(p) ? h.name : u.L.subrace.name,
+                              name: p.name,
+                              quiet: !0,
+                            }),
                         ],
                       },
                       p.name,
                     ),
                 ),
-              }),
+              }, "list"),
+              !h.homebrew &&
+                l.jsx(CfFullMiss, {
+                  items: [
+                    ...h.traits.map((p) => ["trait", p, h.name]),
+                    ...(u.L.subrace?.traits ?? []).map((p) => ["trait", p, u.L.subrace.name]),
+                  ],
+                }, "miss"),
+              ],
             }),
             l.jsxs("p", {
               className: "muted",
@@ -31051,20 +31096,27 @@ function Hj({ c: n, d: o, update: u, guided: c }) {
                     className: "card-grid compact",
                     children: C.subclasses.map((k) =>
                       l.jsx(
-                        zs,
+                        CfFullCard,
                         {
-                          selected: A?.subclass?.id === k.id,
-                          title: k.name,
-                          meta: l.jsx(va, { page: k.page }),
-                          onSelect: () =>
-                            u((g) => ({
-                              multiclass: g.multiclass.map((T) =>
-                                T.classId === j.classId
-                                  ? { ...T, subclassId: k.id }
-                                  : T,
-                              ),
-                            })),
-                          children: c && k.summary,
+                          kind: "sub",
+                          a: k,
+                          b: C,
+                          name: k.name,
+                          shown: c,
+                          children: l.jsx(zs, {
+                            selected: A?.subclass?.id === k.id,
+                            title: k.name,
+                            meta: l.jsx(va, { page: k.page }),
+                            onSelect: () =>
+                              u((g) => ({
+                                multiclass: g.multiclass.map((T) =>
+                                  T.classId === j.classId
+                                    ? { ...T, subclassId: k.id }
+                                    : T,
+                                ),
+                              })),
+                            children: c && k.summary,
+                          }),
                         },
                         k.id,
                       ),
@@ -31254,6 +31306,9 @@ function CfLevelling({ c, update, guided }) {
     ],
   });
 }
+// A feature of a homebrew subclass: its summary is all there is.
+const cfHbFeat = (g, T) =>
+  !!g.subclass?.homebrew && g.subclass.features.some((f) => f.id === T.id);
 function Lj(n) {
   const { c: o, d: u, update: c, guided: d } = n,
     h = ia(),
@@ -31273,7 +31328,8 @@ function Lj(n) {
       });
   return l.jsxs("div", {
     children: [
-      l.jsxs(Rt, {
+      l.jsx(CfFullSwitch, {}),
+l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -31313,43 +31369,50 @@ function Lj(n) {
       l.jsx("div", {
         className: `card-grid ${d ? "" : "compact"}`,
         children: D.map((g) =>
-          l.jsxs(
-            zs,
+          l.jsx(
+            CfFullCard,
             {
-              selected: o.classId === g.id,
-              disabled: o.multiclass.some((T) => T.classId === g.id),
-              onSelect: () =>
-                o.classId !== g.id && C(`your class to ${g.name}`, kj(o, g.id)),
-              icon: cfAvList.find((a) => a[2] === g.id) || ["⭐", "#5A4A36"],
-              title: l.jsxs(l.Fragment, {
+              kind: "class",
+              a: g,
+              name: g.name,
+              shown: d,
+              children: l.jsxs(zs, {
+                selected: o.classId === g.id,
+                disabled: o.multiclass.some((T) => T.classId === g.id),
+                onSelect: () =>
+                  o.classId !== g.id &&
+                  C(`your class to ${g.name}`, kj(o, g.id)),
+                icon: cfAvList.find((a) => a[2] === g.id) || ["⭐", "#5A4A36"],
+                title: l.jsxs(l.Fragment, {
+                  children: [
+                    g.name,
+                    " ",
+                    l.jsx("span", {
+                      className: `cx cx-${g.complexity.toLowerCase()}`,
+                      children:
+                        g.complexity === "Low"
+                          ? "★ Beginner pick"
+                          : `${g.complexity} complexity`,
+                    }),
+                  ],
+                }),
+                meta: l.jsxs(l.Fragment, {
+                  children: [
+                    "Hit die d",
+                    g.hitDie,
+                    " · Key: ",
+                    g.primary.map((T) => je[T]).join(" or "),
+                  ],
+                }),
                 children: [
-                  g.name,
-                  " ",
-                  l.jsx("span", {
-                    className: `cx cx-${g.complexity.toLowerCase()}`,
-                    children:
-                      g.complexity === "Low"
-                        ? "★ Beginner pick"
-                        : `${g.complexity} complexity`,
-                  }),
+                  l.jsx("span", { className: "class-role", children: g.role }),
+                  d &&
+                    l.jsx("span", {
+                      className: "small muted block",
+                      children: g.summary,
+                    }),
                 ],
               }),
-              meta: l.jsxs(l.Fragment, {
-                children: [
-                  "Hit die d",
-                  g.hitDie,
-                  " · Key: ",
-                  g.primary.map((T) => je[T]).join(" or "),
-                ],
-              }),
-              children: [
-                l.jsx("span", { className: "class-role", children: g.role }),
-                d &&
-                  l.jsx("span", {
-                    className: "small muted block",
-                    children: g.summary,
-                  }),
-              ],
             },
             g.id,
           ),
@@ -31506,22 +31569,28 @@ function Lj(n) {
                   className: `card-grid ${d ? "" : "compact"}`,
                   children: m.subclasses.map((g) =>
                     l.jsx(
-                      zs,
+                      CfFullCard,
                       {
-                        selected: o.subclassId === g.id,
-                        onSelect: () => c({ subclassId: g.id }),
-                        title: l.jsxs(l.Fragment, {
-                          children: [
-                            g.name,
-                            g.homebrew &&
-                              l.jsx("span", {
-                                className: "tag hb",
-                                children: "homebrew",
-                              }),
-                          ],
+                        kind: "sub",
+                        a: g,
+                        b: m,
+                        name: g.name,
+                        children: l.jsx(zs, {
+                          selected: o.subclassId === g.id,
+                          onSelect: () => c({ subclassId: g.id }),
+                          title: l.jsxs(l.Fragment, {
+                            children: [
+                              g.name,
+                              g.homebrew &&
+                                l.jsx("span", {
+                                  className: "tag hb",
+                                  children: "homebrew",
+                                }),
+                            ],
+                          }),
+                          meta: l.jsx(va, { page: g.page }),
+                          children: g.summary,
                         }),
-                        meta: l.jsx(va, { page: g.page }),
-                        children: g.summary,
                       },
                       g.id,
                     ),
@@ -31572,9 +31641,9 @@ function Lj(n) {
                         .map((T) => T.name)
                         .join(" · "),
                     }),
-                    l.jsx(Am, {
+                    l.jsx(CfFullDrawer, {
                       title: `What each feature does (PHB p. ${g.cls.page})`,
-                      children: l.jsx("ul", {
+                      children: [l.jsx("ul", {
                         children: b
                           .filter((T) => T.classId === g.cls.id)
                           .map((T) =>
@@ -31600,12 +31669,20 @@ function Lj(n) {
                                     }),
                                   " ",
                                   l.jsx(va, { page: T.page }),
+                                  !cfHbFeat(g, T) &&
+                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name, quiet: !0 }),
                                 ],
                               },
                               T.id,
                             ),
                           ),
-                      }),
+                      }, "list"),
+                      l.jsx(CfFullMiss, {
+                        items: b
+                          .filter((T) => T.classId === g.cls.id && !cfHbFeat(g, T))
+                          .map((T) => ["feature", T]),
+                      }, "miss"),
+                      ],
                     }),
                   ],
                 },
@@ -32028,7 +32105,8 @@ function Vj(n) {
     h = u.L.bg;
   return l.jsxs("div", {
     children: [
-      l.jsxs(Rt, {
+      l.jsx(CfFullSwitch, {}),
+l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -32058,22 +32136,28 @@ function Vj(n) {
         className: `card-grid ${d ? "" : "compact"}`,
         children: Po.map((m) =>
           l.jsx(
-            zs,
+            CfFullCard,
             {
-              selected: o.backgroundId === m.id,
-              onSelect: () => c({ backgroundId: m.id }),
-              title: l.jsxs(l.Fragment, {
-                children: [
-                  m.name,
-                  m.homebrew &&
-                    l.jsx("span", {
-                      className: "tag hb",
-                      children: "homebrew",
-                    }),
-                ],
+              kind: "bg",
+              a: m,
+              name: m.name,
+              shown: d,
+              children: l.jsx(zs, {
+                selected: o.backgroundId === m.id,
+                onSelect: () => c({ backgroundId: m.id }),
+                title: l.jsxs(l.Fragment, {
+                  children: [
+                    m.name,
+                    m.homebrew &&
+                      l.jsx("span", {
+                        className: "tag hb",
+                        children: "homebrew",
+                      }),
+                  ],
+                }),
+                meta: m.skills.map((b) => Ie[b].name).join(", "),
+                children: d && m.summary,
               }),
-              meta: m.skills.map((b) => Ie[b].name).join(", "),
-              children: d && m.summary,
             },
             m.id,
           ),
@@ -32142,6 +32226,8 @@ function Vj(n) {
                     }),
                     " ",
                     h.feature.summary,
+                    !h.homebrew &&
+                      l.jsx(CfFull, { kind: "bgf", a: h, name: h.feature.name }),
                   ],
                 }),
                 l.jsxs("li", {
@@ -33212,7 +33298,7 @@ function cfSpellRules(n) {
     );
   return out;
 }
-function tr({ s: n, source: o }) {
+function tr({ s: n, source: o, inBuilder: b }) {
   return l.jsxs("span", {
     className: "spell-name",
     children: [
@@ -33247,6 +33333,7 @@ function tr({ s: n, source: o }) {
             }),
             o && l.jsxs("span", { children: ["From: ", o] }),
             ia().spellLinks &&
+              !b &&
               !n.homebrew &&
               l.jsx("span", {
                 className: "muted",
@@ -33259,6 +33346,7 @@ function tr({ s: n, source: o }) {
       n.homebrew &&
         l.jsx("span", { className: "tag hb", children: "homebrew" }),
       ia().spellLinks &&
+        !b &&
         !n.homebrew &&
         l.jsx("button", {
           type: "button",
@@ -33384,7 +33472,8 @@ function Qj(n) {
     ),
     l.jsxs("div", {
       children: [
-        h.length > 1 &&
+        l.jsx(CfFullSwitch, {}),
+h.length > 1 &&
           l.jsx("div", {
             className: "seg",
             role: "tablist",
@@ -33464,12 +33553,13 @@ function Qj(n) {
                       "li",
                       {
                         children: [
-                          l.jsx(tr, { s: I.spell, source: I.source }),
+                          l.jsx(tr, { s: I.spell, source: I.source, inBuilder: !0 }),
                           " ",
                           l.jsxs("span", {
                             className: "muted small",
                             children: ["cantrip · ", I.source],
                           }),
+                          l.jsx(CfFull, { kind: "spell", a: I.spell, name: I.spell.name, shown: !1, place: "have-" }),
                         ],
                       },
                       `c-${I.spell.id}`,
@@ -33480,12 +33570,13 @@ function Qj(n) {
                       "li",
                       {
                         children: [
-                          l.jsx(tr, { s: I.spell, source: I.source }),
+                          l.jsx(tr, { s: I.spell, source: I.source, inBuilder: !0 }),
                           " ",
                           l.jsxs("span", {
                             className: "muted small",
                             children: [ar(I.spell.level), " · ", I.source],
                           }),
+                          l.jsx(CfFull, { kind: "spell", a: I.spell, name: I.spell.name, shown: !1, place: "have-" }),
                         ],
                       },
                       I.spell.id,
@@ -33612,7 +33703,7 @@ function Qj(n) {
                                 title: "Good first pick",
                                 children: "★",
                               }),
-                            l.jsx(tr, { s: I }),
+                            l.jsx(tr, { s: I, inBuilder: !0 }),
                             " ",
                             l.jsx(vv, { s: I }),
                             Fe &&
@@ -33663,6 +33754,7 @@ function Qj(n) {
                           " Prepared",
                         ],
                       }),
+                    l.jsx(CfFull, { kind: "spell", a: I, name: I.name, shown: d }),
                   ],
                 },
                 I.id,
@@ -33737,7 +33829,7 @@ function Kj({ info: n }) {
         className: "help-p",
         children: [
           l.jsx($, { id: "cantrip", children: "Cantrips" }),
-          " are free to cast as often as you like. Pick at least one that deals damage. Hover or tap a spell’s name for a summary, or ¶ to read its full rules text. ",
+          " are free to cast as often as you like. Pick at least one that deals damage. Tap “Full description” under a spell to read all of it. ",
           l.jsx(va, { page: 201 }),
         ],
       }),
@@ -33944,6 +34036,7 @@ function Wj(n) {
           ],
         }),
       }),
+      m.length > 0 && ia().feats && l.jsx(CfFullSwitch, {}),
       m.length === 0 &&
         l.jsxs("p", {
           className: "small",
@@ -36991,6 +37084,8 @@ function ww({ c: n, update: o, onClose: u }) {
       onClose: u,
       title: `🎉 You are now level ${n.level}! (${Us(_.L)})`,
       children: [
+        (U || za || F.some((Be) => Be.options.some((E) => E.summary))) &&
+          l.jsx(CfFullSwitch, {}),
         U &&
           l.jsxs(l.Fragment, {
             children: [
@@ -37004,13 +37099,19 @@ function ww({ c: n, update: o, onClose: u }) {
                 className: "card-grid compact",
                 children: k.subclasses.map((Be) =>
                   l.jsx(
-                    zs,
+                    CfFullCard,
                     {
-                      selected: La?.id === Be.id,
-                      onSelect: () => be(Be.id),
-                      title: Be.name,
-                      meta: l.jsx(va, { page: Be.page }),
-                      children: Be.summary,
+                      kind: "sub",
+                      a: Be,
+                      b: k,
+                      name: Be.name,
+                      children: l.jsx(zs, {
+                        selected: La?.id === Be.id,
+                        onSelect: () => be(Be.id),
+                        title: Be.name,
+                        meta: l.jsx(va, { page: Be.page }),
+                        children: Be.summary,
+                      }),
                     },
                     Be.id,
                   ),
@@ -37324,6 +37425,7 @@ function ww({ c: n, update: o, onClose: u }) {
               ".",
             ],
           }),
+      ae.some((_) => !cfHbFeat(D, _)) && l.jsx(CfFullSwitch, {}),
       (ae.length > 0 || W || U) &&
         l.jsxs("h3", { children: ["New at ", k.name, " level ", g] }),
       l.jsxs("ul", {
@@ -37366,15 +37468,17 @@ function ww({ c: n, update: o, onClose: u }) {
                   " ",
                   l.jsx(va, { page: _.page }),
                   l.jsx("div", { className: "small", children: _.summary }),
-                  l.jsx(CfSrdFeat, {
-                    k: { f: _.name, id: _.id, scope: _.source, cls: _.classId },
-                  }),
+                  !cfHbFeat(D, _) &&
+                    l.jsx(CfFull, { kind: "feature", a: _, name: _.name, quiet: !0, place: "up-" }),
                 ],
               },
               _.id,
             ),
           ),
         ],
+      }),
+      l.jsx(CfFullMiss, {
+        items: ae.filter((_) => !cfHbFeat(D, _)).map((_) => ["feature", _]),
       }),
       I.length > 0 &&
         l.jsxs(l.Fragment, {
@@ -43373,7 +43477,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.27 · part of ",
+          "Herobinder v1.28 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -47779,7 +47883,7 @@ function CfSrdFeat({ k, sel }) {
     ],
   });
 }
-// The ¶ button next to spell names opens this dialog (builder lists, attacks, sheet)
+// The ¶ button next to spell names on the play sheet opens this dialog
 function cfSrdOpen(detail) {
   window.dispatchEvent(new CustomEvent("cf-srd-open", { detail }));
 }
@@ -47832,6 +47936,285 @@ function CfSrdHost() {
         }),
       })
     : null;
+}
+// ---- "Full description" in the builder: the whole text, opened in place ----
+// Entries the play sheet's own lookup has no text for under these names.
+const CF_FULL_ID = {
+    "mystic-arcanum-11": "Mystic Arcanum",
+    "mystic-arcanum-13": "Mystic Arcanum",
+    "mystic-arcanum-15": "Mystic Arcanum",
+    "mystic-arcanum-17": "Mystic Arcanum",
+  },
+  CF_FULL_TRAIT = { "wood elf|elf weapon training": "high elf|elf weapon training" },
+  // More of a subclass than its introduction and its features.
+  CF_FULL_MORE = {
+    devotion: ["Tenets of Devotion", "Oath Spells"],
+    fiend: ["Expanded Spell List"],
+  },
+  cfLetters = (s) => cfK(s).replace(/[^a-z0-9]+/g, " ").trim();
+// Where a choice's options come from: { choice id: [subclass or class name, class name] }
+let cfOptHome = null;
+function cfOptScope(id) {
+  if (!cfOptHome) {
+    cfOptHome = {};
+    for (const c of _s)
+      for (const s of [c, ...c.subclasses])
+        for (const f of s.features)
+          for (const x of f.choices ?? []) cfOptHome[x.id] = [s.name, c.name, f];
+  }
+  return cfOptHome[id];
+}
+const cfFullF = (d, f, scope, cls) =>
+    cfSrdFind(d, { f: CF_FULL_ID[f.id] || f.name, id: f.id, scope, cls }),
+  cfFullT = (d, t, race) => {
+    const k = `${cfK(race)}|${cfK(t.name)}`;
+    return cfSrdFind(d, { r: CF_FULL_TRAIT[k] || k });
+  },
+  // The author's own words, for homebrew: [{ h: heading, p: [text] }]
+  cfOwn = (list) => ({
+    t: list.filter((x) => x.summary).map((x) => ({ h: x.level ? `${x.name} (level ${x.level})` : x.name, p: [x.summary] })),
+    miss: [],
+    own: !0,
+  });
+// Bare names (creature types, terrains, classes) have nothing to describe, and every
+// dragon is a row of the Dragon Ancestor feature's own table.
+const cfOptBare = (o, choice) => !o.summary || choice === "dragon-ancestor";
+/** The full text of an entry: null when it gets no link at all, or
+ *  { t: [{ h: heading, p: paragraphs, x: spell }], miss: [names without text], own: homebrew, same: only the summary again } */
+function cfFull(d, kind, a, b) {
+  const one = (p, name = a.name) => ({
+      t: p ? [{ p }] : [],
+      miss: p ? [] : [name],
+      same: !!p && !!a.summary && p.every((x) => typeof x === "string") && cfLetters(p.join(" ")) === cfLetters(a.summary),
+    }),
+    // Features with their level, in order; the ones without text are named.
+    feats = (list, scope, cls, t = []) => {
+      const miss = [];
+      for (const f of list) {
+        const p = cfFullF(d, f, scope, cls);
+        p ? t.push({ h: `${f.name} (level ${f.level})`, p }) : miss.push(f.name);
+      }
+      return { t, miss };
+    };
+  if (kind === "spell") {
+    if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
+    return d.s[a.id] ? { t: [{ x: d.s[a.id] }], miss: [] } : one(null);
+  }
+  if (kind === "class")
+    return feats(
+      [...a.features, { name: "Ability Score Improvement", level: a.asiLevels?.[0] ?? 4 }].sort((x, y) => x.level - y.level),
+      a.name,
+      a.name,
+    );
+  if (kind === "sub") {
+    if (a.homebrew) return cfOwn(a.features);
+    const at = (n) => d.f[`${cfK(n)}@${cfK(a.name)}`],
+      t = [a.name, ...(CF_FULL_MORE[a.id] ?? [])].filter(at).map((n, i) => ({ h: i ? n : null, p: at(n) }));
+    return feats(a.features, a.name, b.name, t);
+  }
+  if (kind === "feature") return one(cfFullF(d, a, a.source, a.classId));
+  if (kind === "race" || kind === "subrace") {
+    if (a.homebrew) return cfOwn(a.traits);
+    // Every dragon is a row of the dragonborn's own table.
+    if (b?.id === "dragonborn") return null;
+    const pre = `${cfK(a.name)}|`,
+      t = Object.keys(d.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.r[k] })),
+      miss = [];
+    for (const x of a.traits) {
+      const p = cfFullT(d, x, a.name);
+      p ? t.some((y) => y.p === p) || t.push({ p }) : miss.push(x.name);
+    }
+    return { t, miss };
+  }
+  if (kind === "trait") return one(cfFullT(d, a, b));
+  if (kind === "bg" || kind === "bgf") {
+    if (a.homebrew) return cfOwn([a.feature]);
+    const p = cfSrdFind(d, { b: a.feature.name });
+    // The background's own description is still to come, also where its feature has one.
+    return kind === "bgf" ? one(p, a.feature.name) : { t: p ? [{ h: `Feature: ${a.feature.name}`, p }] : [], miss: [a.name] };
+  }
+  if (kind === "feat") return a.homebrew ? { ...cfOwn([{ summary: a.summary }]), same: !0 } : one(cfSrdFind(d, { ft: a.name }));
+  if (kind === "opt") {
+    // Feats that teach spells use the spell's name as its id.
+    const s = Wn.find((x) => x.name === a.name && (a.id === x.id || a.id === x.name));
+    if (s) return cfFull(d, "spell", s);
+    if (cfOptBare(a, b)) return null;
+    const [scope, cls, f] = cfOptScope(b) ?? [];
+    if (b === "land-type") {
+      const x = d.f["circle spells@circle of the land"]?.filter((p) => p.cap === a.name);
+      return one(x?.length ? x : null);
+    }
+    return one(scope ? cfSrdFind(d, { f: a.name, scope, cls }) || cfSrdFind(d, { f: a.name, scope: cls, cls }) : null);
+  }
+  return null;
+}
+// One store for the whole builder: the text, the switch, and which links are open.
+const CF_FULL_KEY = "cfpublic.fulltext.v1",
+  cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null };
+function cfFullBump() {
+  cfFullS.n++;
+  cfFullS.subs.forEach((f) => f());
+}
+function cfFullAll() {
+  if (cfFullS.all === null)
+    try {
+      cfFullS.all = localStorage.getItem(CF_FULL_KEY) === "1";
+    } catch {
+      cfFullS.all = !1;
+    }
+  return cfFullS.all;
+}
+function cfFullSetAll(on) {
+  ((cfFullS.all = on), cfFullS.open.clear());
+  try {
+    localStorage.setItem(CF_FULL_KEY, on ? "1" : "0");
+  } catch {}
+  cfFullBump();
+}
+function cfFullLoad() {
+  if (cfSrdData || cfFullS.busy) return;
+  ((cfFullS.busy = !0), (cfFullS.err = !1));
+  const done = (err) => {
+    ((cfFullS.busy = !1), (cfFullS.err = err), cfFullBump());
+  };
+  cfSrdLoad().then(
+    () => done(!1),
+    () => done(!0),
+  );
+}
+function cfFullRetry() {
+  if (cfFullS.err) (cfFullLoad(), cfFullBump());
+}
+window.addEventListener("online", cfFullRetry);
+document.addEventListener("visibilitychange", () => document.hidden || cfFullRetry());
+const cfFullSub = (f) => (cfFullS.subs.add(f), () => cfFullS.subs.delete(f));
+function useCfFullStore() {
+  Z.useSyncExternalStore(cfFullSub, () => cfFullS.n);
+  Z.useEffect(() => {
+    cfFullS.err || cfFullLoad();
+  }, []);
+  return cfSrdData;
+}
+const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
+  const x = d && cfFull(d, kind, a, b);
+  if (!x)
+    return cfFullS.err
+      ? l.jsx(CfFullErr, {})
+      : l.jsx("p", { className: "muted small", role: "status", children: "Loading…" });
+  if (kind === "spell" && x.t[0]?.x) return l.jsx(CfSrdSpellBody, { x: x.t[0].x });
+  return l.jsxs("div", {
+    className: "cf-srd-body",
+    children: [
+      head && l.jsx("p", { className: "cf-full-h", children: head }),
+      x.t.map((s, i) =>
+        s.x
+          ? l.jsx(CfSrdSpellBody, { x: s.x }, i)
+          : l.jsxs(
+              "div",
+              {
+                className: "cf-full-part",
+                children: [s.h && l.jsx("p", { className: "cf-full-sub", children: s.h }), l.jsx(CfSrdParas, { p: s.p })],
+              },
+              i,
+            ),
+      ),
+      x.miss.length > 0 && l.jsx(CfFullLater, { names: x.t.length > 1 || x.miss.length > 1 ? x.miss : null }),
+      !x.own && !x.t[0]?.x && l.jsx(CfSrdSrc, {}),
+    ],
+  });
+}, (o, n) => o.d === n.d && !!n.d && o.kind === n.kind && o.a === n.a && o.b === n.b && o.head === n.head);
+function CfFullErr() {
+  return l.jsxs("p", {
+    className: "cf-full-err",
+    role: "status",
+    children: [
+      "Couldn’t load the full descriptions. You may be offline. They appear here once they’re loaded. ",
+      l.jsx("button", { type: "button", className: "link", onClick: cfFullRetry, children: "Try again" }),
+    ],
+  });
+}
+const CfFullLater = ({ names }) =>
+  l.jsx("p", {
+    className: "cf-full-later",
+    children: names ? `Full description coming later: ${names.join(", ")}` : "Full description coming later",
+  });
+/** The link and what it opens, as two pieces: in a grid of cards the text goes
+ *  under the whole row. `shown`: the summary is on screen already. `quiet`: the list
+ *  around it names the entries that have no text yet. */
+function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
+  const d = useCfFullStore(),
+    id = Z.useId(),
+    key = `${place}${kind}:${b?.id ?? b ?? ""}:${a.id ?? a.name}`,
+    x = Z.useMemo(() => (d ? cfFull(d, kind, a, b) : void 0), [d, kind, a, b]),
+    hb = a.homebrew && (kind === "spell" || kind === "feat"),
+    own = cfFullS.open.get(key),
+    on = own ?? (cfFullAll() && !!d);
+  if (!kind || (hb && shown) || x === null) return [null, null];
+  if (!d && (b?.id === "dragonborn" || (kind === "opt" && cfOptBare(a, b)))) return [null, null];
+  if (x && ((x.same && shown) || (x.own && !x.t.length))) return [null, null];
+  if (x && !x.t.length) return [quiet ? null : l.jsx(CfFullLater, {}), null];
+  return [
+    l.jsxs("button", {
+      type: "button",
+      className: "cf-full",
+      "aria-expanded": on,
+      "aria-controls": on ? id : void 0,
+      "aria-label": `Full description of ${name}`,
+      onClick: () => {
+        (cfFullS.open.set(key, !on), on || cfFullRetry(), cfFullBump());
+      },
+      children: ["Full description ", l.jsx("span", { "aria-hidden": !0, children: on ? "▴" : "▾" })],
+    }),
+    on &&
+      l.jsx("div", {
+        className: "cf-full-box",
+        id,
+        role: "group",
+        "aria-label": name,
+        children: l.jsx(CfFullBody, { d, kind, a, b, head: head && name }),
+      }),
+  ];
+}
+// Under a summary in a list
+const CfFull = Z.memo(function (p) {
+  const [link, box] = useCfFull(p);
+  return l.jsxs(l.Fragment, { children: [link, box] });
+});
+// Around a card or an option that is itself a button
+function CfFullCard({ children, li, ...p }) {
+  const [link, box] = useCfFull({ ...p, head: !0 }),
+    all = l.jsxs(l.Fragment, {
+      children: [l.jsxs("div", { className: "cf-cell", children: [children, link] }), box],
+    });
+  return li ? l.jsx("li", { className: "cf-cell-li", children: all }) : all;
+}
+// The names in a list that have no text yet, on one line. items: [[kind, a, b]]
+function CfFullMiss({ items }) {
+  const d = useCfFullStore(),
+    names = d ? items.filter((k) => cfFull(d, ...k)?.miss.length).map((k) => (k[0] === "bgf" ? k[1].feature.name : k[1].name)) : [];
+  return names.length ? l.jsx(CfFullLater, { names: [...new Set(names)] }) : null;
+}
+function CfFullSwitch() {
+  const d = useCfFullStore(),
+    on = cfFullAll();
+  return l.jsxs("div", {
+    className: "cf-full-all",
+    children: [
+      l.jsxs("label", {
+        className: "check-inline",
+        children: [
+          l.jsx("input", { type: "checkbox", role: "switch", checked: on, onChange: (e) => cfFullSetAll(e.target.checked) }),
+          " Show everything in full",
+        ],
+      }),
+      on && !d && (cfFullS.err ? l.jsx(CfFullErr, {}) : l.jsx("p", { className: "muted small", role: "status", children: "Loading…" })),
+    ],
+  });
+}
+// A list of rules that opens with the switch
+function CfFullDrawer(p) {
+  const d = useCfFullStore();
+  return l.jsx(Am, { ...p, open: cfFullAll() && !!d });
 }
 // Rules-term tooltips: the SRD 5.1 text under the app's plain-language line
 function CfTipSrd({ k }) {
