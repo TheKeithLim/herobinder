@@ -29348,7 +29348,7 @@ function PpSpellBody({ d, casters }) {
                           ],
                         }),
                         l.jsx(CfSrdParas, { p: x.p }),
-                        x.pg && l.jsx(CfTextSrc, { page: x.pg }),
+                        x.own && l.jsx(CfTextSrc, { own: !0 }),
                       ],
                     })
                   : l.jsx("p", { children: s.summary }),
@@ -47819,10 +47819,10 @@ function CfSrdParas({ p }) {
   );
 }
 const cfSrdCap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-// Whose words a text is in; ours name the Player's Handbook page of the rule.
-const CfTextSrc = ({ page }) =>
-  page
-    ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook p. ${page}` })
+// Whose words a text is in. Ours name the Player's Handbook page where the app has one.
+const CfTextSrc = ({ own, page }) =>
+  own || page
+    ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook${page ? ` p. ${page}` : ""}` })
     : l.jsx(CfSrdSrc, {});
 const cfSpellText = (d, s) => d.s[s.id] || d.ours.spell[s.id];
 function CfSrdSrc() {
@@ -47855,7 +47855,7 @@ function CfSrdSpellBody({ x }) {
         ],
       }),
       l.jsx(CfSrdParas, { p: x.p }),
-      l.jsx(CfTextSrc, { page: x.pg }),
+      l.jsx(CfTextSrc, { own: x.own }),
     ],
   });
 }

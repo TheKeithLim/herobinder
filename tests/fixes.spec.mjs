@@ -134,7 +134,7 @@ test("the play sheet and the paper sheet show our texts, with their own credit",
 test("a spell outside the SRD has our text on the play sheet and the paper sheet", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await hero(page, { starter: "Evocation Wizard", extra: { subclassId: "evocation" }, choices: { "high-elf-cantrip": ["Friends"] } });
-  const ours = "In our own words · Player’s Handbook p. 244";
+  const ours = "In our own words · Player’s Handbook";
   await go(page, `#/sheet/${id}`);
   await page.getByRole("button", { name: /^Utility.*Friends/ }).click();
   await page.getByRole("button", { name: "Full rules text of Friends" }).locator("visible=true").first().click();

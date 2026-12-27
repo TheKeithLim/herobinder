@@ -3,7 +3,7 @@
 ## v1.30 — 2026-12-27
 
 ### Every spell has a full description
-- The 42 spells the System Reference Document doesn't cover now have one in our own words, with the Player's Handbook page. They follow the 2014 rules and were written from memory: `docs/spells-review.md` has them all for checking, with the doubtful points marked.
+- The 42 spells the System Reference Document doesn't cover now have one in our own words. They follow the 2014 rules and were written from memory: `docs/spells-review.md` has them all for checking, with the doubtful points marked.
 - The play sheet and the paper sheet show our texts too, for feats and spells. They say "In our own words" where the text isn't the SRD's.
 
 ### Feats

@@ -114,7 +114,7 @@ test("every spell has one full text, the SRD's or ours, that agrees with the app
     if (s.scales) say("cantrip levels", /5th level.*11th level.*17th level/.test(body));
     // Every number in the summary, the SRD way (feet, not ft.).
     for (const n of new Set(s.summary.match(/\d+d\d+|\d+/g) ?? [])) say(`the number ${n}`, new RegExp(`(^|[^\\d])${n}(?!\\d)`).test([x.t, x.r, x.c, x.d, body, up].join(" ")));
-    say("page", x.pg >= 211 && x.pg <= 289);
+    say("marked as ours", x.own === true && !("pg" in x)); // no page: none has been checked
   }
   expect(bad).toEqual([]);
 });
@@ -143,7 +143,7 @@ test("the spells' review file holds the same texts, in order", async ({ page }) 
   const ours = JSON.parse(file("own-text.json")).spell,
     list = (await appData(page, "spells")).filter((s) => ours[s.id]).sort((a, b) => a.name.localeCompare(b.name)),
     parts = file("docs/spells-review.md").split(/^## /m).slice(1);
-  expect(parts.map((x) => x.split("\n")[0].replace("’", "'"))).toEqual(list.map((s) => `${s.name} (p. ${ours[s.id].pg})`));
+  expect(parts.map((x) => x.split("\n")[0].replace("’", "'"))).toEqual(list.map((s) => s.name));
   for (const [i, s] of list.entries()) {
     const x = ours[s.id];
     expect(parts[i].split("\n").slice(1).filter((l) => l && !l.startsWith(">"))).toEqual([
