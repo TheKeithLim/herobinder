@@ -1,5 +1,22 @@
 # Changelog
 
+## v1.30 — 2026-12-27
+
+### Every spell has a full description
+- The 42 spells the System Reference Document doesn't cover now have one in our own words, with the Player's Handbook page. They follow the 2014 rules and were written from memory: `docs/spells-review.md` has them all for checking, with the doubtful points marked.
+- The play sheet and the paper sheet show our texts too, for feats and spells. They say "In our own words" where the text isn't the SRD's.
+
+### Feats
+- Dual Wielder adds +1 AC. The sheet knows what's equipped, not what's in which hand, so it counts two equipped one-handed melee weapons and no shield. Unequip one to lose the bonus.
+- Medium Armor Master: no Stealth disadvantage in medium armor any more.
+- Skilled: any mix of three skills or tools. Skills you picked before stay.
+- Elemental Adept taken again doesn't offer the same damage type. If you had one type twice, the second is asked again.
+- Corrected the short descriptions of 17 feats, Dungeon Delver first.
+
+### Small things
+- The word "feat" in the chosen "Take a feat instead" button and the "Good for" note on a chosen card are readable.
+- Herobinder has an icon in the browser tab.
+
 ## v1.29 — 2026-12-27
 
 - Every feat now has a full description. The free System Reference Document 5.1 only covers Grappler. The other 41 are described in our own words, with the Player's Handbook page under the text: prerequisite, ability increase, and each benefit with its trigger, range, uses and exceptions.

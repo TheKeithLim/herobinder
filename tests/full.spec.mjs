@@ -180,9 +180,8 @@ test("tables come along, and dark mode stays readable", async ({ page }) => {
 test("entries without a full text say so once each", async ({ page }) => {
   const id = await startHero(page, "Evocation Wizard");
   await go(page, `#/build/${id}/spells`);
-  const row = page.locator(".spell-pick li", { hasText: "Blade Ward" });
-  await expect(row.getByText("Full description coming later")).toHaveCount(1);
-  await expect(pick(page, "Blade Ward")).toHaveCount(0);
+  // Every spell has one, the SRD's or ours.
+  await expect(page.locator(".spell-pick").getByText("Full description coming later")).toHaveCount(0);
   await patch(page, { raceId: "elf", subraceId: "drow" });
   await go(page, `#/build/${id}/race`);
   const cell = page.locator(".cf-cell", { hasText: "Dark Elf (Drow)" });

@@ -22,18 +22,18 @@ async function feats(page) {
   await page.getByRole("radio", { name: /Take a feat/ }).evaluate((e) => e.click()); // (no tooltip in the way)
 }
 
-/** The app's own feats. */
-async function appFeats(page) {
+/** The app's own feats or spells. */
+async function appData(page, kind = "feats") {
   await page.route("**/app.js", async (route) => {
     const r = await route.fetch();
-    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { feats: ec };" });
+    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { feats: ec, spells: Wn };" });
   });
   await page.goto("./");
-  return page.evaluate(() => JSON.parse(JSON.stringify(window.__cf.feats)));
+  return page.evaluate((k) => JSON.parse(JSON.stringify(window.__cf[k])), kind);
 }
 
 test("every feat has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
-  const list = await appFeats(page),
+  const list = await appData(page),
     srd = JSON.parse(file("srd.json")).ft,
     ours = own(),
     bad = [];
@@ -78,6 +78,47 @@ test("every feat has one full text, the SRD's or ours, that agrees with the app'
   expect(bad).toEqual([]);
 });
 
+// Casting times that differ on purpose, [ours, the app's]: see docs/spells-review.md
+const DIFFER = { "cordon-of-arrows": ["1 action", "1 minute"] };
+const HIGHER = "At Higher Levels.";
+
+test("every spell has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
+  const list = await appData(page, "spells"),
+    srd = JSON.parse(file("srd.json")).s,
+    ours = JSON.parse(file("own-text.json")).spell,
+    bad = [];
+  expect(list.filter((s) => !srd[s.id] === !ours[s.id]).map((s) => s.name)).toEqual([]);
+  expect(Object.keys(ours).filter((k) => !list.some((s) => s.id === k))).toEqual([]);
+  for (const s of list) {
+    const x = ours[s.id];
+    if (!x) continue;
+    const say = (what, ok) => ok || bad.push(`${s.name}: ${what}`),
+      up = x.p.find((p) => p[0] === HIGHER)?.[1] ?? "",
+      body = x.p.filter((p) => typeof p === "string").join("\n"),
+      words = (t) => t.replace(/ft\.?/g, "feet").replace(/-foot|-feet/g, " feet").replace(/[()]/g, "");
+    say("level", s.level ? x.h.startsWith(`${s.level}${["", "st", "nd", "rd"][s.level] ?? "th"}-level `) : x.h.includes(" cantrip"));
+    say("school", x.h.toLowerCase().includes(s.school.toLowerCase()));
+    say("ritual", x.h.includes("(ritual)") === s.ritual);
+    say("casting time", DIFFER[s.id] ? x.t === DIFFER[s.id][0] && s.time === DIFFER[s.id][1] : x.t.toLowerCase() === s.time.toLowerCase());
+    say("range", words(x.r).startsWith(words(s.range)));
+    say("components", x.c.replace(/ \(.*/, "") === s.components);
+    say("material", s.components.includes("M") === /\(.+\)/.test(x.c));
+    say("duration", x.d === (s.duration === "Instant" ? "Instantaneous" : `${s.concentration ? "Concentration, up to " : ""}${s.duration}`));
+    for (const d of s.roll?.match(/\d+d\d+/g) ?? []) say(`the dice ${d}`, body.includes(d));
+    for (const t of s.roll?.match(/[a-z]{3,}/g) ?? []) say(`${t} damage`, body.includes(t));
+    if (s.rollKind === "attack") say("spell attack", /(ranged|melee) spell attack/.test(body));
+    else if (NAMES[s.rollKind]) say("saving throw", body.includes(`${NAMES[s.rollKind]} saving throw`));
+    // Saves the app only names in its summary.
+    for (const m of s.summary.matchAll(/(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) save/g)) say(`${m[1]} save`, body.includes(`${m[1]} saving throw`));
+    if (s.upcast) say(`higher levels: ${s.upcast}`, new RegExp(`\\b${s.upcast}\\b`).test(up));
+    if (s.scales) say("cantrip levels", /5th level.*11th level.*17th level/.test(body));
+    // Every number in the summary, the SRD way (feet, not ft.).
+    for (const n of new Set(s.summary.match(/\d+d\d+|\d+/g) ?? [])) say(`the number ${n}`, new RegExp(`(^|[^\\d])${n}(?!\\d)`).test([x.t, x.r, x.c, x.d, body, up].join(" ")));
+    say("page", x.pg >= 211 && x.pg <= 289);
+  }
+  expect(bad).toEqual([]);
+});
+
 // The numbers the sheet calculates with.
 test("the texts give the numbers the sheet uses", () => {
   const t = Object.fromEntries(Object.entries(own()).map(([k, p]) => [k, flat(p)]));
@@ -91,11 +132,25 @@ test("the texts give the numbers the sheet uses", () => {
 
 // docs/feats-review.md is what Keith checks against the book, so it has to be what the app shows.
 test("the review file holds the same texts, in order, with the page numbers", async ({ page }) => {
-  const list = (await appFeats(page)).filter((f) => own()[f.id]).sort((a, b) => a.name.localeCompare(b.name)),
+  const list = (await appData(page)).filter((f) => own()[f.id]).sort((a, b) => a.name.localeCompare(b.name)),
     parts = file("docs/feats-review.md").split(/^## /m).slice(1);
   expect(parts.map((x) => x.split("\n")[0])).toEqual(list.map((f) => `${f.name} (p. ${f.page})`));
   for (const [i, f] of list.entries())
     expect(parts[i].split("\n").slice(1).filter((x) => x && !x.startsWith(">")).map((x) => x.replace(/^- /, "• "))).toEqual(own()[f.id]);
+});
+
+test("the spells' review file holds the same texts, in order", async ({ page }) => {
+  const ours = JSON.parse(file("own-text.json")).spell,
+    list = (await appData(page, "spells")).filter((s) => ours[s.id]).sort((a, b) => a.name.localeCompare(b.name)),
+    parts = file("docs/spells-review.md").split(/^## /m).slice(1);
+  expect(parts.map((x) => x.split("\n")[0].replace("’", "'"))).toEqual(list.map((s) => `${s.name} (p. ${ours[s.id].pg})`));
+  for (const [i, s] of list.entries()) {
+    const x = ours[s.id];
+    expect(parts[i].split("\n").slice(1).filter((l) => l && !l.startsWith(">"))).toEqual([
+      `${x.h} · Casting time: ${x.t} · Range: ${x.r} · Components: ${x.c} · Duration: ${x.d}`,
+      ...x.p.map((p) => (typeof p === "string" ? p : `**${p[0]}** ${p[1]}`)),
+    ]);
+  }
 });
 
 test("a feat says whose words it has, and never credits the SRD for ours", async ({ page }) => {

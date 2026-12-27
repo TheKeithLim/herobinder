@@ -50,6 +50,7 @@ test("Medium Armor Master: no Stealth disadvantage in medium armor, still in hea
   ]) {
     const id = await hero(page, { feats, items: { [armor]: 1 } });
     await go(page, `#/sheet/${id}`);
+    await view(page, "Turn");
     await expect(page.locator(".cf-sk", { hasText: "Stealth" }).first()).toBeVisible();
     expect(/disadvantage/i.test(await page.locator(".cf-sk", { hasText: "Stealth" }).first().innerText())).toBe(bad);
     await go(page, `#/print/${id}`);
@@ -58,7 +59,7 @@ test("Medium Armor Master: no Stealth disadvantage in medium armor, still in hea
     expect(/disadvantage/i.test(await skill.innerText())).toBe(bad);
     await go(page, `#/sheet/${id}`);
     await view(page, "Gear");
-    const row = page.locator("main li", { hasText: armor === "half-plate" ? "Half plate" : "Chain mail" }).first();
+    const row = page.locator(".cf-inv li", { hasText: armor === "half-plate" ? "Half plate" : "Chain mail" }).first();
     await expect(row).toBeVisible();
     await expect(row.locator(".cf-chip", { hasText: "Stealth disadvantage" })).toHaveCount(bad ? 1 : 0);
   }
@@ -128,4 +129,25 @@ test("the play sheet and the paper sheet show our texts, with their own credit",
   await expect(li.locator(".cf-srd-body")).toContainText("5 to your initiative");
   await expect(li.locator(".cf-own-src")).toHaveText("In our own words · Player’s Handbook p. 165");
   await expect(li.locator(".cf-srd-src")).toHaveCount(0);
+});
+
+test("a spell outside the SRD has our text on the play sheet and the paper sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const id = await hero(page, { starter: "Evocation Wizard", extra: { subclassId: "evocation" }, choices: { "high-elf-cantrip": ["Friends"] } });
+  const ours = "In our own words · Player’s Handbook p. 244";
+  await go(page, `#/sheet/${id}`);
+  await page.getByRole("button", { name: /^Utility.*Friends/ }).click();
+  await page.getByRole("button", { name: "Full rules text of Friends" }).locator("visible=true").first().click();
+  const dlg = page.getByRole("dialog", { name: "Friends" });
+  await expect(dlg).toContainText("sway its mood");
+  await expect(dlg.locator(".cf-own-src")).toHaveText(ours);
+  await expect(dlg.locator(".cf-srd-src")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spellText: true })));
+  await page.goto(`./#/print/${id}`);
+  await page.reload();
+  const card = (n) => page.locator(".pp-spell").filter({ has: page.locator("h4 em", { hasText: n }) });
+  await expect(card("Friends")).toContainText("sway its mood");
+  await expect(card("Friends").locator(".cf-own-src")).toHaveText(ours);
+  await expect(card("Light").locator(".cf-own-src")).toHaveCount(0);
 });

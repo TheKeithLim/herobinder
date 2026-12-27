@@ -29319,7 +29319,7 @@ function PpSpellBody({ d, casters }) {
             "h" + g.level,
           ),
           ...g.spells.map((s) => {
-          const x = srd && (cfSpellText(srd, s) || srd.s[s.name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")]);
+          const x = srd && (cfSpellText(srd, s) || cfSpellText(srd, { id: s.name.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }));
           return l.jsxs(
             "article",
             {
