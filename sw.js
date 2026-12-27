@@ -84,7 +84,8 @@ const same = (a, b) => {
 let checking = null;
 // Fetch the whole set; swap it in only if something changed and all of it arrived.
 function checkForUpdate() {
-  if (checking) return checking;
+  // A check that's already running may have read files that changed since: look again after it.
+  if (checking) return checking.then(checkForUpdate);
   checking = (async () => {
     const cache = await caches.open(CACHE);
     const fresh = await Promise.all(

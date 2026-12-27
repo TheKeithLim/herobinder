@@ -55,6 +55,20 @@ test("a changed file brings up the Reload prompt, and Reload loads it", async ({
   await expect(page.locator("#cf-upd")).toHaveCount(0);
 });
 
+test("a change made while an earlier check is still running is found too", async ({ page }) => {
+  await installed(page);
+  // One slow file keeps the next check busy after it has read the old app.css.
+  const [serveFile] = server.listeners("request");
+  server.removeAllListeners("request");
+  server.on("request", (q, r) => (q.url.endsWith("manifest.webmanifest") ? setTimeout(() => serveFile(q, r), 1200) : serveFile(q, r)));
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.waitForTimeout(500);
+  await appendFile(path.join(dir, "app.css"), "\n/* deploy-marker */\n");
+  await page.reload();
+  await expect(page.locator("#cf-upd")).toContainText("A new version of Herobinder is ready");
+});
+
 test("our own descriptions work offline, and an update replaces them", async ({ page, context }) => {
   await installed(page);
   const own = () => page.evaluate(() => fetch("own-text.json").then((r) => r.json())).then((d) => d.feat.alert[0]);

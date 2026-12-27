@@ -16,6 +16,7 @@
 ### Small things
 - The word "feat" in the chosen "Take a feat instead" button and the "Good for" note on a chosen card are readable.
 - Herobinder has an icon in the browser tab.
+- The update prompt could be missed when the app was opened again while it was still checking. It now checks once more.
 
 ## v1.29 — 2026-12-27
 
