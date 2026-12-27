@@ -295,6 +295,37 @@ test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still f
   }
 });
 
+test("paper sheet: on-a-hit abilities are under Attacks, and page 1 still fits one sheet", async ({ page }) => {
+  await page.goto("./");
+  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.waitForURL(/#\/build\//);
+  const id = (await storage(page, CHARS))[0].id;
+  const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
+  const maneuvers = ["trip-attack", "precision-attack", "menacing-attack", "sweeping-attack", "evasive-footwork", "riposte", "parry", "rally", "commanders-strike"];
+  for (const [hero, hits] of [
+    [{ classId: "monk", subclassId: "open-hand" }, ["Open Hand Technique:", "Stunning Strike:", "Quivering Palm:"]],
+    [{ classId: "fighter", subclassId: "battle-master", choices: { maneuvers } }, ["Maneuvers:"]],
+    [{ classId: "rogue", subclassId: "thief" }, ["Sneak Attack:"]],
+    [{ classId: "paladin", subclassId: "vengeance", choices: { "paladin-fighting-style": ["protection"] } }, ["Divine Smite:", "Relentless Avenger:"]],
+    [{ classId: "sorcerer", raceId: "dragonborn", subraceId: "dragonborn-red" }, []],
+  ]) {
+    await page.evaluate(([k, p]) => {
+      const cs = JSON.parse(localStorage.getItem(k));
+      Object.assign(cs[0], { level: 20, subclassId: null, choices: {} }, p);
+      localStorage.setItem(k, JSON.stringify(cs));
+    }, [CHARS, hero]);
+    await page.goto(`./#/print/${id}`);
+    await page.reload();
+    await expect(attacks).toHaveCount(1);
+    for (const h of hits) await expect(attacks.locator("p", { hasText: h })).toHaveCount(1);
+    for (const paper of ["a4", "letter"]) {
+      await page.locator(".print-toolbar select").last().selectOption(paper);
+      const h = await page.locator('section.pp[aria-label="Page 1"], section.pp[aria-label="Page 2"]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+      expect(h[0], `${hero.subclassId ?? hero.classId} on ${paper}`).toBe(h[1]);
+    }
+  }
+});
+
 test("paper sheet: white pages, A4 by default, no Save ink, Notes under Equipment", async ({ page }) => {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();

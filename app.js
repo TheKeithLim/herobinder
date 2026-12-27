@@ -15606,6 +15606,9 @@ const N1 = [
     },
     protection: {
       id: "protection",
+      use: {
+        reaction: "When a creature you can see attacks someone else within 5 ft. of you, impose disadvantage on the roll. You need a shield.",
+      },
       name: "Protection",
       summary:
         "With a shield, use your reaction to impose disadvantage on an attack against an ally within 5 ft.",
@@ -15631,95 +15634,149 @@ const N1 = [
   Fy = [
     {
       id: "commanders-strike",
+      maneuver: "other",
+      use: {
+        bonus: "When you take the Attack action, give up one attack: an ally uses its reaction to attack and adds the die to its damage.",
+      },
       name: "Commander's Strike",
       summary:
         "Give up one attack so an ally can use its reaction to attack, adding the superiority die to damage.",
     },
     {
       id: "disarming-attack",
+      maneuver: "hit",
+      use: { hit: "STR save or it drops one item it holds." },
       name: "Disarming Attack",
       summary:
         "Add the die to damage; the target makes a STR save or drops an item it holds.",
     },
     {
       id: "distracting-strike",
+      maneuver: "hit",
+      use: {
+        hit: "the next attack against it by someone else has advantage, until the start of your next turn.",
+      },
       name: "Distracting Strike",
       summary:
         "Add the die to damage; the next attack by someone else against the target has advantage.",
     },
     {
       id: "evasive-footwork",
+      maneuver: "other",
+      use: {
+        hit: "when you move, add the die to your AC until you stop.",
+      },
       name: "Evasive Footwork",
       summary: "When you move, add the die to your AC until you stop moving.",
     },
     {
       id: "feinting-attack",
+      maneuver: "other",
+      use: "bonus",
       name: "Feinting Attack",
       summary:
         "Bonus action: advantage on your next attack against a creature within 5 ft., adding the die to damage.",
     },
     {
       id: "goading-attack",
+      maneuver: "hit",
+      use: {
+        hit: "WIS save or it has disadvantage attacking anyone but you until the end of your next turn.",
+      },
       name: "Goading Attack",
       summary:
         "Add the die to damage; target makes a WIS save or has disadvantage attacking anyone but you.",
     },
     {
       id: "lunging-attack",
+      maneuver: "other",
+      use: {
+        hit: "when you make a melee attack, +5 ft. reach. If it hits, add the die to the damage.",
+      },
       name: "Lunging Attack",
       summary:
         "Extend your melee reach by 5 ft. for one attack and add the die to damage.",
     },
     {
       id: "maneuvering-attack",
+      maneuver: "hit",
+      use: {
+        hit: "an ally can use its reaction to move half its speed without an opportunity attack from the target.",
+      },
       name: "Maneuvering Attack",
       summary:
         "Add the die to damage and let an ally move half speed without provoking from the target.",
     },
     {
       id: "menacing-attack",
+      maneuver: "hit",
+      use: {
+        hit: "WIS save or it’s frightened of you until the end of your next turn.",
+      },
       name: "Menacing Attack",
       summary:
         "Add the die to damage; target makes a WIS save or is frightened until your next turn ends.",
     },
     {
       id: "parry",
+      maneuver: "other",
+      use: "reaction",
       name: "Parry",
       summary:
         "Reaction: reduce melee damage you take by the die + DEX modifier.",
     },
     {
       id: "precision-attack",
+      maneuver: "other",
+      use: {
+        hit: "when you make an attack roll, add the die to it, before you know if it hits.",
+      },
       name: "Precision Attack",
       summary:
         "Add the die to an attack roll, before or after rolling but before the result is known.",
     },
     {
       id: "pushing-attack",
+      maneuver: "hit",
+      use: {
+        hit: "if it’s Large or smaller, STR save or you push it up to 15 ft.",
+      },
       name: "Pushing Attack",
       summary:
         "Add the die to damage; a Large or smaller target makes a STR save or is pushed 15 ft.",
     },
     {
       id: "rally",
+      maneuver: "other",
+      use: "bonus",
       name: "Rally",
       summary:
         "Bonus action: an ally gains temporary HP equal to the die + your CHA modifier.",
     },
     {
       id: "riposte",
+      maneuver: "other",
+      use: "reaction",
       name: "Riposte",
       summary:
         "Reaction when a creature misses you in melee: attack it and add the die to damage.",
     },
     {
       id: "sweeping-attack",
+      maneuver: "other",
+      use: {
+        hit: "after a melee hit, a second creature within 5 ft. of the target and in your reach takes the die as damage, if the roll would hit it.",
+      },
       name: "Sweeping Attack",
       summary:
         "On a hit, deal the die as damage to a second creature within reach if the roll would hit it.",
     },
     {
       id: "trip-attack",
+      maneuver: "hit",
+      use: {
+        hit: "if it’s Large or smaller, STR save or it falls prone.",
+      },
       name: "Trip Attack",
       summary:
         "Add the die to damage; a Large or smaller target makes a STR save or falls prone.",
@@ -15782,11 +15839,13 @@ const N1 = [
     },
     {
       id: "armor-of-shadows",
+      use: "action",
       name: "Armor of Shadows",
       summary: "Cast Mage Armor on yourself at will, without a spell slot.",
     },
     {
       id: "beast-speech",
+      use: "action",
       name: "Beast Speech",
       summary: "Cast Speak with Animals at will.",
     },
@@ -15802,6 +15861,7 @@ const N1 = [
     },
     {
       id: "eldritch-sight",
+      use: "action",
       name: "Eldritch Sight",
       summary: "Cast Detect Magic at will.",
     },
@@ -15819,26 +15879,33 @@ const N1 = [
     },
     {
       id: "fiendish-vigor",
+      use: "action",
       name: "Fiendish Vigor",
       summary: "Cast False Life on yourself at will as a 1st-level spell.",
     },
     {
       id: "gaze-of-two-minds",
+      use: "action",
       name: "Gaze of Two Minds",
       summary: "Touch a willing humanoid to see and hear through its senses.",
     },
     {
       id: "mask-of-many-faces",
+      use: "action",
       name: "Mask of Many Faces",
       summary: "Cast Disguise Self at will.",
     },
     {
       id: "misty-visions",
+      use: "action",
       name: "Misty Visions",
       summary: "Cast Silent Image at will.",
     },
     {
       id: "repelling-blast",
+      use: {
+        hit: "Use after you hit with Eldritch Blast. Push the target up to 10 ft. straight away from you.",
+      },
       name: "Repelling Blast",
       summary:
         "Eldritch Blast hits push the target 10 ft. away. (Requires Eldritch Blast.)",
@@ -15846,6 +15913,7 @@ const N1 = [
     },
     {
       id: "thief-of-five-fates",
+      use: "action",
       name: "Thief of Five Fates",
       summary:
         "Cast Bane once using a warlock spell slot; regain on a long rest.",
@@ -15874,6 +15942,10 @@ const N1 = [
     },
     {
       id: "blade",
+      use: {
+        name: "Pact of the Blade",
+        action: "Create your pact weapon in your empty hand, in any melee form.",
+      },
       name: "Pact of the Blade",
       summary:
         "Summon a pact weapon in any melee form; you are proficient with it.",
@@ -15888,37 +15960,46 @@ const N1 = [
   U1 = [
     {
       id: "fangs-of-the-fire-snake",
+      use: {
+        hit: "Use when you take the Attack action. Spend 1 ki: your unarmed strikes reach 10 ft. further this turn and deal fire damage. After a hit, spend 1 more ki for +1d10 fire damage.",
+      },
       name: "Fangs of the Fire Snake",
       summary:
         "1 ki: unarmed reach +10 ft. and fire damage; +1 ki for extra 1d10 fire.",
     },
     {
       id: "fist-of-four-thunders",
+      use: "action",
       name: "Fist of Four Thunders",
       summary: "2 ki: cast Thunderwave.",
     },
     {
       id: "fist-of-unbroken-air",
+      use: "action",
       name: "Fist of Unbroken Air",
       summary: "2 ki: blast of air deals 3d10 and pushes; STR save for half.",
     },
     {
       id: "rush-of-the-gale-spirits",
+      use: "action",
       name: "Rush of the Gale Spirits",
       summary: "2 ki: cast Gust of Wind.",
     },
     {
       id: "shape-the-flowing-river",
+      use: "action",
       name: "Shape the Flowing River",
       summary: "1 ki: reshape water and ice nearby.",
     },
     {
       id: "sweeping-cinder-strike",
+      use: "action",
       name: "Sweeping Cinder Strike",
       summary: "2 ki: cast Burning Hands.",
     },
     {
       id: "water-whip",
+      use: "action",
       name: "Water Whip",
       summary:
         "2 ki: whip of water deals 3d10 and pulls or knocks prone; DEX save for half.",
@@ -15932,6 +16013,10 @@ const N1 = [
     },
     {
       id: "eagle",
+      use: {
+        name: "Eagle totem",
+        bonus: "While raging, and not in heavy armor: Dash.",
+      },
       name: "Eagle",
       summary:
         "While raging (no heavy armor), others have disadvantage on opportunity attacks against you, and you can Dash as a bonus action.",
@@ -15946,12 +16031,16 @@ const N1 = [
   Y1 = [
     {
       id: "colossus-slayer",
+      use: {
+        hit: "Use after you hit with a weapon, once per turn. +1d8 damage if the target is below its HP maximum.",
+      },
       name: "Colossus Slayer",
       summary:
         "Once per turn, deal an extra 1d8 to a creature already below its HP maximum.",
     },
     {
       id: "giant-killer",
+      use: "reaction",
       name: "Giant Killer",
       summary:
         "Reaction: attack a Large or bigger creature within 5 ft. that attacks you.",
@@ -16012,6 +16101,10 @@ const N1 = [
     },
     {
       id: "wolf",
+      use: {
+        name: "Wolf attunement",
+        bonus: "While raging, after you hit a Large or smaller creature with a melee weapon: knock it prone.",
+      },
       name: "Wolf",
       summary:
         "While raging, a melee hit on a Large or smaller creature lets you knock it prone as a bonus action.",
@@ -16038,12 +16131,14 @@ const N1 = [
   K1 = [
     {
       id: "volley",
+      use: "action",
       name: "Volley",
       summary:
         "Action: make a ranged attack against every creature within 10 ft. of a point you can see.",
     },
     {
       id: "whirlwind-attack",
+      use: "action",
       name: "Whirlwind Attack",
       summary:
         "Action: make a melee attack against every creature within your reach.",
@@ -16058,12 +16153,16 @@ const N1 = [
     },
     {
       id: "stand-against-the-tide",
+      use: {
+        reaction: "When a creature misses you with a melee attack, make it repeat the attack against another creature of your choice.",
+      },
       name: "Stand Against the Tide",
       summary:
         "When a creature misses you in melee, use your reaction to make it hit another creature instead.",
     },
     {
       id: "uncanny-dodge",
+      use: "reaction",
       name: "Uncanny Dodge",
       summary: "Reaction: halve the damage of an attack that hits you.",
     },
@@ -16106,6 +16205,9 @@ const N1 = [
     level: 8,
     page: o,
     summary: `Once on each of your turns, a weapon hit deals extra ${n} damage.`,
+    use: {
+      hit: `Use after you hit with a weapon, once on each of your turns. +{dice} ${/^damage /.test(n) ? n : `${n} damage`}.`,
+    },
     scaling: Hs([
       [8, "1d8"],
       [14, "2d8"],
@@ -16193,6 +16295,7 @@ const N1 = [
       },
       {
         id: "countercharm",
+        use: "action",
         name: "Countercharm",
         level: 6,
         page: 54,
@@ -16256,6 +16359,7 @@ const N1 = [
       },
       {
         id: "divine-intervention",
+        use: "action",
         name: "Divine Intervention",
         level: 10,
         page: 59,
@@ -16347,6 +16451,7 @@ const N1 = [
     monk: [
       {
         id: "slow-fall",
+        use: "reaction",
         name: "Slow Fall",
         level: 4,
         page: 78,
@@ -16356,6 +16461,9 @@ const N1 = [
       Un(79),
       {
         id: "stunning-strike",
+        use: {
+          hit: "Use after you hit with a melee weapon attack. Spend 1 ki: the target makes a CON save or is stunned until the end of your next turn.",
+        },
         name: "Stunning Strike",
         level: 5,
         page: 79,
@@ -16373,6 +16481,7 @@ const N1 = [
       my(79),
       {
         id: "stillness-of-mind",
+        use: "action",
         name: "Stillness of Mind",
         level: 7,
         page: 79,
@@ -16412,6 +16521,9 @@ const N1 = [
       },
       {
         id: "empty-body",
+        use: {
+          action: "Spend 4 ki: become invisible and resist all damage except force for 1 minute.",
+        },
         name: "Empty Body",
         level: 18,
         page: 79,
@@ -16458,6 +16570,7 @@ const N1 = [
       },
       {
         id: "cleansing-touch",
+        use: "action",
         name: "Cleansing Touch",
         level: 14,
         page: 85,
@@ -16567,6 +16680,7 @@ const N1 = [
       },
       {
         id: "vanish",
+        use: "bonus",
         name: "Vanish",
         level: 14,
         page: 92,
@@ -16583,6 +16697,9 @@ const N1 = [
       },
       {
         id: "foe-slayer",
+        use: {
+          hit: "Use when you attack a favored enemy, once on each of your turns. Add your Wisdom modifier to the attack roll or the damage roll, before or after you roll.",
+        },
         name: "Foe Slayer",
         level: 20,
         page: 92,
@@ -16593,6 +16710,7 @@ const N1 = [
     rogue: [
       {
         id: "uncanny-dodge",
+        use: "reaction",
         name: "Uncanny Dodge",
         level: 5,
         page: 96,
@@ -16730,6 +16848,7 @@ const N1 = [
       },
       {
         id: "intimidating-presence",
+        use: "action",
         name: "Intimidating Presence",
         level: 10,
         page: 49,
@@ -16738,6 +16857,7 @@ const N1 = [
       },
       {
         id: "retaliation",
+        use: "reaction",
         name: "Retaliation",
         level: 14,
         page: 50,
@@ -16809,6 +16929,7 @@ const N1 = [
       { ...Un(55), level: 6 },
       {
         id: "battle-magic",
+        use: "bonus",
         name: "Battle Magic",
         level: 14,
         page: 55,
@@ -16819,6 +16940,7 @@ const N1 = [
     knowledge: [
       {
         id: "read-thoughts",
+        use: "action",
         name: "Channel Divinity: Read Thoughts",
         level: 6,
         page: 59,
@@ -16857,6 +16979,9 @@ const N1 = [
     light: [
       {
         id: "improved-flare",
+        use: {
+          reaction: "Use your Warding Flare when a creature within 30 ft. attacks someone else: the attack roll has disadvantage.",
+        },
         name: "Improved Flare",
         level: 6,
         page: 61,
@@ -16866,6 +16991,7 @@ const N1 = [
       hy(61),
       {
         id: "corona-of-light",
+        use: "action",
         name: "Corona of Light",
         level: 17,
         page: 61,
@@ -16876,6 +17002,7 @@ const N1 = [
     nature: [
       {
         id: "dampen-elements",
+        use: "reaction",
         name: "Dampen Elements",
         level: 6,
         page: 62,
@@ -16885,6 +17012,7 @@ const N1 = [
       Zi("cold, fire or lightning (your choice)", 62),
       {
         id: "master-of-nature",
+        use: "bonus",
         name: "Master of Nature",
         level: 17,
         page: 62,
@@ -16914,6 +17042,7 @@ const N1 = [
     trickery: [
       {
         id: "cloak-of-shadows",
+        use: "action",
         name: "Channel Divinity: Cloak of Shadows",
         level: 6,
         page: 63,
@@ -16932,6 +17061,7 @@ const N1 = [
     war: [
       {
         id: "war-gods-blessing",
+        use: "reaction",
         name: "Channel Divinity: War God's Blessing",
         level: 6,
         page: 63,
@@ -16985,6 +17115,7 @@ const N1 = [
       },
       {
         id: "thousand-forms",
+        use: "action",
         name: "Thousand Forms",
         level: 14,
         page: 69,
@@ -17062,6 +17193,7 @@ const N1 = [
     "eldritch-knight": [
       {
         id: "war-magic",
+        use: "bonus",
         name: "War Magic",
         level: 7,
         page: 75,
@@ -17086,6 +17218,7 @@ const N1 = [
       },
       {
         id: "improved-war-magic",
+        use: "bonus",
         name: "Improved War Magic",
         level: 18,
         page: 75,
@@ -17096,6 +17229,7 @@ const N1 = [
     "open-hand": [
       {
         id: "wholeness-of-body",
+        use: "action",
         name: "Wholeness of Body",
         level: 6,
         page: 79,
@@ -17116,6 +17250,10 @@ const N1 = [
       },
       {
         id: "quivering-palm",
+        use: {
+          hit: "Use after you hit with an unarmed strike. Spend 3 ki to set deadly vibrations in the target. You end them later with an action.",
+          action: "End the vibrations you set after a hit: the target makes a CON save or drops to 0 HP. On a success it takes 10d10 necrotic damage.",
+        },
         name: "Quivering Palm",
         level: 17,
         page: 80,
@@ -17126,6 +17264,7 @@ const N1 = [
     shadow: [
       {
         id: "shadow-step",
+        use: "bonus",
         name: "Shadow Step",
         level: 6,
         page: 80,
@@ -17134,6 +17273,7 @@ const N1 = [
       },
       {
         id: "cloak-of-shadows-monk",
+        use: "action",
         name: "Cloak of Shadows",
         level: 11,
         page: 80,
@@ -17142,6 +17282,7 @@ const N1 = [
       },
       {
         id: "opportunist",
+        use: "reaction",
         name: "Opportunist",
         level: 17,
         page: 80,
@@ -17169,6 +17310,7 @@ const N1 = [
       },
       {
         id: "holy-nimbus",
+        use: "action",
         name: "Holy Nimbus",
         level: 20,
         page: 86,
@@ -17201,6 +17343,7 @@ const N1 = [
       },
       {
         id: "elder-champion",
+        use: "action",
         name: "Elder Champion",
         level: 20,
         page: 87,
@@ -17212,6 +17355,9 @@ const N1 = [
     vengeance: [
       {
         id: "relentless-avenger",
+        use: {
+          hit: "Use after you hit with an opportunity attack. Move up to half your speed right away, without provoking opportunity attacks.",
+        },
         name: "Relentless Avenger",
         level: 7,
         page: 88,
@@ -17220,6 +17366,7 @@ const N1 = [
       },
       {
         id: "soul-of-vengeance",
+        use: "reaction",
         name: "Soul of Vengeance",
         level: 15,
         page: 88,
@@ -17228,6 +17375,7 @@ const N1 = [
       },
       {
         id: "avenging-angel",
+        use: "action",
         name: "Avenging Angel",
         level: 20,
         page: 88,
@@ -17289,6 +17437,7 @@ const N1 = [
     "beast-master": [
       {
         id: "exceptional-training",
+        use: "bonus",
         name: "Exceptional Training",
         level: 7,
         page: 93,
@@ -17373,6 +17522,7 @@ const N1 = [
       },
       {
         id: "versatile-trickster",
+        use: "bonus",
         name: "Versatile Trickster",
         level: 13,
         page: 98,
@@ -17381,6 +17531,7 @@ const N1 = [
       },
       {
         id: "spell-thief",
+        use: "reaction",
         name: "Spell Thief",
         level: 17,
         page: 98,
@@ -17400,6 +17551,7 @@ const N1 = [
       },
       {
         id: "dragon-wings",
+        use: "bonus",
         name: "Dragon Wings",
         level: 14,
         page: 103,
@@ -17408,6 +17560,7 @@ const N1 = [
       },
       {
         id: "draconic-presence",
+        use: "action",
         name: "Draconic Presence",
         level: 18,
         page: 103,
@@ -17418,6 +17571,7 @@ const N1 = [
     "wild-magic": [
       {
         id: "bend-luck",
+        use: "reaction",
         name: "Bend Luck",
         level: 6,
         page: 103,
@@ -17444,6 +17598,7 @@ const N1 = [
     archfey: [
       {
         id: "misty-escape",
+        use: "reaction",
         name: "Misty Escape",
         level: 6,
         page: 109,
@@ -17453,6 +17608,9 @@ const N1 = [
       },
       {
         id: "beguiling-defenses",
+        use: {
+          reaction: "When a creature tries to charm you, turn the charm back on it (WIS save).",
+        },
         name: "Beguiling Defenses",
         level: 10,
         page: 109,
@@ -17461,6 +17619,7 @@ const N1 = [
       },
       {
         id: "dark-delirium",
+        use: "action",
         name: "Dark Delirium",
         level: 14,
         page: 109,
@@ -17493,6 +17652,9 @@ const N1 = [
       },
       {
         id: "hurl-through-hell",
+        use: {
+          hit: "Use after you hit with an attack. The target vanishes until the end of your next turn. Unless it’s a fiend, it takes 10d10 psychic damage.",
+        },
         name: "Hurl Through Hell",
         level: 14,
         page: 110,
@@ -17508,6 +17670,7 @@ const N1 = [
     "great-old-one": [
       {
         id: "entropic-ward",
+        use: "reaction",
         name: "Entropic Ward",
         level: 6,
         page: 110,
@@ -17525,6 +17688,7 @@ const N1 = [
       },
       {
         id: "create-thrall",
+        use: "action",
         name: "Create Thrall",
         level: 14,
         page: 110,
@@ -17535,6 +17699,7 @@ const N1 = [
     abjuration: [
       {
         id: "projected-ward",
+        use: "reaction",
         name: "Projected Ward",
         level: 6,
         page: 115,
@@ -17561,6 +17726,7 @@ const N1 = [
     conjuration: [
       {
         id: "benign-transposition",
+        use: "action",
         name: "Benign Transposition",
         level: 6,
         page: 116,
@@ -17601,6 +17767,7 @@ const N1 = [
       },
       {
         id: "the-third-eye",
+        use: "action",
         name: "The Third Eye",
         level: 10,
         page: 116,
@@ -17618,6 +17785,7 @@ const N1 = [
     enchantment: [
       {
         id: "instinctive-charm",
+        use: "reaction",
         name: "Instinctive Charm",
         level: 6,
         page: 117,
@@ -17634,6 +17802,9 @@ const N1 = [
       },
       {
         id: "alter-memories",
+        use: {
+          action: "Once before your charm spell ends: one creature it charmed makes an INT save or forgets some of the time it spent charmed.",
+        },
         name: "Alter Memories",
         level: 14,
         page: 117,
@@ -17670,6 +17841,7 @@ const N1 = [
     illusion: [
       {
         id: "malleable-illusions",
+        use: "action",
         name: "Malleable Illusions",
         level: 6,
         page: 118,
@@ -17678,6 +17850,7 @@ const N1 = [
       },
       {
         id: "illusory-self",
+        use: "reaction",
         name: "Illusory Self",
         level: 10,
         page: 118,
@@ -17687,6 +17860,7 @@ const N1 = [
       },
       {
         id: "illusory-reality",
+        use: "bonus",
         name: "Illusory Reality",
         level: 14,
         page: 118,
@@ -17713,6 +17887,7 @@ const N1 = [
       },
       {
         id: "command-undead",
+        use: "action",
         name: "Command Undead",
         level: 14,
         page: 119,
@@ -17731,6 +17906,7 @@ const N1 = [
       },
       {
         id: "shapechanger",
+        use: "action",
         name: "Shapechanger",
         level: 10,
         page: 119,
@@ -17740,6 +17916,7 @@ const N1 = [
       },
       {
         id: "master-transmuter",
+        use: "action",
         name: "Master Transmuter",
         level: 14,
         page: 119,
@@ -17824,6 +18001,7 @@ const N1 = [
       features: [
         {
           id: "rage",
+          use: "bonus",
           name: "Rage",
           level: 1,
           page: 48,
@@ -17892,6 +18070,7 @@ const N1 = [
           features: [
             {
               id: "frenzy",
+              use: "bonus",
               name: "Frenzy",
               level: 3,
               page: 49,
@@ -17997,6 +18176,7 @@ const N1 = [
         },
         {
           id: "bardic-inspiration",
+          use: "bonus",
           name: "Bardic Inspiration",
           level: 1,
           page: 53,
@@ -18090,6 +18270,7 @@ const N1 = [
             },
             {
               id: "cutting-words",
+              use: "reaction",
               name: "Cutting Words",
               level: 3,
               page: 54,
@@ -18208,6 +18389,7 @@ const N1 = [
         },
         {
           id: "turn-undead",
+          use: "action",
           name: "Channel Divinity: Turn Undead",
           level: 2,
           page: 59,
@@ -18253,6 +18435,7 @@ const N1 = [
             },
             {
               id: "knowledge-of-the-ages",
+              use: "action",
               name: "Channel Divinity: Knowledge of the Ages",
               level: 2,
               page: 59,
@@ -18285,6 +18468,7 @@ const N1 = [
             },
             {
               id: "preserve-life",
+              use: "action",
               name: "Channel Divinity: Preserve Life",
               level: 2,
               page: 60,
@@ -18309,6 +18493,7 @@ const N1 = [
             },
             {
               id: "warding-flare",
+              use: "reaction",
               name: "Warding Flare",
               level: 1,
               page: 61,
@@ -18322,6 +18507,7 @@ const N1 = [
             },
             {
               id: "radiance-of-the-dawn",
+              use: "action",
               name: "Channel Divinity: Radiance of the Dawn",
               level: 2,
               page: 61,
@@ -18373,6 +18559,7 @@ const N1 = [
             },
             {
               id: "charm-animals-and-plants",
+              use: "action",
               name: "Channel Divinity: Charm Animals and Plants",
               level: 2,
               page: 62,
@@ -18397,6 +18584,7 @@ const N1 = [
             },
             {
               id: "wrath-of-the-storm",
+              use: "reaction",
               name: "Wrath of the Storm",
               level: 1,
               page: 62,
@@ -18410,6 +18598,9 @@ const N1 = [
             },
             {
               id: "destructive-wrath",
+              use: {
+                hit: "Use when you roll lightning or thunder damage. Costs no action. Deal the maximum instead of rolling.",
+              },
               name: "Channel Divinity: Destructive Wrath",
               level: 2,
               page: 62,
@@ -18426,6 +18617,7 @@ const N1 = [
           features: [
             {
               id: "blessing-of-the-trickster",
+              use: "action",
               name: "Blessing of the Trickster",
               level: 1,
               page: 63,
@@ -18434,6 +18626,10 @@ const N1 = [
             },
             {
               id: "invoke-duplicity",
+              use: {
+                action: true,
+                bonus: "Move your illusory double up to 30 ft. It must stay within 120 ft. of you.",
+              },
               name: "Channel Divinity: Invoke Duplicity",
               level: 2,
               page: 63,
@@ -18458,6 +18654,7 @@ const N1 = [
             },
             {
               id: "war-priest",
+              use: "bonus",
               name: "War Priest",
               level: 1,
               page: 63,
@@ -18471,6 +18668,9 @@ const N1 = [
             },
             {
               id: "guided-strike",
+              use: {
+                hit: "Use when you make an attack roll, after you see the roll but before you know if it hits. Costs no action. Add +10 to the roll.",
+              },
               name: "Channel Divinity: Guided Strike",
               level: 2,
               page: 63,
@@ -18571,6 +18771,7 @@ const N1 = [
         },
         {
           id: "wild-shape",
+          use: "action",
           name: "Wild Shape",
           level: 2,
           page: 66,
@@ -18655,6 +18856,7 @@ const N1 = [
           features: [
             {
               id: "combat-wild-shape",
+              use: "bonus",
               name: "Combat Wild Shape",
               level: 2,
               page: 69,
@@ -18736,6 +18938,7 @@ const N1 = [
         },
         {
           id: "second-wind",
+          use: "bonus",
           name: "Second Wind",
           level: 1,
           page: 72,
@@ -18877,6 +19080,9 @@ const N1 = [
             },
             {
               id: "weapon-bond",
+              use: {
+                bonus: "Summon a bonded weapon to your hand, if it’s on the same plane as you.",
+              },
               name: "Weapon Bond",
               level: 3,
               page: 75,
@@ -18962,6 +19168,7 @@ const N1 = [
         },
         {
           id: "martial-arts",
+          use: "bonus",
           name: "Martial Arts",
           level: 1,
           page: 78,
@@ -18976,6 +19183,7 @@ const N1 = [
         },
         {
           id: "ki",
+          use: "bonus",
           name: "Ki",
           level: 2,
           page: 78,
@@ -19011,6 +19219,7 @@ const N1 = [
         },
         {
           id: "deflect-missiles",
+          use: "reaction",
           name: "Deflect Missiles",
           level: 3,
           page: 78,
@@ -19029,6 +19238,9 @@ const N1 = [
           features: [
             {
               id: "open-hand-technique",
+              use: {
+                hit: "Use after you hit with a Flurry of Blows attack. Pick one: a DEX save or it falls prone, a STR save or you push it up to 15 ft., or it can’t take reactions until the end of your next turn.",
+              },
               name: "Open Hand Technique",
               level: 3,
               page: 79,
@@ -19045,6 +19257,9 @@ const N1 = [
           features: [
             {
               id: "shadow-arts",
+              use: {
+                action: "Spend 2 ki to cast Darkness, Darkvision, Pass without Trace or Silence.",
+              },
               name: "Shadow Arts",
               level: 3,
               page: 80,
@@ -19062,6 +19277,9 @@ const N1 = [
           features: [
             {
               id: "disciple-of-the-elements",
+              use: {
+                action: "Elemental Attunement: briefly control air, earth, fire or water within 30 ft. for a small, harmless effect.",
+              },
               name: "Disciple of the Elements",
               level: 3,
               page: 80,
@@ -19134,6 +19352,7 @@ const N1 = [
       features: [
         {
           id: "divine-sense",
+          use: "action",
           name: "Divine Sense",
           level: 1,
           page: 84,
@@ -19147,6 +19366,7 @@ const N1 = [
         },
         {
           id: "lay-on-hands",
+          use: "action",
           name: "Lay on Hands",
           level: 1,
           page: 84,
@@ -19184,6 +19404,9 @@ const N1 = [
         },
         {
           id: "divine-smite",
+          use: {
+            hit: "Use after you hit with a melee weapon. Costs no action. Spend a spell slot: +2d8 radiant damage, +1d8 for each slot level above 1st (5d8 at most), +1d8 against undead or fiends.",
+          },
           name: "Divine Smite",
           level: 2,
           page: 85,
@@ -19222,6 +19445,7 @@ const N1 = [
           features: [
             {
               id: "sacred-weapon",
+              use: "action",
               name: "Channel Divinity: Sacred Weapon",
               level: 3,
               page: 86,
@@ -19230,6 +19454,7 @@ const N1 = [
             },
             {
               id: "turn-the-unholy",
+              use: "action",
               name: "Channel Divinity: Turn the Unholy",
               level: 3,
               page: 86,
@@ -19246,6 +19471,7 @@ const N1 = [
           features: [
             {
               id: "natures-wrath",
+              use: "action",
               name: "Channel Divinity: Nature's Wrath",
               level: 3,
               page: 87,
@@ -19254,6 +19480,7 @@ const N1 = [
             },
             {
               id: "turn-the-faithless",
+              use: "action",
               name: "Channel Divinity: Turn the Faithless",
               level: 3,
               page: 87,
@@ -19270,6 +19497,7 @@ const N1 = [
           features: [
             {
               id: "abjure-enemy",
+              use: "action",
               name: "Channel Divinity: Abjure Enemy",
               level: 3,
               page: 88,
@@ -19278,6 +19506,7 @@ const N1 = [
             },
             {
               id: "vow-of-enmity",
+              use: "bonus",
               name: "Channel Divinity: Vow of Enmity",
               level: 3,
               page: 88,
@@ -19431,6 +19660,7 @@ const N1 = [
         },
         {
           id: "primeval-awareness",
+          use: "action",
           name: "Primeval Awareness",
           level: 3,
           page: 92,
@@ -19473,6 +19703,9 @@ const N1 = [
           features: [
             {
               id: "rangers-companion",
+              use: {
+                action: "Command your beast companion to Attack, Dash, Disengage, Dodge or Help.",
+              },
               name: "Ranger's Companion",
               level: 3,
               page: 93,
@@ -19552,6 +19785,9 @@ const N1 = [
         },
         {
           id: "sneak-attack",
+          use: {
+            hit: "Use after you hit with a finesse or ranged weapon, once per turn. +{dice} damage if you had advantage. Without advantage it also works if another enemy of the target is within 5 ft. of it, can act, and you didn’t have disadvantage.",
+          },
           name: "Sneak Attack",
           level: 1,
           page: 96,
@@ -19572,6 +19808,7 @@ const N1 = [
         },
         {
           id: "cunning-action",
+          use: "bonus",
           name: "Cunning Action",
           level: 2,
           page: 96,
@@ -19596,6 +19833,7 @@ const N1 = [
           features: [
             {
               id: "fast-hands",
+              use: "bonus",
               name: "Fast Hands",
               level: 3,
               page: 97,
@@ -19663,6 +19901,9 @@ const N1 = [
             },
             {
               id: "mage-hand-legerdemain",
+              use: {
+                bonus: "Control your invisible Mage Hand: stow or take an object, pick a lock or disarm a trap at range.",
+              },
               name: "Mage Hand Legerdemain",
               level: 3,
               page: 98,
@@ -19749,6 +19990,9 @@ const N1 = [
         },
         {
           id: "font-of-magic",
+          use: {
+            bonus: "Turn sorcery points into a spell slot, or a spell slot into sorcery points.",
+          },
           name: "Font of Magic",
           level: 2,
           page: 101,
@@ -19984,6 +20228,7 @@ const N1 = [
           features: [
             {
               id: "fey-presence",
+              use: "action",
               name: "Fey Presence",
               level: 1,
               page: 109,
@@ -20213,6 +20458,7 @@ const N1 = [
             level: 2,
             page: u,
             summary: m,
+            ...(d === "minor-conjuration" || d === "hypnotic-gaze" ? { use: "action" } : {}),
             ...(d === "portent"
               ? {
                   resource: {
@@ -21711,6 +21957,7 @@ const r0 = {
     },
     {
       id: "charger",
+      use: "bonus",
       name: "Charger",
       page: 165,
       summary:
@@ -21718,6 +21965,7 @@ const r0 = {
     },
     {
       id: "crossbow-expert",
+      use: "bonus",
       name: "Crossbow Expert",
       page: 165,
       summary:
@@ -21725,6 +21973,7 @@ const r0 = {
     },
     {
       id: "defensive-duelist",
+      use: "reaction",
       name: "Defensive Duelist",
       page: 165,
       prereq: { abilities: ["dex"], text: "Dexterity 13 or higher" },
@@ -21781,6 +22030,9 @@ const r0 = {
     },
     {
       id: "grappler",
+      use: {
+        action: "Try to pin a creature you’re grappling: make another grapple check. On a success you’re both restrained until the grapple ends.",
+      },
       name: "Grappler",
       page: 167,
       prereq: { abilities: ["str"], text: "Strength 13 or higher" },
@@ -21789,6 +22041,9 @@ const r0 = {
     },
     {
       id: "great-weapon-master",
+      use: {
+        bonus: "After a melee weapon critical hit, or when you drop a creature to 0 HP with one, make one melee weapon attack.",
+      },
       name: "Great Weapon Master",
       page: 167,
       summary:
@@ -21796,6 +22051,9 @@ const r0 = {
     },
     {
       id: "healer",
+      use: {
+        action: "Spend one use of a healer’s kit: a creature regains 1d6 + 4 + its number of hit dice in HP, once per rest.",
+      },
       name: "Healer",
       page: 167,
       summary:
@@ -21870,6 +22128,7 @@ const r0 = {
     },
     {
       id: "mage-slayer",
+      use: "reaction",
       name: "Mage Slayer",
       page: 168,
       summary:
@@ -21974,6 +22233,10 @@ const r0 = {
     },
     {
       id: "polearm-master",
+      use: {
+        bonus: "After you attack with a glaive, halberd or quarterstaff, attack with its other end: 1d4 bludgeoning damage.",
+        reaction: "Make an opportunity attack when a creature enters your reach with that weapon.",
+      },
       name: "Polearm Master",
       page: 168,
       summary:
@@ -22016,6 +22279,9 @@ const r0 = {
     },
     {
       id: "savage-attacker",
+      use: {
+        hit: "Use after you hit with a melee weapon, once per turn. Reroll the weapon’s damage dice and use either total.",
+      },
       name: "Savage Attacker",
       page: 169,
       summary:
@@ -22023,6 +22289,9 @@ const r0 = {
     },
     {
       id: "sentinel",
+      use: {
+        reaction: "When a creature within 5 ft. of you attacks someone else, make a melee weapon attack against it.",
+      },
       name: "Sentinel",
       page: 169,
       summary:
@@ -22037,6 +22306,10 @@ const r0 = {
     },
     {
       id: "shield-master",
+      use: {
+        bonus: true,
+        reaction: "When you succeed on a DEX save to take half damage, take none instead. You need your shield in hand.",
+      },
       name: "Shield Master",
       page: 170,
       summary:
@@ -22097,6 +22370,7 @@ const r0 = {
     },
     {
       id: "tavern-brawler",
+      use: "bonus",
       name: "Tavern Brawler",
       page: 170,
       half: ["str", "con"],
@@ -22112,6 +22386,9 @@ const r0 = {
     },
     {
       id: "war-caster",
+      use: {
+        reaction: "When a creature provokes an opportunity attack from you, cast a spell at it instead. The spell must take 1 action and target only that creature.",
+      },
       name: "War Caster",
       page: 170,
       prereq: {
@@ -26601,6 +26878,12 @@ function sj(n, o, u) {
         ? c.levelTimes * o
         : Math.max(c.min ?? 0, u[c.abilityMod] + (c.plus ?? 0));
 }
+// The options picked in a choice that have a use of their own (cfActFeats).
+function cfPicked(c) {
+  return (c?.selected ?? [])
+    .map((id) => c.options.find((o) => o.id === id))
+    .filter((o) => o?.use);
+}
 function hl(n, o = ia()) {
   const u = Vs(n),
     { race: c, subrace: d, cls: h, bg: m } = u,
@@ -27230,6 +27513,8 @@ function hl(n, o = ia()) {
         detail: w.scaling?.[w.classLevel - 1],
         selections: X,
         level: w.level,
+        use: w.use,
+        opts: (w.choices ?? []).flatMap((he) => cfPicked(x.find((Ae) => Ae.spec.id === he.id))),
       };
     }),
     wl = [];
@@ -27242,6 +27527,7 @@ function hl(n, o = ia()) {
           srd: { r: `${c.name}|${w.name}` },
           summary: w.summary,
           page: w.page,
+          use: w.use,
         });
   if (d)
     for (const w of d.traits)
@@ -27251,6 +27537,7 @@ function hl(n, o = ia()) {
         srd: { r: `${d.name}|${w.name}` },
         summary: w.summary,
         page: w.page,
+        use: w.use,
       });
   if (d?.breath) {
     const w = km.find((X) => d.id.endsWith(X.id));
@@ -27303,6 +27590,10 @@ function hl(n, o = ia()) {
       page: w.feat.page,
       level: X,
       selections: [...(he ? [`+1 ${je[he]}`] : []), ...ye],
+      use: w.feat.use,
+      opts: x
+        .filter((Ae) => Ae.spec.id.startsWith(`feat-${w.slot}-`))
+        .flatMap(cfPicked),
     };
   };
   for (const w of B) w.slot === "race" && wl.push(li(w));
@@ -28430,11 +28721,18 @@ function gj({ c: n, d: o, tips: u }) {
                         " attacks each time you take the Attack action.",
                       ],
                     }),
-                  cfSmite(o) &&
-                    l.jsxs("p", {
-                      className: "pp-small",
-                      children: [l.jsx("b", { children: "Divine Smite:" }), " ", cfSmite(o)],
-                    }),
+                  ...cfActFeats(o)
+                    .filter((f) => f.bucket === "hit")
+                    .map((f) =>
+                      l.jsxs(
+                        "p",
+                        {
+                          className: "pp-small",
+                          children: [l.jsx("b", { children: `${f.name}:` }), " ", f.short ?? f.meta],
+                        },
+                        f.key,
+                      ),
+                    ),
                   l.jsx(Pl, {
                     show: u,
                     children:
@@ -45694,33 +45992,87 @@ function CfSlotMini({ m, play }) {
       })
     : null;
 }
-// Features that take an action, bonus action or reaction (Play sheet and paper sheet).
+// What a hero can do with an action, a bonus action or a reaction, or chooses to use on a
+// hit (Play sheet and paper sheet). `use` on a feature, trait, feat or option says which:
+// "action", "bonus", "reaction" or "hit", with its summary as the note, or an object with a
+// note for each. In a note {dice} is the feature's dice at the hero's level. Homebrew has no
+// `use`, so there the start of its summary decides.
+function cfUse(f) {
+  if (f.use) return typeof f.use === "string" ? { [f.use]: !0 } : f.use;
+  const b = Ly(f.summary) ?? (/^Channel Divinity:/.test(f.name) ? "action" : null);
+  return b ? { [b]: !0 } : {};
+}
 function cfActFeats(m) {
-  const feats = [];
+  const feats = [],
+    mans = [],
+    dice =
+      m.resources.find((r) => r.name === "Superiority Dice") ??
+      m.resources.find((r) => r.name === "Martial Adept die"),
+    diceText = dice
+      ? ` (${dice.max} superiority ${dice.max === 1 ? "die" : "dice"}, ${dice.die ?? "d6"}, ${cfResetText(dice)})`
+      : "",
+    usesText = (name) => {
+      const r = m.resources.find(
+        (x) => name.includes(x.name) || x.name.includes(name.replace(/ \(feat\)$/, "")),
+      );
+      return !r
+        ? ""
+        : /HP pool/.test(r.name)
+          ? ` (pool: ${r.max} HP, ${cfResetText(r)})`
+          : ` (uses: ${r.max}, ${cfResetText(r)})`;
+    },
+    add = (f, name, sub, more) => {
+      const use = cfUse(f);
+      for (const b of ["hit", "action", "bonus", "reaction"])
+        use[b] &&
+          feats.push({
+            key: `f-${name}-${sub}${b === "hit" ? "-hit" : ""}`,
+            bucket: b,
+            name,
+            sub,
+            meta:
+              (use[b] === !0
+                ? f.summary.replace(/^(bonus action|reaction|action)[:,]?\s*/i, "")
+                : use[b].replace("{dice}", f.detail ?? "")) +
+              // With two uses, only the one its summary describes spends a use.
+              (use[b] === !0 || !Object.values(use).includes(!0) ? more : ""),
+          });
+    };
   for (const f of [...m.features, ...m.traits]) {
-    const b =
-      Ly(f.summary) ?? (/^Channel Divinity:/.test(f.name) ? "action" : null);
-    if (!b) continue;
-    const r = m.resources.find(
-      (x) =>
-        f.name.includes(x.name) ||
-        x.name.includes(f.name.replace(/ \(feat\)$/, "")),
-    );
-    feats.push({
-      key: `f-${f.name}-${f.source}`,
-      bucket: b,
-      name: f.name,
-      sub: f.source,
-      meta:
-        f.summary.replace(/^(bonus action|reaction|action)[:,]?\s*/i, "") +
-        (r
-          ? ` (uses: ${r.max}, ${cfResetText(r)})`
-          : ""),
-    });
+    add(f, f.name, f.source, usesText(f.name === "Improved Flare" ? "Warding Flare" : f.name));
+    for (const o of f.opts ?? []) {
+      const name = o.use.name ?? o.name;
+      // Picked twice (two classes, a feat), or a feature the hero already has.
+      if (mans.some((x) => x.o.id === o.id) || feats.some((x) => x.name === name)) continue;
+      if (o.maneuver && o.use.hit) mans.push({ o, sub: f.source });
+      else add(o, name, f.source, o.maneuver ? diceText : "");
+    }
+  }
+  // Maneuvers used while attacking or moving share one card: up to nine is too long a list.
+  if (mans.length) {
+    const line = ({ o }) => `${o.name}: ${o.use.hit}`,
+      onHit = mans.filter((x) => x.o.maneuver === "hit"),
+      other = mans.filter((x) => x.o.maneuver !== "hit"),
+      card = {
+        key: "f-Maneuvers",
+        bucket: "hit",
+        name: "Maneuvers",
+        sub: mans[0].sub,
+        lines: [
+          `${onHit.length ? "Use after you hit" : "Use when it says"}, one per attack.${
+            onHit.length ? " Spend a superiority die and add it to the damage, with the effect below." : " Each one spends a superiority die."
+          }${diceText}`,
+          ...onHit.map(line),
+          ...other.map(line),
+        ],
+      };
+    card.short = `one per attack${diceText}: ${mans.map((x) => x.o.name).join(", ")}.`;
+    feats.push(card);
   }
   for (const r of m.resources) {
     const f = m.features.find((h) => h.name === r.name);
     f &&
+      !f.use &&
       !Ly(f.summary) &&
       /bonus action/i.test(f.summary) &&
       !feats.some((h) => h.key.startsWith(`f-${f.name}`)) &&
@@ -45733,13 +46085,6 @@ function cfActFeats(m) {
       });
   }
   return feats;
-}
-// Divine Smite is part of a hit, not an action, so it isn't in cfActFeats: it goes with
-// the weapon attacks. The note, for a hero who has it (m.features stops at their level).
-function cfSmite(m) {
-  return m.features.some((f) => f.srd?.id === "divine-smite" && f.srd.cls === "paladin")
-    ? "Use after you hit with a melee weapon. Costs no action. Spend a spell slot: +2d8 radiant damage, +1d8 for each slot level above 1st (5d8 at most), +1d8 against undead or fiends."
-    : null;
 }
 // Racial and class notes about saving throws, e.g. Dwarven Resilience.
 function cfSaveNotes(m) {
@@ -45770,7 +46115,6 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
       } catch {}
     },
     feats = cfActFeats(m),
-    smite = cfSmite(m),
     cfRoller = pr(),
     cfNote = (t) => cfRoller?.note(t);
   const fcards = (b) =>
@@ -45779,7 +46123,12 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
         .map((f) =>
           l.jsx(
             CfCard,
-            { title: f.name, sub: f.sub, meta: f.meta, kind: "feat" },
+            {
+              title: f.name,
+              sub: f.sub,
+              meta: f.lines ? f.lines.map((t) => l.jsx("div", { children: t }, t)) : f.meta,
+              kind: "feat",
+            },
             f.key,
           ),
         ),
@@ -45864,7 +46213,7 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
             `atk-${a.name}`,
           );
         }),
-        smite && l.jsx(CfCard, { title: "Divine Smite", sub: "Paladin", meta: smite, kind: "feat" }, "divine-smite"),
+        ...fcards("hit"),
         ...fcards("action"),
         ...cfRaceSpellCards(m, play, setPlay, "action", cfNote),
       ),
