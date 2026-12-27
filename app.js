@@ -30441,7 +30441,7 @@ function Aj(n) {
   return l.jsxs("div", {
     children: [
       l.jsx(CfFullSwitch, {}),
-l.jsxs(Rt, {
+      l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -31329,7 +31329,7 @@ function Lj(n) {
   return l.jsxs("div", {
     children: [
       l.jsx(CfFullSwitch, {}),
-l.jsxs(Rt, {
+      l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -32106,7 +32106,7 @@ function Vj(n) {
   return l.jsxs("div", {
     children: [
       l.jsx(CfFullSwitch, {}),
-l.jsxs(Rt, {
+      l.jsxs(Rt, {
         show: d,
         children: [
           l.jsxs("p", {
@@ -33473,7 +33473,7 @@ function Qj(n) {
     l.jsxs("div", {
       children: [
         l.jsx(CfFullSwitch, {}),
-h.length > 1 &&
+        h.length > 1 &&
           l.jsx("div", {
             className: "seg",
             role: "tablist",
@@ -48191,7 +48191,7 @@ function CfFullCard({ children, li, ...p }) {
 // The names in a list that have no text yet, on one line. items: [[kind, a, b]]
 function CfFullMiss({ items }) {
   const d = useCfFullStore(),
-    names = d ? items.filter((k) => cfFull(d, ...k)?.miss.length).map((k) => (k[0] === "bgf" ? k[1].feature.name : k[1].name)) : [];
+    names = d ? items.filter((k) => cfFull(d, ...k)?.miss.length).map((k) => k[1].name) : [];
   return names.length ? l.jsx(CfFullLater, { names: [...new Set(names)] }) : null;
 }
 function CfFullSwitch() {

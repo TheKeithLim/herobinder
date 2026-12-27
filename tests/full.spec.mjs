@@ -206,6 +206,12 @@ test("homebrew shows its author's text, and no link that only repeats it", async
   await expect(row).toContainText("A small light blinks.");
   await expect(row.locator(".cf-full")).toHaveCount(0);
   await expect(row.getByText(/coming later/)).toHaveCount(0);
+  // Quick mode hides the summaries, so there the link shows it.
+  await page.evaluate(() => localStorage.setItem("cfpublic.mode", "quick"));
+  await page.reload();
+  await pick(page, "Glimmer").click();
+  await expect(row.locator(".cf-full-box")).toContainText("A small light blinks.");
+  await expect(row.locator(".cf-srd-src")).toHaveCount(0);
 });
 
 test.describe("when the text can't be loaded", () => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.28 — 2026-12-27
+
+- Full descriptions in the builder. Under each summary there's now a "Full description" link that opens the whole text right there: spells and cantrips, classes with their features at every level, subclasses, races and subraces with their traits, backgrounds, feats, fighting styles, invocations, metamagic, pacts and other options. It's in the level-up box too. Opening one never picks it, moves it or closes another.
+- "Show everything in full" at the top of those steps opens them all. It's off at first and remembered on this device.
+- The text comes from the free System Reference Document 5.1, tables included. Entries it doesn't cover say "Full description coming later"; most feats and all but one subclass per class are among them. Homebrew shows what its author wrote.
+- If the text can't be loaded, the link says so, and it opens by itself once you're back online.
+- The ¶ next to a spell's name is gone from the builder. The play sheet still has it, and "Show full-text buttons" in the table rules is now only about the play sheet.
+
 ## v1.27 — 2026-12-27
 
 ### Every ability is in the Actions lists
