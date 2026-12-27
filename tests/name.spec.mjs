@@ -18,7 +18,7 @@ const NOWHERE = 'window.CF_CLOUD = { url: "https://cf-cloud.invalid", key: "none
 const OLD = /char(acter)?[ _-]?forge|b-?maps|arcane ?table/gi;
 
 test("no file people see has an old name, or old address", async () => {
-  const files = ["index.html", "app.js", "boot.js", "app.css", "srd.json", "sw.js", "cloud-config.js", "manifest.webmanifest", "README.md"];
+  const files = ["index.html", "app.js", "boot.js", "app.css", "srd.json", "own-text.json", "sw.js", "cloud-config.js", "manifest.webmanifest", "README.md"];
   for (const f of files) {
     // The README also names the friends' build, a different app.
     const s = (await read(f)).replace("thekeithlim.github.io/CharForge/", "");
@@ -44,7 +44,7 @@ test("the title, header, version line and credits say Herobinder", async ({ page
   await page.locator(".cf-starter").first().click();
   await page.waitForURL(/#\/build\//);
   await page.goto("./#/");
-  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.28 · part of Guildbinder");
+  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.29 · part of Guildbinder");
   const link = page.locator(".cf-ver").getByRole("link", { name: "Guildbinder" });
   for (const [k, v] of [["href", "https://guildbinder.github.io/"], ["target", "_blank"], ["rel", "noopener"]]) await expect(link).toHaveAttribute(k, v);
   expect(await read("app.js")).toContain("Herobinder · summaries are the app’s own; full rules text comes from the SRD 5.1 (CC-BY-4.0)");
