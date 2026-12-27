@@ -4,8 +4,8 @@ The 41 feats that aren't in the System Reference Document 5.1, as the app shows 
 They follow the 2014 Player's Handbook with its errata and were written from memory, so
 nothing here has been compared with the book yet. The page numbers are the ones the app had already.
 
-- **Doubt** (20): a rule the writer wasn't sure of, or left out on purpose.
-- **App differs** (16): where the app's summary, calculation or Actions note says something else. The app hasn't been changed.
+- **Doubt** (22): a rule the writer wasn't sure of, or left out on purpose.
+- **App differs** (22): where the app's summary, calculation or Actions note says something else. The app hasn't been changed.
 
 A test keeps these texts the same as the app's. Correct a text in both places.
 
@@ -19,17 +19,19 @@ A test keeps these texts the same as the app's. Correct a text in both places.
 ## Alert (p. 165)
 
 - You add 5 to your initiative rolls.
-- You can’t be surprised while you’re conscious.
+- Nothing can surprise you as long as you’re conscious.
 - A creature you can’t see gets no advantage on its attack rolls against you for being unseen.
 
 > **Doubt:** The last benefit follows the errata as I remember them (“unseen by you”). The first printing said “hidden from you”, which covers less.
+>
+> **App differs:** The summary says “hidden attackers”, as in the first printing. An attacker can be unseen without hiding, for instance when it’s invisible.
 
 ## Athlete (p. 165)
 
 - Ability increase: Strength or Dexterity goes up by 1, up to 20.
 - Standing up from prone costs you only 5 feet of movement.
 - Climbing costs you no extra movement.
-- You need a run-up of only 5 feet for a running long jump or high jump, not 10.
+- A run-up of 5 feet on foot is enough for a running long jump or high jump, instead of 10.
 
 ## Charger (p. 165)
 
@@ -41,12 +43,14 @@ A test keeps these texts the same as the app's. Correct a text in both places.
 ## Crossbow Expert (p. 165)
 
 - You ignore the loading property of crossbows you’re proficient with, so you can fire one more than once when you have several attacks.
-- A hostile creature within 5 feet of you doesn’t give you disadvantage on ranged attack rolls. This covers all ranged attacks, spells included.
+- An enemy within 5 feet of you doesn’t spoil your aim: you make ranged attack rolls without the usual disadvantage. This covers all ranged attacks, spells included.
 - When you take the Attack action and attack with a one-handed weapon, you can use a bonus action to attack with a hand crossbow you’re holding.
 
 > **Doubt:** The first printing said “a loaded hand crossbow you are holding”. I believe the errata took out “loaded”, and left it out.
 >
 > **Doubt:** The hand crossbow has the ammunition property, so loading it still takes a free hand. That isn’t part of the feat’s own text, so I left it out.
+>
+> **App differs:** The summary says “after attacking”. It takes the Attack action and an attack with a one-handed weapon, so not a heavy or light crossbow.
 
 ## Defensive Duelist (p. 165)
 
@@ -54,22 +58,24 @@ Prerequisite: Dexterity 13 or higher
 
 - When a creature hits you with a melee attack while you’re wielding a finesse weapon you’re proficient with, you can use your reaction to add your proficiency bonus to your AC. It counts for that one attack and can turn the hit into a miss.
 
+> **App differs:** The summary leaves out that you have to be proficient with the finesse weapon.
+
 ## Dual Wielder (p. 165)
 
-- You have +1 to AC while you wield a separate melee weapon in each hand.
+- With a melee weapon in each hand, you have +1 to AC.
 - You can fight with two weapons even when the one-handed melee weapons you hold aren’t light.
-- You can draw or stow two one-handed weapons when you could normally draw or stow only one.
+- Whenever you could draw or stow a single one-handed weapon, you can do it with two.
 
 > **App differs:** The sheet doesn’t add the +1 AC: nothing in the calculation uses this feat.
 
 ## Dungeon Delver (p. 166)
 
-- You have advantage on Wisdom (Perception) and Intelligence (Investigation) checks made to find secret doors.
-- You have advantage on saving throws made to avoid or resist traps.
-- You have resistance to damage dealt by traps.
-- Travelling at a fast pace doesn’t give you the usual −5 to your passive Wisdom (Perception) score. (In the first printing, this benefit instead let you search for traps at a normal pace rather than only a slow one.)
+- Secret doors: you have advantage on Wisdom (Perception) and Intelligence (Investigation) checks to find them.
+- Traps: you have advantage on saving throws against them.
+- Trap damage: you have resistance to it.
+- Travel: at a fast pace, your passive Wisdom (Perception) score doesn’t take the usual −5.
 
-> **Doubt:** The last benefit: I believe the errata replaced “search for traps at a normal pace” with the fast-pace rule. I’m fairly sure, not certain, so both versions are in the text.
+> **Doubt:** The last benefit: I believe the errata replaced “search for traps at a normal pace” with the fast-pace rule. I’m fairly sure, not certain. If the book you use has the older rule, the last line should be: “Travel: you can look for traps at a normal pace, not only at a slow one.”
 >
 > **App differs:** The summary says advantage “to spot traps”. As I remember it, the checks are for secret doors; for traps it’s only the saving throws.
 >
@@ -78,7 +84,7 @@ Prerequisite: Dexterity 13 or higher
 ## Durable (p. 166)
 
 - Ability increase: Constitution goes up by 1, up to 20.
-- When you roll a Hit Die to regain hit points, the least you can regain from that roll is twice your Constitution modifier, and never less than 2.
+- When you roll a hit die to regain hit points, the least you can regain from that roll is twice your Constitution modifier, and never less than 2.
 
 > **Doubt:** Whether the minimum applies to each die separately. I wrote “from that roll”.
 >
@@ -89,11 +95,13 @@ Prerequisite: Dexterity 13 or higher
 Prerequisite: The ability to cast at least one spell
 
 - Choose one damage type: acid, cold, fire, lightning or thunder.
-- Spells you cast ignore resistance to damage of that type. Immunity still works.
+- Resistance to that type gives no protection from the spells you cast. Immunity still does.
 - When you roll damage for a spell you cast that deals that type, you can count any 1 on a damage die as a 2.
-- You can take this feat more than once, with a different damage type each time.
+- You can take this feat again later, but each time for another damage type.
 
-> **Doubt:** “Immunity still works” is a clarification of mine: the feat names only resistance.
+> **Doubt:** “Immunity still does” is a clarification of mine: the feat names only resistance.
+>
+> **App differs:** Someone who takes this feat twice can pick the same damage type both times, without a warning.
 
 ## Great Weapon Master (p. 167)
 
@@ -101,11 +109,13 @@ Prerequisite: The ability to cast at least one spell
 - Before you make a melee attack with a heavy weapon you’re proficient with, you can choose to take −5 to the attack roll. If the attack hits, it deals 10 extra damage.
 
 > **App differs:** The summary and the Actions note don’t say that the critical hit or kill has to happen on your own turn.
+>
+> **App differs:** The summary leaves out that the −5/+10 needs proficiency with the heavy weapon.
 
 ## Healer (p. 167)
 
 - When you use a healer’s kit to stabilize a dying creature, it also regains 1 hit point.
-- As an action, you can spend one use of a healer’s kit on a creature. It regains 1d6 + 4 hit points, plus as many as its maximum number of Hit Dice. It can’t regain hit points from this feat again until it finishes a short or long rest.
+- As an action, you can spend one use of a healer’s kit on a creature. It regains 1d6 + 4 hit points, plus as many as its maximum number of hit dice. It can’t regain hit points from this feat again until it finishes a short or long rest.
 
 > **App differs:** The summary and the Actions note say “its number of hit dice”: it’s the maximum number, not how many are left.
 
@@ -139,9 +149,9 @@ Prerequisite: Charisma 13 or higher
 ## Keen Mind (p. 167)
 
 - Ability increase: Intelligence goes up by 1, up to 20.
-- You always know which way is north.
-- You always know how many hours are left until the next sunrise or sunset.
-- You can accurately recall anything you’ve seen or heard in the past month.
+- You can always tell where north is.
+- You can always tell how many hours it is until the sun next rises or sets.
+- Your memory of whatever you saw or heard during the past month is exact.
 
 ## Lightly Armored (p. 167)
 
@@ -159,7 +169,7 @@ Prerequisite: Charisma 13 or higher
 ## Lucky (p. 167)
 
 - You have 3 luck points. You regain the ones you’ve spent when you finish a long rest.
-- When you make an attack roll, an ability check or a saving throw, you can spend 1 luck point to roll one more d20. Decide after you see your roll but before the outcome is known. Then choose which of the d20s counts.
+- When you make an attack roll, an ability check or a saving throw, you can spend 1 luck point to roll one more d20. You can wait to decide until you’ve seen your roll, but not until you know the outcome. Then choose which of the d20s counts.
 - When someone makes an attack roll against you, you can spend 1 luck point to roll a d20. Then choose whether the attack uses the attacker’s roll or yours.
 - If several creatures spend a luck point on the same roll, the points cancel out and nobody rolls an extra die.
 
@@ -167,9 +177,9 @@ Prerequisite: Charisma 13 or higher
 
 ## Mage Slayer (p. 168)
 
-- When a creature within 5 feet of you casts a spell, you can use your reaction to make a melee weapon attack against it.
-- When you damage a creature that’s concentrating on a spell, it has disadvantage on the saving throw to keep its concentration.
-- You have advantage on saving throws against spells cast by creatures within 5 feet of you.
+- Casting a spell within 5 feet of you lets you strike: you can use your reaction to make a melee weapon attack against the caster.
+- If you damage a creature while it concentrates on a spell, it makes its saving throw to keep concentration with disadvantage.
+- When the caster of a spell is within 5 feet of you, you have advantage on your saving throws against that spell.
 
 > **App differs:** The summary says “when you hit”; the rule is about damaging the creature. In play that’s rarely different.
 
@@ -201,7 +211,7 @@ Prerequisite: Proficiency with medium armor
 ## Mobile (p. 168)
 
 - Your speed goes up by 10 feet.
-- When you take the Dash action, difficult terrain costs you no extra movement that turn.
+- On a turn when you take the Dash action, difficult terrain doesn’t slow you down.
 - When you make a melee attack against a creature, it can’t make opportunity attacks against you for the rest of the turn, whether you hit or not.
 
 ## Moderately Armored (p. 168)
@@ -223,7 +233,7 @@ Prerequisite: Proficiency with light armor
 ## Observant (p. 168)
 
 - Ability increase: Intelligence or Wisdom goes up by 1, up to 20.
-- If you can see a creature’s mouth while it speaks a language you understand, you can read its lips.
+- You can read lips, as long as you see the speaker’s mouth and understand the language.
 - You have +5 to your passive Wisdom (Perception) and passive Intelligence (Investigation) scores.
 
 ## Polearm Master (p. 168)
@@ -232,13 +242,13 @@ Prerequisite: Proficiency with light armor
 - While you’re wielding a glaive, halberd, pike, quarterstaff or spear, other creatures provoke an opportunity attack from you when they enter the reach you have with that weapon.
 
 > **Doubt:** Spears for both benefits, and the pike for the second only: that follows the errata as I remember them and matches what the app already says.
+>
+> **App differs:** The Actions note leaves out that you must have attacked with only that weapon.
 
 ## Resilient (p. 168)
 
 - Ability increase: any one ability you choose goes up by 1, up to 20.
 - You gain proficiency in saving throws with the ability you chose.
-
-> **App differs:** The summary leaves out the maximum of 20.
 
 ## Ritual Caster (p. 169)
 
@@ -248,7 +258,7 @@ Prerequisite: Intelligence or Wisdom 13 or higher
 - You can cast the spells in the book only as rituals, which takes 10 minutes longer than usual and no spell slot. You need the book in hand while you cast.
 - Your spellcasting ability for these spells follows that class: Charisma for bard, sorcerer and warlock, Wisdom for cleric and druid, Intelligence for wizard.
 - When you find another spell in writing, such as a scroll or a wizard’s spellbook, you may be able to copy it into your book. It must be on your chosen class’s list, have the ritual tag, and be of a level no higher than half your own level, rounded up.
-- Copying takes 2 hours and costs 50 gp for each level of the spell.
+- For each level of the spell, copying takes 2 hours and costs 50 gp.
 
 > **Doubt:** The cost and time to copy: 2 hours and 50 gp per spell level. Those are the wizard’s numbers too, and I’m fairly sure they’re the same here.
 >
@@ -263,18 +273,22 @@ Prerequisite: Intelligence or Wisdom 13 or higher
 ## Sentinel (p. 169)
 
 - When you hit a creature with an opportunity attack, its speed becomes 0 for the rest of the turn.
-- Creatures provoke opportunity attacks from you even when they take the Disengage action before they leave your reach.
+- The Disengage action doesn’t help against you: a creature that leaves your reach still provokes an opportunity attack.
 - When a creature within 5 feet of you attacks a target other than you, you can use your reaction to make a melee weapon attack against the attacker. This doesn’t work if the target has this feat too.
 
 > **App differs:** The Actions note leaves out the exception for a target that also has Sentinel.
 
 ## Sharpshooter (p. 170)
 
-- Attacking at long range doesn’t give you disadvantage on ranged weapon attack rolls.
-- Your ranged weapon attacks ignore half cover and three-quarters cover.
+- At long range you make ranged weapon attacks without the usual disadvantage.
+- Half cover and three-quarters cover don’t protect a target from your ranged weapon attacks. Total cover still does.
 - Before you make an attack with a ranged weapon you’re proficient with, you can choose to take −5 to the attack roll. If the attack hits, it deals 10 extra damage.
 
+> **Doubt:** “Total cover still does” is a clarification of mine: the feat names only the two lesser kinds.
+>
 > **Doubt:** The −5/+10 needs a ranged weapon, so it doesn’t work with a thrown melee weapon such as a dagger or handaxe. The text says “with a ranged weapon” and doesn’t explain it.
+>
+> **App differs:** The summary leaves out that the −5/+10 needs proficiency with the ranged weapon.
 
 ## Shield Master (p. 170)
 
@@ -299,16 +313,18 @@ Prerequisite: Dexterity 13 or higher
 
 - You can try to hide from a creature when you’re only lightly obscured from it.
 - When you’re hidden from a creature and miss it with a ranged weapon attack, the attack doesn’t give away your position.
-- Dim light doesn’t give you disadvantage on Wisdom (Perception) checks that rely on sight.
+- You see well in dim light: your Wisdom (Perception) checks that rely on sight don’t have disadvantage because of it.
 
 ## Spell Sniper (p. 170)
 
 Prerequisite: The ability to cast at least one spell
 
-- When you cast a spell that needs an attack roll, its range is doubled.
-- Your ranged spell attacks ignore half cover and three-quarters cover.
+- Spells that need an attack roll have twice their normal range when you cast them.
+- Half cover and three-quarters cover don’t protect a target from your ranged spell attacks. Total cover still does.
 - You learn one cantrip that needs an attack roll. Choose it from the spell list of the bard, cleric, druid, sorcerer, warlock or wizard. Your spellcasting ability for it follows that class: Charisma for bard, sorcerer and warlock, Wisdom for cleric and druid, Intelligence for wizard.
 
+> **Doubt:** “Total cover still does” is a clarification of mine: the feat names only the two lesser kinds.
+>
 > **Doubt:** Whether a spell with a range of touch is doubled. I believe not, since touch isn’t a distance; the text doesn’t mention it.
 
 ## Tavern Brawler (p. 170)
@@ -332,7 +348,7 @@ Prerequisite: The ability to cast at least one spell
 Prerequisite: The ability to cast at least one spell
 
 - You have advantage on Constitution saving throws made to keep your concentration on a spell when you take damage.
-- You can perform the somatic components of spells even with weapons or a shield in one or both hands.
+- You can make a spell’s somatic gestures with your hands full, as long as you’re holding weapons or a shield.
 - When a hostile creature’s movement provokes an opportunity attack from you, you can use your reaction to cast a spell at it instead. The spell must have a casting time of 1 action and target only that creature.
 
 > **Doubt:** The feat covers only somatic components. For a material component you still need a free hand or a focus; the text doesn’t explain that.
