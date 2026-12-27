@@ -15904,6 +15904,7 @@ const N1 = [
     {
       id: "repelling-blast",
       use: {
+        short: "Eldritch Blast hits push 10 ft.",
         hit: "Use after you hit with Eldritch Blast. Push the target up to 10 ft. straight away from you.",
       },
       name: "Repelling Blast",
@@ -15961,6 +15962,7 @@ const N1 = [
     {
       id: "fangs-of-the-fire-snake",
       use: {
+        short: "1 ki: +10 ft. unarmed reach and fire damage; 1 more after a hit: +1d10 fire",
         hit: "Use when you take the Attack action. Spend 1 ki: your unarmed strikes reach 10 ft. further this turn and deal fire damage. After a hit, spend 1 more ki for +1d10 fire damage.",
       },
       name: "Fangs of the Fire Snake",
@@ -16032,6 +16034,7 @@ const N1 = [
     {
       id: "colossus-slayer",
       use: {
+        short: "+1d8 once per turn if the target is below its HP maximum",
         hit: "Use after you hit with a weapon, once per turn. +1d8 damage if the target is below its HP maximum.",
       },
       name: "Colossus Slayer",
@@ -16206,6 +16209,7 @@ const N1 = [
     page: o,
     summary: `Once on each of your turns, a weapon hit deals extra ${n} damage.`,
     use: {
+      short: "+{dice} once on each of your turns, with a weapon hit",
       hit: `Use after you hit with a weapon, once on each of your turns. +{dice} ${/^damage /.test(n) ? n : `${n} damage`}.`,
     },
     scaling: Hs([
@@ -16462,6 +16466,7 @@ const N1 = [
       {
         id: "stunning-strike",
         use: {
+          short: "1 ki after a melee weapon hit, CON save or stunned",
           hit: "Use after you hit with a melee weapon attack. Spend 1 ki: the target makes a CON save or is stunned until the end of your next turn.",
         },
         name: "Stunning Strike",
@@ -16698,6 +16703,7 @@ const N1 = [
       {
         id: "foe-slayer",
         use: {
+          short: "once per turn against a favored enemy, add your WIS modifier to the attack or damage",
           hit: "Use when you attack a favored enemy, once on each of your turns. Add your Wisdom modifier to the attack roll or the damage roll, before or after you roll.",
         },
         name: "Foe Slayer",
@@ -17251,6 +17257,7 @@ const N1 = [
       {
         id: "quivering-palm",
         use: {
+          short: "3 ki after an unarmed hit; end it with an action",
           hit: "Use after you hit with an unarmed strike. Spend 3 ki to set deadly vibrations in the target. You end them later with an action.",
           action: "End the vibrations you set after a hit: the target makes a CON save or drops to 0 HP. On a success it takes 10d10 necrotic damage.",
         },
@@ -17356,6 +17363,7 @@ const N1 = [
       {
         id: "relentless-avenger",
         use: {
+          short: "after an opportunity attack hits, move half your speed",
           hit: "Use after you hit with an opportunity attack. Move up to half your speed right away, without provoking opportunity attacks.",
         },
         name: "Relentless Avenger",
@@ -17653,6 +17661,7 @@ const N1 = [
       {
         id: "hurl-through-hell",
         use: {
+          short: "after a hit, 10d10 psychic unless it’s a fiend, once per long rest",
           hit: "Use after you hit with an attack. The target vanishes until the end of your next turn. Unless it’s a fiend, it takes 10d10 psychic damage.",
         },
         name: "Hurl Through Hell",
@@ -18599,6 +18608,7 @@ const N1 = [
             {
               id: "destructive-wrath",
               use: {
+                short: "maximum lightning or thunder damage instead of rolling",
                 hit: "Use when you roll lightning or thunder damage. Costs no action. Deal the maximum instead of rolling.",
               },
               name: "Channel Divinity: Destructive Wrath",
@@ -18669,6 +18679,7 @@ const N1 = [
             {
               id: "guided-strike",
               use: {
+                short: "+10 to an attack roll after you see it",
                 hit: "Use when you make an attack roll, after you see the roll but before you know if it hits. Costs no action. Add +10 to the roll.",
               },
               name: "Channel Divinity: Guided Strike",
@@ -19239,6 +19250,7 @@ const N1 = [
             {
               id: "open-hand-technique",
               use: {
+                short: "after a Flurry of Blows hit, prone (DEX save), push 15 ft. (STR save) or no reactions",
                 hit: "Use after you hit with a Flurry of Blows attack. Pick one: a DEX save or it falls prone, a STR save or you push it up to 15 ft., or it can’t take reactions until the end of your next turn.",
               },
               name: "Open Hand Technique",
@@ -19405,6 +19417,7 @@ const N1 = [
         {
           id: "divine-smite",
           use: {
+            short: "spend a spell slot after a melee weapon hit: +2d8 radiant, +1d8 per slot level above 1st (5d8 at most), +1d8 against undead or fiends",
             hit: "Use after you hit with a melee weapon. Costs no action. Spend a spell slot: +2d8 radiant damage, +1d8 for each slot level above 1st (5d8 at most), +1d8 against undead or fiends.",
           },
           name: "Divine Smite",
@@ -19786,6 +19799,7 @@ const N1 = [
         {
           id: "sneak-attack",
           use: {
+            short: "+{dice} once per turn, with a finesse or ranged weapon and advantage, or another enemy within 5 ft. of the target",
             hit: "Use after you hit with a finesse or ranged weapon, once per turn. +{dice} damage if you had advantage. Without advantage it also works if another enemy of the target is within 5 ft. of it, can act, and you didn’t have disadvantage.",
           },
           name: "Sneak Attack",
@@ -22280,6 +22294,7 @@ const r0 = {
     {
       id: "savage-attacker",
       use: {
+        short: "once per turn, reroll a melee weapon’s damage dice",
         hit: "Use after you hit with a melee weapon, once per turn. Reroll the weapon’s damage dice and use either total.",
       },
       name: "Savage Attacker",
@@ -28139,8 +28154,31 @@ function fj({ c: n, onBack: o, backLabel: bl }) {
     },
     h = Z.useMemo(() => hl(n), [n]),
     m = Z.useMemo(() => ai(n, h), [n, h]),
-    b = m.length > 0 || h.cantrips.length > 0;
+    b = m.length > 0 || h.cantrips.length > 0,
+    // Page 1 has to stay one page. If it's too tall, the abilities on it lose their notes
+    // (page 2 has the full text): first those used on a hit, then bonus actions and reactions, then spells
+    // (and the tips next to them).
+    root = Z.useRef(null),
+    [fonts, setFonts] = Z.useState(!1),
+    [tight, setTight] = Z.useState({ on: null, n: 0 }),
+    on = `${u.paper} ${u.tips} ${fonts}`,
+    less = tight.on === on && tight.c === n ? tight.n : 0;
+  Z.useEffect(() => {
+    let live = !0;
+    document.fonts?.ready.then(() => live && setFonts(!0));
+    return () => {
+      live = !1;
+    };
+  }, []);
+  Z.useLayoutEffect(() => {
+    const pg = root.current?.querySelector(".pp");
+    less < 3 &&
+      pg &&
+      pg.offsetHeight > parseFloat(getComputedStyle(pg).minHeight) + 1 &&
+      setTight({ on, c: n, n: less + 1 });
+  });
   return l.jsxs("div", {
+    ref: root,
     className: `print-view paper-${u.paper}`,
     children: [
       l.jsx("style", {
@@ -28228,7 +28266,7 @@ function fj({ c: n, onBack: o, backLabel: bl }) {
           }),
         ],
       }),
-      l.jsx(gj, { c: n, d: h, tips: u.tips }),
+      l.jsx(gj, { c: n, d: h, tips: u.tips, less }),
       l.jsx(yj, { c: n, d: h, tips: u.tips }),
       b && l.jsx(vj, { d: h, casters: m, tips: u.tips, full: u.spellText }),
     ],
@@ -28317,7 +28355,7 @@ function pj({ c: n, d: o }) {
     ],
   });
 }
-function gj({ c: n, d: o, tips: u }) {
+function gj({ c: n, d: o, tips: u, less }) {
   const c = [...o.profs.weapons].map((d) =>
     d === "simple"
       ? "Simple weapons"
@@ -28721,20 +28759,9 @@ function gj({ c: n, d: o, tips: u }) {
                         " attacks each time you take the Attack action.",
                       ],
                     }),
-                  ...cfActFeats(o)
-                    .filter((f) => f.bucket === "hit")
-                    .map((f) =>
-                      l.jsxs(
-                        "p",
-                        {
-                          className: "pp-small",
-                          children: [l.jsx("b", { children: `${f.name}:` }), " ", f.short ?? f.meta],
-                        },
-                        f.key,
-                      ),
-                    ),
+                  l.jsx(PpHits, { d: o, less }),
                   l.jsx(Pl, {
-                    show: u,
+                    show: u && less < 3,
                     children:
                       "Attack: roll d20 + Attack. If it meets the target’s Armor Class, roll the damage. A natural 20 is a critical hit: roll the damage dice twice.",
                   }),
@@ -28813,7 +28840,7 @@ function gj({ c: n, d: o, tips: u }) {
                     }),
                   ],
                 }),
-              l.jsx(PpTurnActs, { c: n, d: o, tips: u }),
+              l.jsx(PpTurnActs, { c: n, d: o, tips: u, less }),
             ],
           }),
           l.jsxs("div", {
@@ -28949,8 +28976,26 @@ function gj({ c: n, d: o, tips: u }) {
   });
 }
 // Page 2 of the paper sheet: features grouped by where they come from.
+// Paper sheet, under the attacks: what you can use on a hit. The rest is on page 2.
+function PpHits({ d: m, less }) {
+  const hits = cfActFeats(m).filter((f) => f.bucket === "hit");
+  return hits.length
+    ? l.jsxs("p", {
+        className: "pp-small pp-hits",
+        children: [
+          "On a hit: ",
+          ...hits.flatMap((f, i) => [
+            i ? (less ? ", " : ". ") : "",
+            l.jsx("b", { children: f.name.replace(/^Channel Divinity: /, "") }, f.key),
+            less ? "" : ` ${f.short ?? f.meta}`,
+          ]),
+          less ? " (see page 2)." : ".",
+        ],
+      })
+    : null;
+}
 // Paper sheet: what you can do with a bonus action or a reaction.
-function PpTurnActs({ c, d: m, tips }) {
+function PpTurnActs({ c, d: m, tips, less }) {
   const casters = ai(c, m),
     feats = cfActFeats(m),
     spells = (b) =>
@@ -28965,13 +29010,16 @@ function PpTurnActs({ c, d: m, tips }) {
       return f.length > 110 ? f.slice(0, 107).replace(/\s+\S*$/, "") + "…" : f;
     },
     group = (b, label) => {
+      const mine = feats.filter((f) => f.bucket === b);
       const items = [
-        ...feats.filter((f) => f.bucket === b).map((f) => row(f.key, f.name, short(f.meta))),
-        ...spells(b)
-          .slice(0, 6)
-          .map((s) =>
+        ...(less > 1 && mine.length
+          ? [row("all-" + b, mine.map((f) => f.name.replace(/^Channel Divinity: /, "")).join(", "), "see page 2")]
+          : mine.map((f) => row(f.key, f.name, short(f.meta)))),
+        ...(less > 2 && spells(b).length
+          ? [row("sp-" + b, spells(b).slice(0, 6).map((s) => s.name).join(", "), "spells")]
+          : spells(b).slice(0, 6).map((s) =>
             row("s-" + s.id, s.name, `${s.level ? `${Xo[s.level]}-level spell, uses a slot` : "cantrip"}${s.concentration ? " · C" : ""}`),
-          ),
+          )),
         ...(spells(b).length > 6
           ? [row("more-" + b, `+${spells(b).length - 6} more spells`, "see the spell pages")]
           : []),
@@ -28989,7 +29037,7 @@ function PpTurnActs({ c, d: m, tips }) {
     children: [
       l.jsx("h3", { children: "Bonus actions & reactions" }),
       l.jsx(Pl, {
-        show: tips,
+        show: tips && less < 3,
         children:
           "Bonus action: at most one per turn, only from something on this list. Reaction: one per round, even on someone else’s turn.",
       }),
@@ -45995,7 +46043,8 @@ function CfSlotMini({ m, play }) {
 // What a hero can do with an action, a bonus action or a reaction, or chooses to use on a
 // hit (Play sheet and paper sheet). `use` on a feature, trait, feat or option says which:
 // "action", "bonus", "reaction" or "hit", with its summary as the note, or an object with a
-// note for each. In a note {dice} is the feature's dice at the hero's level. Homebrew has no
+// note for each. In a note {dice} is the feature's dice at the hero's level. `short` is the
+// on-a-hit note for the paper sheet, where page 1 has to stay one page. Homebrew has no
 // `use`, so there the start of its summary decides.
 function cfUse(f) {
   if (f.use) return typeof f.use === "string" ? { [f.use]: !0 } : f.use;
@@ -46030,6 +46079,7 @@ function cfActFeats(m) {
             bucket: b,
             name,
             sub,
+            short: b === "hit" && use.short ? use.short.replace("{dice}", f.detail ?? "") : void 0,
             meta:
               (use[b] === !0
                 ? f.summary.replace(/^(bonus action|reaction|action)[:,]?\s*/i, "")
@@ -46066,7 +46116,7 @@ function cfActFeats(m) {
           ...other.map(line),
         ],
       };
-    card.short = `one per attack${diceText}: ${mans.map((x) => x.o.name).join(", ")}.`;
+    card.short = `one per attack: ${mans.map((x) => x.o.name).join(", ")}`;
     feats.push(card);
   }
   for (const r of m.resources) {
@@ -46126,7 +46176,12 @@ function CfActs({ m, c, setPlay, casters, onEdit }) {
             {
               title: f.name,
               sub: f.sub,
-              meta: f.lines ? f.lines.map((t) => l.jsx("div", { children: t }, t)) : f.meta,
+              meta: f.lines
+                ? f.lines.map((t, i) => {
+                    const at = i ? t.indexOf(":") + 1 : 0;
+                    return l.jsxs("div", { children: [at > 0 && l.jsx("b", { children: t.slice(0, at) }), t.slice(at)] }, t);
+                  })
+                : f.meta,
               kind: "feat",
             },
             f.key,

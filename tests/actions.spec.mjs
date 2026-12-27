@@ -38,7 +38,7 @@ const entries = (page) =>
     const cf = window.__cf, out = {}, bad = [];
     const add = (scope, f) => {
       const use = typeof f.use === "string" ? { [f.use]: true } : (f.use ?? {}),
-        kinds = Object.keys(use).filter((k) => k !== "name");
+        kinds = Object.keys(use).filter((k) => !["name", "short"].includes(k));
       out[`${scope} | ${f.id ?? f.name}`] = kinds;
       // (An option without a mark is never listed: spells, and choices that cost nothing.)
       if (!kinds.length && !scope.includes("/") && (cf.wording(f.summary) || /^Channel Divinity:/.test(f.name))) bad.push(f.name);

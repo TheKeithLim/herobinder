@@ -193,7 +193,7 @@ test("Divine Smite is listed after a paladin's weapon attacks, with a note to us
 
   await reopen(page, id, { level: 2 });
   await expect(smite).toHaveCount(1);
-  await expect(smite.locator("small")).toHaveText("Paladin");
+  await expect(smite.locator("small")).toHaveText("Paladin 2");
   await expect(smite.locator(".meta")).toHaveText(SMITE);
   await expect(smite.locator("button")).toHaveCount(0);
   // After every weapon attack, before the features that take an action; nowhere else.

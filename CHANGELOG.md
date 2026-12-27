@@ -2,8 +2,12 @@
 
 ## v1.27 — 2026-12-27
 
-### Divine Smite with a paladin's attacks
-- From paladin level 2, the Play sheet lists Divine Smite after your weapon attacks, with a note to use it after you hit. The paper sheet has the same note under Attacks.
+### Every ability is in the Actions lists
+- The Play sheet's lists now show every ability that takes an action, a bonus action or a reaction. Lay on Hands, Font of Magic, the Protection fighting style, Battle Master maneuvers, spells you can cast at will and about 50 others were missing, with some feats. What you picked, such as a fighting style or an invocation, is listed too.
+- Abilities you choose to use on a hit come straight after your weapon attacks, with a note on when to use them: Divine Smite, Sneak Attack, Stunning Strike, Divine Strike, Quivering Palm and others. The dice are the ones for your level.
+- A Battle Master's maneuvers for a hit, an attack roll or a move share one card. The others are under Bonus action and Reaction.
+- Four abilities were in the wrong list. Vow of Enmity is a bonus action and Elder Champion an action. Guided Strike and Destructive Wrath cost no action, so they're with the on-a-hit abilities.
+- The paper sheet has the on-a-hit abilities under Attacks. When page 1 is too full, it shows only the names there, and page 2 has the text.
 
 ## v1.26 — 2026-12-26
 
