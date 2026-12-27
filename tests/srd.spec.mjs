@@ -78,19 +78,22 @@ test("a spell row's ▾ opens the full text below it", async ({ page }) => {
   await expect(panel).toHaveCount(0);
 });
 
-test("builder: ¶ opens the full text in a dialog; non-SRD spells say so", async ({ page }) => {
+test("the ¶ has left the builder; on the play sheet it still opens the dialog", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page, "Evocation Wizard");
   await go(page, `#/build/${id}/spells`);
-  await page.getByRole("button", { name: "Full rules text of Fire Bolt" }).first().click();
+  await expect(page.getByRole("button", { name: "Full description of Fire Bolt" }).first()).toBeVisible();
+  await expect(page.locator(".spell-link")).toHaveCount(0);
+  await expect(page.locator("#root, body").first()).not.toContainText("¶");
+  await go(page, `#/sheet/${id}`);
+  await page.getByRole("button", { name: "Full rules text of Fire Bolt" }).locator("visible=true").first().click();
   const dlg = page.getByRole("dialog", { name: "Fire Bolt" });
   await expect(dlg).toContainText("1d10 fire damage");
   await page.keyboard.press("Escape");
   await expect(dlg).toHaveCount(0);
-  await page.getByRole("button", { name: "Full rules text of Blade Ward" }).first().click();
-  await expect(page.getByRole("dialog", { name: "Blade Ward" })).toContainText("Not in the SRD: summary only.");
-  await page.getByRole("button", { name: "Close" }).click();
+  await go(page, "#/rules");
+  await expect(page.getByLabel(/Show full-text buttons/)).toBeChecked();
   expect(errors).toEqual([]);
 });
 
