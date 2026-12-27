@@ -15729,11 +15729,11 @@ const N1 = [
       id: "precision-attack",
       maneuver: "other",
       use: {
-        hit: "when you make an attack roll, add the die to it, before you know if it hits.",
+        hit: "when you make an attack roll, add the die to it, before or after you roll but before the attack takes effect.",
       },
       name: "Precision Attack",
       summary:
-        "Add the die to an attack roll, before or after rolling but before the result is known.",
+        "Add the die to an attack roll, before or after rolling but before the attack takes effect.",
     },
     {
       id: "pushing-attack",
@@ -22248,13 +22248,13 @@ const r0 = {
     {
       id: "polearm-master",
       use: {
-        bonus: "After you attack with a glaive, halberd or quarterstaff, attack with its other end: 1d4 bludgeoning damage.",
-        reaction: "Make an opportunity attack when a creature enters your reach with that weapon.",
+        bonus: "After you attack with a glaive, halberd, quarterstaff or spear, attack with its other end: 1d4 bludgeoning damage.",
+        reaction: "While you hold a glaive, halberd, pike, quarterstaff or spear: make an opportunity attack when a creature enters your reach.",
       },
       name: "Polearm Master",
       page: 168,
       summary:
-        "Bonus-action butt-end attack (1d4) with a glaive, halberd or quarterstaff, and opportunity attacks when creatures enter your reach.",
+        "Bonus-action butt-end attack (1d4) with a glaive, halberd, quarterstaff or spear, and opportunity attacks when creatures enter your reach.",
     },
     {
       id: "resilient",
