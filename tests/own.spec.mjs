@@ -356,6 +356,19 @@ test("in the builder, text from two sources names each", async ({ page }) => {
   await go(page, `#/build/${id}/race`);
 });
 
+test("on a phone, a table keeps its first column on one line and the page doesn't scroll sideways", async ({ page }) => {
+  await page.setViewportSize(PHONE.viewport);
+  for (const [change, name] of [[{ classId: "sorcerer", subclassId: "wild-magic" }, "Wild Magic"], [{ classId: "fighter", subclassId: "eldritch-knight" }, "Eldritch Knight"]]) {
+    const id = await hero(page, { ...change, level: 3, choices: {} });
+    await go(page, `#/build/${id}/class`);
+    await page.getByRole("button", { name: `Full description of ${name}`, exact: true }).first().click();
+    const lines = await page.getByRole("group", { name, exact: true }).first().locator("table").evaluate((t) =>
+      [...t.querySelectorAll("td:first-child")].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; }));
+    expect(Math.max(...lines), name).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
 test("features used once per rest have a counter, and a saved hero keeps every choice", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const res = await appData(page, "classes");

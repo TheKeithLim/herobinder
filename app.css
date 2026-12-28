@@ -7325,6 +7325,13 @@ html[data-theme="light"] body:has(.sheet) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Words in a table stay whole ("01–02"); a wide table scrolls in its own box. */
+.cf-srd-tbl {
+  overflow-wrap: normal;
+}
+.cf-srd-tbl td:first-child {
+  white-space: nowrap;
+}
 .cf-full-box .cf-srd-body {
   margin: 0 0 0.4rem;
 }
