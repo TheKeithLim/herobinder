@@ -287,8 +287,8 @@ test("the review files of the other kinds hold the same texts", () => {
           for (const l of typeof p === "string" ? [p] : Array.isArray(p) ? [p.join(" ")] : [p.cap, row(p.th), ...p.tr.map(row)]) expect(lines.has(l), `${key}: ${l}`).toBe(true);
     // Nothing in the file that the app doesn't show, apart from the heads and notes.
     const texts = new Set(kinds.flatMap((k) => Object.values(own[k])).flat().flatMap((p) => (typeof p === "string" ? [p] : Array.isArray(p) ? [p.join(" ")] : [p.cap, row(p.th), ...p.tr.map(row)])));
-    const body = all.slice(all.indexOf("\n## ")).split(/^## Missing from the app$/m);
-    expect(body[0].split("\n").filter((l) => l && !/^(#|>|\|-)/.test(l) && !texts.has(l))).toEqual([]);
+    const body = all.slice(all.indexOf("\n## "));
+    expect(body.split("\n").filter((l) => l && !/^(#|>|\|-)/.test(l) && !texts.has(l))).toEqual([]);
   }
 });
 

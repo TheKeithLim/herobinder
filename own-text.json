@@ -2600,6 +2600,33 @@
   "elemental-discipline|water-whip": [
    "As an action, you can spend 2 ki points to lash at a creature within 30 feet of you with a whip of water. It makes a Dexterity saving throw.",
    "On a failure, it takes 3d10 bludgeoning damage, plus 1d10 for each extra ki point you spend. You also knock it prone or pull it up to 25 feet closer to you, as you choose. On a success, it takes half as much damage and isn’t moved or knocked prone."
+  ],
+  "elemental-discipline|clench-of-the-north-wind": [
+   "From 6th level, you can spend 3 ki points to cast hold person."
+  ],
+  "elemental-discipline|gong-of-the-summit": [
+   "From 6th level, you can spend 3 ki points to cast shatter."
+  ],
+  "elemental-discipline|flames-of-the-phoenix": [
+   "From 11th level, you can spend 4 ki points to cast fireball."
+  ],
+  "elemental-discipline|mist-stance": [
+   "From 11th level, you can spend 4 ki points to cast gaseous form. You can only target yourself."
+  ],
+  "elemental-discipline|ride-the-wind": [
+   "From 11th level, you can spend 4 ki points to cast fly. You can only target yourself."
+  ],
+  "elemental-discipline|breath-of-winter": [
+   "From 17th level, you can spend 6 ki points to cast cone of cold."
+  ],
+  "elemental-discipline|eternal-mountain-defense": [
+   "From 17th level, you can spend 5 ki points to cast stoneskin. You can only target yourself."
+  ],
+  "elemental-discipline|river-of-hungry-flame": [
+   "From 17th level, you can spend 5 ki points to cast wall of fire."
+  ],
+  "elemental-discipline|wave-of-rolling-earth": [
+   "From 17th level, you can spend 6 ki points to cast wall of stone."
   ]
  },
  "r": {

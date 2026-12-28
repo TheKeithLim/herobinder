@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.32 — 2026-12-28
+
+- Way of the Four Elements: the nine elemental disciplines that need monk level 6, 11 or 17, with full descriptions. Until then they're shown with "From level 6" and can't be chosen.
+- Lower a hero below a discipline's level and the pick stays. The builder says which level it needs, and it counts again once you're there.
+- With more picks than a level allows, the builder says how many to remove. It used to say "choose -1 more".
+
 ## v1.31 — 2026-12-28
 
 ### Everything has a full description
