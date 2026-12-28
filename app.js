@@ -14405,17 +14405,21 @@ function cfXpParse(t) {
 }
 // Changes to a hero: add (or take off) XP, and undo the latest entry. The entry
 // holds what really changed, so undoing a correction that stopped at 0 is exact.
-function cfXpAdd(c, n, note) {
+function cfXpAdd(c, n, note, ev) {
   const was = cfXpOf(c),
     xp = cfXpClamp(was + n),
     t = String(note || "").trim().slice(0, 80);
   return xp === was
     ? {}
-    : { xp, xpLog: [{ at: Date.now(), n: xp - was, ...(t ? { note: t } : {}) }, ...(c.xpLog || [])].slice(0, cfXpKeep) };
+    : { xp, xpLog: [{ at: Date.now(), n: xp - was, ...(t ? { note: t } : {}), ...(ev ? { ev } : {}) }, ...(c.xpLog || [])].slice(0, cfXpKeep) };
 }
 function cfXpUndo(c) {
   const [e, ...xpLog] = c.xpLog || [];
-  return e ? { xp: cfXpClamp(cfXpOf(c) - e.n), xpLog } : {};
+  if (!e) return {};
+  // One from the DM's table: nothing of it is left for the DM to take back.
+  const ap = c.play?.cfApplied,
+    rec = e.ev && ap?.[e.ev];
+  return { xp: cfXpClamp(cfXpOf(c) - e.n), xpLog, ...(rec && { play: { ...c.play, cfApplied: { ...ap, [e.ev]: { ...rec, n: 0 } } } }) };
 }
 // The XP fields of a saved or imported hero, dropping anything malformed.
 function cfXpClean(u) {
@@ -14427,7 +14431,7 @@ function cfXpClean(u) {
       ? u.xpLog
           .filter((e) => e && ok(e.n) && ok(e.at))
           .slice(0, cfXpKeep)
-          .map((e) => ({ at: e.at, n: e.n, ...(typeof e.note == "string" && e.note ? { note: e.note.slice(0, 80) } : {}) }))
+          .map((e) => ({ at: e.at, n: e.n, ...(typeof e.note == "string" && e.note ? { note: e.note.slice(0, 80) } : {}), ...(Number.isSafeInteger(e.ev) && { ev: e.ev }) }))
       : void 0,
   };
 }
@@ -36077,7 +36081,7 @@ function fw(n, o, u = ia()) {
       // HP is full whatever came before: taking back an earlier hit or heal changes nothing now.
       ...(n.cfApplied && {
         cfApplied: Object.fromEntries(
-          Object.entries(n.cfApplied).map(([k, r]) => [k, r?.k === "damage" ? { ...r, h: 0, t: 0, w: 0 } : r?.k === "heal" ? { ...r, g: 0 } : r]),
+          Object.entries(n.cfApplied).map(([k, r]) => [k, r?.k === "damage" ? { ...r, h: 0, t: 0, w: 0 } : r?.k === "heal" ? { ...r, g: 0 } : r?.k === "temp_hp" ? { ...r, t1: r.t0 } : r]),
         ),
       }),
       deathSaves: { success: 0, fail: 0 },
@@ -41922,8 +41926,15 @@ const cfCloud = (() => {
       mx = maxOf(c),
       amt = Math.max(0, Math.floor(Number(ev.payload?.amount) || 0));
     // What it really did: HP (h), temporary HP (t, of t0) and Arcane Ward (w) lost, or
-    // HP gained (g), and what taking it back leaves as it is (x).
+    // HP gained (g), temporary HP before and after (t0, t1) or XP gained (n), and what
+    // taking it back leaves as it is (x).
     const rec = { k: ev.kind, at: Date.now() };
+    if (ev.kind === "xp") {
+      const x = cfXpAdd(c, amt, ev.payload?.note, ev.id),
+        c2 = { ...c, ...x, play: { ...play, cfApplied: keepRecs({ ...(play.cfApplied || {}), [ev.id]: rec }, ev.id) } };
+      rec.n = cfXpOf(c2) - cfXpOf(c);
+      return { c: c2, rec, msg: cfXpReady(c2) ? `Ready for level ${c.level + 1}.` : null };
+    }
     let np, msg;
     if (ev.kind === "damage") {
       // The same as typing it and pressing Damage.
@@ -41940,6 +41951,7 @@ const cfCloud = (() => {
       rec.g = Kn(np, mx) - before;
     } else {
       ((rec.t0 = play.temp || 0), (np = uw(play, amt).play), (rec.t1 = np.temp || 0));
+      rec.t1 > rec.t0 || (msg = `${c.name || "The hero"} kept their ${rec.t0} (they don't add up).`);
     }
     if (ev.kind !== "temp_hp") {
       const x = [];
@@ -41957,13 +41969,22 @@ const cfCloud = (() => {
     ks.slice(0, -99).forEach((k, i) => (i < ks.length - 399 || !(ap[k]?.at > old)) && delete ap[k]);
     return ap;
   }
-  // The DM took back damage or healing: reverse what it did to this copy of the hero,
+  // The DM took back a change: reverse what it did to this copy of the hero,
   // at most once. The difference is added to the HP it has now, so changes since
   // then stay. The record stays too, marked (u): the save then shows it's done.
   function takeBack(c, ev) {
     const play = c.play,
       rec = play.cfApplied?.[ev.id];
     if (!rec || rec.u) return c;
+    if (rec.k === "xp")
+      // The level stays, also if the XP no longer reaches it.
+      return {
+        ...c,
+        xp: cfXpClamp(cfXpOf(c) - (rec.n || 0)),
+        xpLog: (c.xpLog || []).filter((e) => e.ev !== ev.id),
+        play: { ...play, cfApplied: { ...play.cfApplied, [ev.id]: { ...rec, u: Date.now() } } },
+      };
+    if (rec.k === "temp_hp") return takeTemp(c, ev.id, rec);
     const mx = maxOf(c),
       hit = rec.k === "damage",
       hp = Kn(play, mx),
@@ -41983,6 +42004,7 @@ const cfCloud = (() => {
         const d = Math.min(over, r[f]);
         ((over -= d), (ap[k] = { ...r, [f]: r[f] - d }));
       } else if (hit && rec.t && r.k === "damage" && r.t) ap[k] = { ...r, t0: r.t0 + rec.t };
+      else if (hit && rec.t && r.k === "temp_hp") ap[k] = { ...r, t0: Math.min(r.t1, r.t0 + rec.t) };
     }
     if (hit) {
       // Temporary HP don't add up, so never more than before the hit.
@@ -41991,6 +42013,22 @@ const cfCloud = (() => {
       if (rec.w && play.ward != null) np.ward = Math.max(play.ward, Math.min(play.ward + rec.w, hl(c).ward?.max ?? play.ward));
     }
     return { ...c, play: np };
+  }
+  // The DM took back temporary HP: what's left of them goes, down to none, as a hit since
+  // then would have used up the ones from before. Newer, higher ones stay.
+  function takeTemp(c, id, rec) {
+    const play = c.play,
+      g = Math.max(0, rec.t1 - rec.t0),
+      ap = { ...play.cfApplied, [id]: { ...rec, u: Date.now() } };
+    let t = play.temp || 0,
+      kept = g === 0 || t > rec.t1;
+    for (const k of Object.keys(ap)) {
+      const r = ap[k];
+      if (kept || !(Number(k) > id) || !r || r.u) continue;
+      if (r.k === "temp_hp" && r.t1 > r.t0) ((ap[k] = { ...r, t0: Math.max(0, r.t0 - g) }), (kept = !0));
+      else if (r.k === "damage" && r.t) ap[k] = { ...r, t0: Math.max(0, r.t0 - g) };
+    }
+    return { ...c, play: { ...play, temp: kept ? t : Math.max(0, t - g), cfApplied: ap } };
   }
   // Set or clear a condition, or end concentration, for the DM. The last change
   // counts, so one that arrives after a newer one for the same condition is only
@@ -42234,14 +42272,16 @@ const cfCloud = (() => {
       }
       let c;
       mutAuto(ev.to_hero, (h) => (c = takeBack(h, ev)));
-      const d = c?.play.deathSaves;
+      const d = c?.play.deathSaves,
+        hurts = ev.kind === "damage" || ev.kind === "heal";
       toast({
         ev: ev.id,
         hero: ev.to_hero,
         msg:
-          `The DM took back ${ev.payload?.amount ?? "?"} ${ev.kind === "heal" ? "healing" : "damage"} to ${ev.to_name}.${c ? ` HP is now ${Kn(c.play, maxOf(c))}.` : ""}` +
+          `The DM took back ${cfTableWhat(ev)} to ${ev.to_name}.` +
+          (!c ? "" : ev.kind === "xp" ? ` XP is now ${cfXpFmt(cfXpOf(c))}.` : ev.kind === "temp_hp" ? ` Temporary HP are now ${c.play.temp || 0}.` : ` HP is now ${Kn(c.play, maxOf(c))}.`) +
           (rec.x?.includes("concentration") ? " Concentration that ended with it stays ended." : "") +
-          (d?.success || d?.fail || rec.x?.includes("death-saves") ? " Death saves stay as they are: check the marks with your DM." : ""),
+          ((hurts && (d?.success || d?.fail)) || rec.x?.includes("death-saves") ? " Death saves stay as they are: check the marks with your DM." : ""),
         ttl: 6e4,
       });
       nudgeHero(ev.to_hero);
@@ -42792,8 +42832,13 @@ const cfWaited = (t) => {
   return `${n} ${u}${n === 1 ? "" : "s"}`;
 };
 const cfSentAgo = (ev) => (Date.now() - new Date(ev.created_at).getTime() > 12e4 ? `, sent ${cfWaited(ev.created_at)} ago` : "");
+// What a DM's table sent: "5 damage", "1,200 XP".
+const cfTableWhat = (ev) => {
+  const n = ev.payload?.amount;
+  return `${typeof n == "number" ? cfXpFmt(n) : "?"} ${{ heal: "healing", temp_hp: "temporary HP", xp: "XP" }[ev.kind] || "damage"}`;
+};
 const cfTableLine = (ev) =>
-  `DM: ${ev.payload?.amount ?? "?"} ${ev.kind === "heal" ? "healing" : "damage"} to ${ev.to_name}` + cfSentAgo(ev);
+  `DM: ${cfTableWhat(ev)} to ${ev.to_name}${ev.kind === "xp" && ev.payload?.note ? ` (${ev.payload.note})` : ""}` + cfSentAgo(ev);
 // The DM's map is next to this app on the same site. A copy that isn't on GitHub Pages
 // (on this computer, a preview) uses the live one. Only ever with a room code that looks like one.
 const cfMapHome = () =>
@@ -43675,7 +43720,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.33 · part of ",
+          "Herobinder v1.34 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -43988,8 +44033,8 @@ const cfPartyLine = (e) => {
   if (e.kind === "joined") return `${who} joined the party.`;
   const by = e.from_name || e.payload?.by || "Someone";
   const st = { pending: " (waiting)", declined: " (declined)", expired: " (expired)", undone: " (undone)" }[e.status] || "";
-  if (!e.from_hero && (e.kind === "damage" || e.kind === "heal"))
-    return `DM: ${e.payload?.amount ?? "?"} ${e.kind === "heal" ? "healing" : "damage"} to ${e.to_name || "a hero"}${e.status === "declined" ? " (dropped)" : st}.`;
+  if (!e.from_hero && ["damage", "heal", "temp_hp", "xp"].includes(e.kind))
+    return `DM: ${cfTableWhat(e)} to ${e.to_name || "a hero"}${e.kind === "xp" && e.payload?.note ? ` (${e.payload.note})` : ""}${e.status === "declined" ? " (dropped)" : st}.`;
   if (e.kind === "heal") return `${who} healed ${e.to_name || "an ally"} for ${e.payload?.amount ?? "?"} HP${e.payload?.spell ? ` (${e.payload.spell})` : ""}${st}.`;
   if (e.kind === "temp_hp") return `${who} gave ${e.to_name || "an ally"} ${e.payload?.amount ?? "?"} temporary HP${st}.`;
   if (e.kind === "give") return `${who} gave ${e.to_name || "an ally"} ${cfGiftName(e.payload)}${st}.`;

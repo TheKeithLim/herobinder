@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.34 — 2026-12-28
+
+- The DM can give your hero XP from the Dungeonbinder map. It goes into the XP history with the DM's note, and the message says so when you're ready for the next level. If your sheet is closed, it waits up to 90 days.
+- The DM can give your hero temporary HP. As always they don't add up: you keep the higher.
+- The DM can take either back. A level you've already gained stays, and so does newer, higher temporary HP.
+- Needs `supabase/schema.sql` run again. Until then nothing changes.
+
 ## v1.33 — 2026-12-28
 
 - When the connection drops or the page reloads just as a hero is being saved online, your next edit is kept. The app used to take its own save for another device's, and moved the edit to the hero's History.
