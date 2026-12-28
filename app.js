@@ -16006,6 +16006,70 @@ const N1 = [
       summary:
         "2 ki: whip of water deals 3d10 and pulls or knocks prone; DEX save for half.",
     },
+    // minLevel: the level in the class that offers the choice
+    {
+      id: "clench-of-the-north-wind",
+      minLevel: 6,
+      use: "action",
+      name: "Clench of the North Wind",
+      summary: "3 ki: cast Hold Person.",
+    },
+    {
+      id: "gong-of-the-summit",
+      minLevel: 6,
+      use: "action",
+      name: "Gong of the Summit",
+      summary: "3 ki: cast Shatter.",
+    },
+    {
+      id: "flames-of-the-phoenix",
+      minLevel: 11,
+      use: "action",
+      name: "Flames of the Phoenix",
+      summary: "4 ki: cast Fireball.",
+    },
+    {
+      id: "mist-stance",
+      minLevel: 11,
+      use: "action",
+      name: "Mist Stance",
+      summary: "4 ki: cast Gaseous Form on yourself.",
+    },
+    {
+      id: "ride-the-wind",
+      minLevel: 11,
+      use: "action",
+      name: "Ride the Wind",
+      summary: "4 ki: cast Fly on yourself.",
+    },
+    {
+      id: "breath-of-winter",
+      minLevel: 17,
+      use: "action",
+      name: "Breath of Winter",
+      summary: "6 ki: cast Cone of Cold.",
+    },
+    {
+      id: "eternal-mountain-defense",
+      minLevel: 17,
+      use: "action",
+      name: "Eternal Mountain Defense",
+      summary: "5 ki: cast Stoneskin on yourself.",
+    },
+    {
+      id: "river-of-hungry-flame",
+      minLevel: 17,
+      use: "action",
+      name: "River of Hungry Flame",
+      summary: "5 ki: cast Wall of Fire.",
+    },
+    {
+      id: "wave-of-rolling-earth",
+      minLevel: 17,
+      use: "action",
+      name: "Wave of Rolling Earth",
+      summary: "6 ki: cast Wall of Stone.",
+    },
   ],
   $1 = [
     {
@@ -25346,7 +25410,7 @@ function $0(n, o) {
     d = (m, b, p, y = n.level) => {
       const N = m.chooseByLevel?.[y - 1],
         x = N ? { ...m, choose: N } : m;
-      u.push({ spec: x, source: b, step: c(x, p) });
+      u.push({ spec: x, source: b, step: c(x, p), level: y });
     };
   if (o.race) {
     if (o.race.abilityChoice) {
@@ -25515,7 +25579,7 @@ function Y0(n, o = Vs(n)) {
     },
     y = (x, j) => (p.sources[x] ??= []).push(j);
   for (const x of Object.keys(d)) x in Ie && p.skills.add(x);
-  const N = c.map(({ spec: x, source: j, step: C }) => {
+  const N = c.map(({ spec: x, source: j, step: C, level: lv }) => {
     const A = n.choices[x.id] ?? [],
       B = (g, T) => g[T] !== void 0 && g[T] !== x.id,
       skills = (from) =>
@@ -25527,7 +25591,8 @@ function Y0(n, o = Vs(n)) {
             summary: `${je[Ie[g].ability]}. ${or[g].text}`,
           })),
       tools = (list) => list.filter((q) => !u.tools.has(q.id) && !B(m, q.id));
-    let D = [];
+    let D = [],
+      locked = [];
     const k = x.source;
     switch (k.kind) {
       case "list":
@@ -25542,6 +25607,8 @@ function Y0(n, o = Vs(n)) {
           const g = new Set(x.exclusiveWith.flatMap((T) => n.choices[T] ?? []));
           D = D.filter((T) => !g.has(T.id));
         }
+        locked = D.filter((g) => g.minLevel > lv);
+        D = D.filter((g) => !locked.includes(g));
         break;
       case "skills":
         D = skills(k.from ?? Ft);
@@ -25598,7 +25665,8 @@ function Y0(n, o = Vs(n)) {
         }));
         break;
     }
-    return { spec: x, source: j, step: C, options: D, selected: A };
+    // locked: options that need a higher level. A pick among them stays, but doesn't count.
+    return { spec: x, source: j, step: C, options: D, locked, selected: A };
   });
   for (const x of N) {
     const j = x.selected.filter((C) => x.options.some((A) => A.id === C));
@@ -25651,6 +25719,9 @@ function G0(n, o, u) {
       (n.choices[d.id] ?? []).forEach((h) => c.add(h));
   return c;
 }
+// The name of a picked option, also when it's not available at the moment.
+const cfOptName = (c, id) =>
+  [...(c?.options ?? []), ...(c?.spec.source.options ?? [])].find((o) => o.id === id)?.name ?? id;
 const Nm = (n) =>
     n.selected.length === Math.min(n.spec.choose, n.options.length) &&
     n.selected.every((o) => n.options.some((u) => u.id === o)),
@@ -25928,9 +25999,12 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
     h = n.selected.filter((C) => !n.options.some((A) => A.id === C)),
     m = n.selected.filter((C) => n.options.some((A) => A.id === C)),
     b = m.length >= d,
+    // Picks that only need a higher level stay until the player removes them.
+    lockedAt = (C) => n.locked.find((A) => A.id === C)?.minLevel,
+    wait = h.filter(lockedAt),
     p = (C) => {
-      if (n.spec.choose === 1) return o([C]);
-      m.includes(C) ? o(m.filter((A) => A !== C)) : b || o([...m, C]);
+      if (n.spec.choose === 1) return o([C, ...wait]);
+      m.includes(C) ? o([...m.filter((A) => A !== C), ...wait]) : b || o([...m, C, ...wait]);
     },
     y = Nm(n),
     N = n.options.some((C) => C.summary && C.summary.length > 20),
@@ -25996,7 +26070,7 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
           className: "warn-inline",
           children: [
             "No longer available: ",
-            h.map((C) => n.spec.source.options?.find((A) => A.id === C)?.name ?? C).join(", "),
+            h.map((C) => cfOptName(n, C) + (lockedAt(C) ? ` (from level ${lockedAt(C)})` : "")).join(", "),
             ".",
             " ",
             l.jsx("button", {
@@ -26042,8 +26116,9 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
             })),
       l.jsx("div", {
         className: N ? "chip-grid wide" : "chip-grid",
-        children: n.options.map((C) => {
-          const A = m.includes(C.id);
+        children: [...n.options, ...n.locked].map((C) => {
+          const A = m.includes(C.id),
+            no = !!lockedAt(C.id);
           return l.jsx(
             CfFullCard,
             {
@@ -26055,9 +26130,9 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
               shown: u,
               children: l.jsxs("button", {
                 type: "button",
-                className: `chip ${A ? "on" : ""}`,
+                className: `chip ${A ? "on" : ""} ${no ? "locked" : ""}`,
                 "aria-pressed": A,
-                disabled: !A && b && n.spec.choose > 1,
+                disabled: no || (!A && b && n.spec.choose > 1),
                 onClick: () => p(C.id),
                 title: !u || !N ? C.summary : void 0,
                 children: [
@@ -26065,6 +26140,7 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
                     className: "chip-name",
                     children: [
                       C.name,
+                      no && l.jsx("span", { className: "need-tag unmet", children: `From level ${C.minLevel}` }),
                       C.needsSpell &&
                         l.jsxs("span", {
                           className: `need-tag ${x(C) ? "unmet" : ""}`,
@@ -26938,7 +27014,7 @@ function cfPicked(c) {
 const cfOptKeys = (list) =>
   Object.fromEntries(
     list.flatMap((c) =>
-      (c?.selected ?? []).map((id) => [c.options.find((o) => o.id === id)?.name ?? id, [c.spec.id, id]]),
+      (c?.selected ?? []).map((id) => [cfOptName(c, id), [c.spec.id, id]]),
     ),
   );
 function hl(n, o = ia()) {
@@ -27568,7 +27644,7 @@ function hl(n, o = ia()) {
       const X = (w.choices ?? []).flatMap((he) => {
         const ye = x.find((Ae) => Ae.spec.id === he.id);
         return (n.choices[he.id] ?? []).map(
-          (Ae) => ye?.options.find((ze) => ze.id === Ae)?.name ?? Ae,
+          (Ae) => cfOptName(ye, Ae),
         );
       });
       return {
@@ -27653,7 +27729,7 @@ function hl(n, o = ia()) {
         )
         .flatMap((Ae) =>
           Ae.selected.map(
-            (ze) => Ae.options.find((oa) => oa.id === ze)?.name ?? ze,
+            (ze) => cfOptName(Ae, ze),
           ),
         );
     return {
@@ -29783,8 +29859,16 @@ function Dm(n, o, u = ia()) {
   }
   N || d("background", "Choose a background.");
   for (const g of o.choices) {
-    const T = g.selected.filter((ee) => !g.options.some((W) => W.id === ee)),
+    const early = g.locked.filter((W) => g.selected.includes(W.id)),
+      T = g.selected.filter((ee) => ![...g.options, ...early].some((W) => W.id === ee)),
       q = `choice-${g.spec.id}`;
+    for (const W of early)
+      c.push({
+        step: g.step,
+        severity: "error",
+        target: q,
+        message: `${g.spec.label}: ${W.name} needs level ${W.minLevel}. Remove it, or keep it until you get there.`,
+      });
     if (T.length)
       c.push({
         step: g.step,
@@ -29793,12 +29877,12 @@ function Dm(n, o, u = ia()) {
         message: `${g.spec.label}: ${T.map(cfIdName).join(", ")} ${T.length > 1 ? "are" : "is"} no longer available (now granted elsewhere or not allowed). Pick again.`,
       });
     else if (!Nm(g)) {
-      const ee = Math.min(g.spec.choose, g.options.length);
-      c.push({
+      const ee = Math.min(g.spec.choose, g.options.length) - (g.selected.length - early.length);
+      ee && c.push({
         step: g.step,
         severity: "error",
         target: q,
-        message: `${g.spec.label}: choose ${ee - g.selected.length} more.`,
+        message: `${g.spec.label}: ${ee > 0 ? `choose ${ee} more` : `remove ${-ee}`}.`,
       });
     }
   }
@@ -34496,10 +34580,7 @@ const CF_RV_CAP = 8;
 function cfRvRows(o, u) {
   const rows = [],
     shown = new Set(),
-    nm = (c, v) =>
-      (c.options || []).find((x) => x.id === v)?.name ??
-      (c.spec.options || []).find((x) => x.id === v)?.name ??
-      v,
+    nm = cfOptName,
     src = (t) => String(t || "").replace(/ background$/, "").replace(/ · .*$/, "");
   // Spells, merged across classes, cantrips first then by level.
   const casters = ai(o, u),
@@ -43514,7 +43595,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.31 · part of ",
+          "Herobinder v1.32 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
