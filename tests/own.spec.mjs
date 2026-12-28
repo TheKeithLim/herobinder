@@ -78,8 +78,6 @@ test("every feat has one full text, the SRD's or ours, that agrees with the app'
   expect(bad).toEqual([]);
 });
 
-// Casting times that differ on purpose, [ours, the app's]: see docs/spells-review.md
-const DIFFER = { "cordon-of-arrows": ["1 action", "1 minute"] };
 const HIGHER = "At Higher Levels.";
 
 test("every spell has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
@@ -99,7 +97,7 @@ test("every spell has one full text, the SRD's or ours, that agrees with the app
     say("level", s.level ? x.h.startsWith(`${s.level}${["", "st", "nd", "rd"][s.level] ?? "th"}-level `) : x.h.includes(" cantrip"));
     say("school", x.h.toLowerCase().includes(s.school.toLowerCase()));
     say("ritual", x.h.includes("(ritual)") === s.ritual);
-    say("casting time", DIFFER[s.id] ? x.t === DIFFER[s.id][0] && s.time === DIFFER[s.id][1] : x.t.toLowerCase() === s.time.toLowerCase());
+    say("casting time", x.t.toLowerCase() === s.time.toLowerCase());
     say("range", words(x.r).startsWith(words(s.range)));
     say("components", x.c.replace(/ \(.*/, "") === s.components);
     say("material", s.components.includes("M") === /\(.+\)/.test(x.c));
@@ -117,6 +115,16 @@ test("every spell has one full text, the SRD's or ours, that agrees with the app
     say("marked as ours", x.own === true && !("pg" in x)); // no page: none has been checked
   }
   expect(bad).toEqual([]);
+});
+
+test("the spell summaries say what the full texts say, where they used to differ", async ({ page }) => {
+  const sum = Object.fromEntries((await appData(page, "spells")).map((s) => [s.id, s.summary]));
+  for (const id of ["aura-of-life", "aura-of-purity", "crusaders-mantle"]) expect(sum[id]).toMatch(/creature within 30 ft\. of you that isn't hostile/);
+  expect(sum["feign-death"]).toMatch(/You can end the spell by touching it as an action/);
+  expect(sum["cordon-of-arrows"]).toMatch(/ends its turn there/);
+  expect(sum["lightning-arrow"]).toMatch(/Hit or miss, every creature/);
+  expect(sum["hunger-of-hadar"]).toMatch(/blinded/);
+  expect(sum["witch-bolt"]).toMatch(/action for anything else.*total cover/);
 });
 
 // The numbers the sheet calculates with.

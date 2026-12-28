@@ -6,7 +6,6 @@ nothing here has been compared with the book yet. Every material is from memory 
 none could be checked.
 
 - **Doubt** (11): a rule the writer wasn't sure of, or left out on purpose.
-- **App differs** (22): where the app's own spell data or summary says something else. The app hasn't been changed.
 
 A test keeps these texts the same as the app's. Correct a text in both places.
 
@@ -21,8 +20,6 @@ The portals are flat, glowing rings filled with mist. They stand upright and flo
 Whatever enters one portal through its working side comes out of the other, as if the two touched. Going through from the back does nothing. The mist blocks sight, so nobody can look through.
 
 As a bonus action on your turn, you can turn the rings so that their working sides face another way.
-
-> **App differs:** The summary leaves out that only one side of each portal works and that the mist blocks sight.
 
 ## Armor of Agathys
 
@@ -54,8 +51,6 @@ They have resistance to necrotic damage, and nothing can lower their hit point m
 
 A living creature of that kind that starts its turn in the aura with 0 hit points regains 1 hit point.
 
-> **App differs:** The summary says “every creature you choose”. It’s every creature that isn’t hostile; you don’t choose.
-
 ## Aura of Purity
 
 4th-level abjuration · Casting time: 1 action · Range: Self (30-foot radius) · Components: V · Duration: Concentration, up to 10 minutes
@@ -65,8 +60,6 @@ A cleansing aura surrounds you out to 30 feet and moves with you. It works on yo
 They can’t become diseased and have resistance to poison damage.
 
 They have advantage on saving throws against effects that would make them blinded, charmed, deafened, frightened, paralyzed, poisoned or stunned.
-
-> **App differs:** The summary says “every creature you choose”. It’s every creature that isn’t hostile; you don’t choose.
 
 ## Aura of Vitality
 
@@ -89,8 +82,6 @@ If that attack leaves the target with 50 hit points or fewer, you banish it. A c
 It stays away until the spell ends. Then it comes back to the space it left, or to the nearest free space if that one is taken.
 
 > **Doubt:** A creature from another plane: I wrote that it also comes back when the spell ends, unlike with the Banishment spell, where it stays away after a full minute.
->
-> **App differs:** The summary leaves out that the target is incapacitated in the demiplane.
 
 ## Beast Sense
 
@@ -99,8 +90,6 @@ It stays away until the spell ends. Then it comes back to the space it left, or 
 Touch a willing beast. Until the spell ends, you can use your action to see through its eyes and hear what it hears. This goes on until you use your action to return to your own senses.
 
 While you use the beast’s senses, you also have any special senses it has. You’re blinded and deafened to what’s around your own body.
-
-> **App differs:** The summary leaves out that switching to the beast’s senses, and back, takes your action.
 
 ## Blade Ward
 
@@ -170,8 +159,6 @@ The spell ends early in any of these cases:
 
 • You end your turn more than 30 feet away from the target.
 
-> **App differs:** The summary gives only one of the four ways the spell ends early.
-
 ## Conjure Barrage
 
 3rd-level conjuration · Casting time: 1 action · Range: Self (60-foot cone) · Components: V, S, M (one piece of ammunition or a thrown weapon) · Duration: Instantaneous
@@ -201,10 +188,6 @@ The spell ends when no ammunition is left. When you cast it, you can name any cr
 **At Higher Levels.** You can use two more pieces of ammunition for each slot level above 2nd.
 
 > **Doubt:** The casting time, because it differs from the app’s.
->
-> **App differs:** The app has a casting time of 1 minute. I believe it’s 1 action, and that’s what the text says.
->
-> **App differs:** The summary leaves out that a creature that ends its turn in the area also sets off a piece.
 
 ## Crown of Madness
 
@@ -227,8 +210,6 @@ An aura of holy power surrounds you out to 30 feet and moves with you.
 You, and every creature in the aura that isn’t hostile to you, deal 1d4 extra radiant damage when you hit with a weapon attack.
 
 > **Doubt:** “Isn’t hostile” or “friendly”: Circle of Power uses the second, this one the first, as I remember them.
->
-> **App differs:** The summary says “every friendly creature”. I believe it’s every creature that isn’t hostile, which covers more.
 
 ## Destructive Wave
 
@@ -249,8 +230,6 @@ On a failure, it takes 3d6 psychic damage. If it has a reaction left, it must us
 On a success, it takes half as much damage and doesn’t have to move.
 
 **At Higher Levels.** The damage goes up by 1d6 for each slot level above 1st.
-
-> **App differs:** The summary leaves out that a deafened creature succeeds, and that the target avoids obvious danger.
 
 ## Elemental Weapon
 
@@ -286,10 +265,6 @@ If it’s diseased or poisoned already, or becomes so during the spell, the dise
 
 The spell lasts until its time is up, or until you use your action to touch the target and end it.
 
-> **App differs:** The summary says that the target can end the spell as an action. It’s the caster who does that, and it takes a touch.
->
-> **App differs:** The summary leaves out that disease and poison are suspended.
-
 ## Friends
 
 Enchantment cantrip · Casting time: 1 action · Range: Self · Components: S, M (a little makeup, put on your face as you cast the spell) · Duration: Concentration, up to 1 minute
@@ -308,8 +283,6 @@ The creature makes a Dexterity saving throw. On a failure, it’s pulled 20 feet
 
 Until the spell ends, you can use a bonus action on each of your turns to have the vine lash out again, at the same creature or another.
 
-> **App differs:** The summary says that the vine comes from “a surface”. I believe it has to be the ground.
-
 ## Hail of Thorns
 
 1st-level conjuration · Casting time: 1 bonus action · Range: Self · Components: V · Duration: Concentration, up to 1 minute
@@ -321,8 +294,6 @@ The target and each creature within 5 feet of it make a Dexterity saving throw. 
 **At Higher Levels.** The damage goes up by 1d10 for each slot level above 1st, to at most 6d10.
 
 > **Doubt:** The maximum of 6d10.
->
-> **App differs:** The app doesn’t mention the maximum of 6d10.
 
 ## Hex
 
@@ -352,8 +323,6 @@ No light, magical or not, can brighten the area. A creature completely inside it
 
 A creature that starts its turn in the area takes 2d6 cold damage. A creature that ends its turn there makes a Dexterity saving throw or takes 2d6 acid damage.
 
-> **App differs:** The summary leaves out that creatures completely inside are blinded.
-
 ## Lightning Arrow
 
 3rd-level transmutation · Casting time: 1 bonus action · Range: Self · Components: V, S · Duration: Concentration, up to 1 minute
@@ -367,8 +336,6 @@ Whether you hit or miss, each creature within 10 feet of the target makes a Dext
 The ammunition or weapon then takes its normal form again.
 
 **At Higher Levels.** Both damage amounts go up by 1d8 for each slot level above 3rd.
-
-> **App differs:** The summary can be read as if the burst only follows a hit. It also follows a miss.
 
 ## Phantasmal Force
 
@@ -384,8 +351,6 @@ The target can use its action to examine the illusion, with an Intelligence (Inv
 
 An illusion of something that could hurt, such as a creature, fire or acid, can harm the target. Once in each round, on your turn, it can deal 1d6 psychic damage to the target if the target is in the illusion’s area or within 5 feet of it. The target feels it as the kind of damage that fits the illusion.
 
-> **App differs:** The summary leaves out that undead and constructs are immune, and the size limit of a 10-foot cube.
-
 ## Power Word Heal
 
 9th-level evocation · Casting time: 1 action · Range: Touch · Components: V, S · Duration: Instantaneous
@@ -395,8 +360,6 @@ Touch a creature. It regains all its hit points.
 If it’s charmed, frightened, paralyzed or stunned, that condition ends. If it’s prone, it can use its reaction to stand up.
 
 The spell has no effect on undead or constructs.
-
-> **App differs:** The summary leaves out that it doesn’t work on undead and constructs.
 
 ## Ray of Sickness
 
@@ -420,8 +383,6 @@ The spell also ends if the target, or a creature within 5 feet of it, uses an ac
 
 **At Higher Levels.** The extra damage of the attack itself goes up by 1d6 for each slot level above 1st.
 
-> **App differs:** The summary leaves out that someone can put out the flames with an action.
-
 ## Staggering Smite
 
 4th-level evocation · Casting time: 1 bonus action · Range: Self · Components: V · Duration: Concentration, up to 1 minute
@@ -441,8 +402,6 @@ On each of your turns, you can use a bonus action to make two attacks with a wea
 Ammunition made by the quiver falls apart when the spell ends. The spell ends early if the quiver leaves your possession.
 
 > **Doubt:** Casting the spell is itself a bonus action, so the two extra attacks start on your next turn. The text doesn’t spell that out.
->
-> **App differs:** The summary leaves out that the spell ends if you lose the quiver.
 
 ## Telepathy
 
@@ -487,8 +446,6 @@ At the end of that turn, the wall gets 50 feet lower, and the damage in later ro
 A creature caught in the wall can move by swimming. To move at all, it must first succeed on a Strength (Athletics) check against your spell save DC. A creature that leaves the wall falls to the ground.
 
 > **Doubt:** The later rounds: damage from 5d10 downward, once per round, and only for Huge or smaller creatures.
->
-> **App differs:** The summary leaves out the damage in later rounds: 5d10, then 1d10 less each round.
 
 ## Witch Bolt
 
@@ -501,8 +458,6 @@ On each of your later turns until the spell ends, you can use your action to dea
 The spell ends if you use your action for anything else. It also ends if the target is ever out of range or has total cover from you.
 
 **At Higher Levels.** The damage of the first hit goes up by 1d12 for each slot level above 1st.
-
-> **App differs:** The summary leaves out that the spell ends when you use your action for something else, or when the target has total cover.
 
 ## Wrathful Smite
 
