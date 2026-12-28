@@ -1,7 +1,7 @@
 // Full descriptions in our own words (own-text.json), for what the SRD doesn't cover.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, startHero, go, trackErrors, contrastFailures } from "./helpers.mjs";
+import { CHARS, PHONE, startHero, go, view, trackErrors, contrastFailures } from "./helpers.mjs";
 
 const file = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
@@ -23,13 +23,16 @@ async function feats(page) {
 }
 
 /** The app's own feats or spells. */
+const seen = new WeakMap();
 async function appData(page, kind = "feats") {
+  if (seen.has(page)) return seen.get(page)[kind];
   await page.route("**/app.js", async (route) => {
     const r = await route.fetch();
-    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { feats: ec, spells: Wn };" });
+    await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { feats: ec, spells: Wn, classes: _s, races: Zo, bgs: Po, lists: { dm, c0, gy, slots: Array.from({ length: 20 }, (_, i) => [0, 1, 2, 3].map((j) => lj({ progression: 'third', startLevel: 3 }, i + 1)[j] ?? 0)) } };" });
   });
   await page.goto("./");
-  return page.evaluate((k) => JSON.parse(JSON.stringify(window.__cf[k])), kind);
+  seen.set(page, await page.evaluate(() => JSON.parse(JSON.stringify(window.__cf))));
+  return seen.get(page)[kind];
 }
 
 test("every feat has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
@@ -78,8 +81,6 @@ test("every feat has one full text, the SRD's or ours, that agrees with the app'
   expect(bad).toEqual([]);
 });
 
-// Casting times that differ on purpose, [ours, the app's]: see docs/spells-review.md
-const DIFFER = { "cordon-of-arrows": ["1 action", "1 minute"] };
 const HIGHER = "At Higher Levels.";
 
 test("every spell has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
@@ -99,7 +100,7 @@ test("every spell has one full text, the SRD's or ours, that agrees with the app
     say("level", s.level ? x.h.startsWith(`${s.level}${["", "st", "nd", "rd"][s.level] ?? "th"}-level `) : x.h.includes(" cantrip"));
     say("school", x.h.toLowerCase().includes(s.school.toLowerCase()));
     say("ritual", x.h.includes("(ritual)") === s.ritual);
-    say("casting time", DIFFER[s.id] ? x.t === DIFFER[s.id][0] && s.time === DIFFER[s.id][1] : x.t.toLowerCase() === s.time.toLowerCase());
+    say("casting time", x.t.toLowerCase() === s.time.toLowerCase());
     say("range", words(x.r).startsWith(words(s.range)));
     say("components", x.c.replace(/ \(.*/, "") === s.components);
     say("material", s.components.includes("M") === /\(.+\)/.test(x.c));
@@ -117,6 +118,16 @@ test("every spell has one full text, the SRD's or ours, that agrees with the app
     say("marked as ours", x.own === true && !("pg" in x)); // no page: none has been checked
   }
   expect(bad).toEqual([]);
+});
+
+test("the spell summaries say what the full texts say, where they used to differ", async ({ page }) => {
+  const sum = Object.fromEntries((await appData(page, "spells")).map((s) => [s.id, s.summary]));
+  for (const id of ["aura-of-life", "aura-of-purity", "crusaders-mantle"]) expect(sum[id]).toMatch(/creature within 30 ft\. of you that isn't hostile/);
+  expect(sum["feign-death"]).toMatch(/You can end the spell by touching it as an action/);
+  expect(sum["cordon-of-arrows"]).toMatch(/ends its turn there/);
+  expect(sum["lightning-arrow"]).toMatch(/Hit or miss, every creature/);
+  expect(sum["hunger-of-hadar"]).toMatch(/blinded/);
+  expect(sum["witch-bolt"]).toMatch(/action for anything else.*total cover/);
 });
 
 // The numbers the sheet calculates with.
@@ -153,6 +164,224 @@ test("the spells' review file holds the same texts, in order", async ({ page }) 
   }
 });
 
+const K = (s) => s.toLowerCase().replace(/’/g, "'");
+const low = (l) => l.map((x) => K(x)).sort().join(", ");
+const data = () => JSON.parse(file("own-text.json"));
+/** What a rule has to say, going by the app's own data of it. */
+function check(name, x, t, bad) {
+  const say = (what, ok) => ok || bad.push(`${name}: ${what}`),
+    acts = [typeof x.use === "string" ? x.use : null, ...(x.use && typeof x.use === "object" ? Object.keys(x.use) : [])],
+    notes = typeof x.use === "object" ? Object.values(x.use).filter((v) => typeof v === "string") : [],
+    sum = [x.summary, ...notes].join(" ");
+  if (acts.includes("bonus")) say("bonus action", /bonus action/.test(t));
+  if (acts.includes("reaction")) say("reaction", /reaction/.test(t));
+  if (acts.includes("action")) say("action", /\baction\b|\bcast\b/.test(t));
+  const r = x.resource;
+  if (r) {
+    say("recharge", r.reset === "long" ? /long rest/.test(t) : /short or long rest/.test(t));
+    if (r.max.abilityMod) say("uses", t.includes(`equal to your ${NAMES[r.max.abilityMod]} modifier`));
+  }
+  for (const d of new Set([...(sum.match(/\d*d\d+/g) ?? []), ...(x.scaling ?? []).filter((v) => /^\d+d\d+$/.test(v)), ...(r?.die ?? []).filter?.(Boolean) ?? []])) say(`the die ${d}`, t.includes(d));
+  for (const [, n] of sum.matchAll(/(?<![\dd])(\d+)(?!\d*d\d|[\d/])(?= ?(?:ft|gp|ki|HP|hour|minute|sorcery|pound|mile))/g))
+    say(`the number ${n}`, new RegExp(`(^|[^\\d])${n}(?!\\d)${WORDS[n] ? `|\\b${WORDS[n]}\\b` : ""}`, "i").test(t));
+  for (const [, a] of sum.matchAll(/\b(STR|DEX|CON|INT|WIS|CHA)(?= save| or \w{3} save)/g)) say(`${a} save`, new RegExp(`${NAMES[a.toLowerCase()]}[^.]* saving throw`).test(t));
+  for (const [, d] of sum.matchAll(/\b(acid|cold|fire|lightning|thunder|necrotic|radiant|poison|psychic)\b(?= damage|,| or)/g)) say(d, t.includes(d));
+  say("finished", t.length > 20 && !/TODO|\?\?|undefined/.test(t));
+}
+
+test("every subclass and feature has one full text, the SRD's or ours, that agrees with the app's data", async ({ page }) => {
+  const list = await appData(page, "classes"),
+    { dm, gy, slots } = await appData(page, "lists"),
+    srd = JSON.parse(file("srd.json")).f,
+    ours = data().f,
+    left = new Set(Object.keys(ours)),
+    bad = [];
+  for (const c of list)
+    for (const s of c.subclasses) {
+      const at = `@${K(s.name)}`,
+        intro = ours[K(s.name) + at];
+      left.delete(K(s.name) + at);
+      if (!srd[K(s.name) + at] === !intro) bad.push(`${s.name}: introduction`);
+      if (!intro) continue;
+      const table = intro.find((p) => p.tr)?.tr,
+        want = dm[s.id]?.map(([n, l]) => low(l)) ?? (gy[s.id] && [0, 2, 4, 6, 8].map((i) => low(gy[s.id].slice(i, i + 2))));
+      if (JSON.stringify(table?.map((r) => K(r[1]))) !== JSON.stringify(want)) bad.push(`${s.name}: spell list`);
+      if (dm[s.id] && dm[s.id].some(([n], i) => parseInt(table[i][0]) !== n)) bad.push(`${s.name}: spell levels`);
+      for (const f of s.features) {
+        const key = K(f.name) + at;
+        left.delete(key);
+        if (!ours[key]) bad.push(`${s.name}: ${f.name} has no text`);
+        else check(`${s.name}, ${f.name}`, f, flat(ours[key]), bad);
+        if (f.name === "Spellcasting") {
+          const tr = ours[key].find((p) => p.tr).tr.map((r) => r.map((v) => parseInt(v) || 0));
+          expect(tr.map((r) => r[0])).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
+          expect(tr.map((r) => r[1])).toEqual(s.spellcasting.cantrips.slice(2));
+          expect(tr.map((r) => r[2])).toEqual(s.spellcasting.known.slice(2));
+          expect(tr.map((r) => r.slice(3))).toEqual(slots.slice(2));
+        }
+      }
+    }
+  expect([...left]).toEqual([]);
+  expect(bad).toEqual([]);
+  const surge = ours["wild magic surge@wild magic"].find((p) => p.tr).tr;
+  expect(surge.map((r) => r[0])).toEqual(Array.from({ length: 50 }, (_, i) => [2 * i + 1, 2 * i + 2].map((n) => String(n % 100).padStart(2, "0")).join("–")));
+  expect(new Set(surge.map((r) => r[1])).size).toBe(50);
+});
+
+test("every option, subrace, trait and background of ours belongs to one, and agrees with its data", async ({ page }) => {
+  const { o, r, b, bg } = data(),
+    bad = [],
+    left = new Set(Object.keys(o));
+  const { c0 } = await appData(page, "lists");
+  for (const c of await appData(page, "classes"))
+    for (const f of [...c.features, ...c.subclasses.flatMap((s) => s.features)])
+      for (const ch of f.choices ?? [])
+        for (const x of ch.source.options ?? [])
+          if (left.delete(`${ch.id}|${x.id}`)) {
+            const p = o[`${ch.id}|${x.id}`];
+            if (ch.id === "land-type") expect(p[0].tr.map((y) => K(y[1]))).toEqual(c0[x.id].map(([, l]) => low(l)));
+            else check(`${ch.id}, ${x.name}`, x, flat(p), bad);
+            if (ch.id === "maneuvers" && !/superiority die/.test(flat(p))) bad.push(`${x.name}: superiority die`);
+          }
+  expect([...left]).toEqual([]);
+  const keys = [],
+    races = await appData(page, "races");
+  for (const s of races.flatMap((x) => x.subraces)) {
+    if (!r[`${K(s.name)}|`]) continue;
+    keys.push(`${K(s.name)}|`);
+    const inc = Object.entries(s.abilityBonuses);
+    if (inc.length) {
+      keys.push(`${K(s.name)}|ability score increase`);
+      expect(flat(r[keys.at(-1)])).toContain(inc.map(([a, n]) => `Your ${NAMES[a]} score increases by ${n}.`).join());
+    }
+    for (const t of s.traits) if (r[`${K(s.name)}|${K(t.name)}`]) (keys.push(`${K(s.name)}|${K(t.name)}`), check(`${s.name}, ${t.name}`, t, flat(r[keys.at(-1)]), bad));
+  }
+  expect(Object.keys(r).sort()).toEqual(keys.sort());
+  const bgs = await appData(page, "bgs");
+  expect(Object.keys(bg)).toEqual(bgs.map((x) => x.id));
+  expect(Object.keys(b)).toEqual(bgs.filter((x) => x.id !== "acolyte").map((x) => K(x.feature.name)));
+  for (const x of bgs) {
+    const t = Object.fromEntries(bg[x.id].slice(1)),
+      tools = x.tools.length + x.choices.filter((c) => c.effect === "tool").length,
+      lang = x.choices.find((c) => c.effect === "language")?.choose;
+    for (const k of x.skills) expect(K(t["Skill proficiencies:"]).replace(/ /g, "")).toContain(k.toLowerCase());
+    expect((t["Tool proficiencies:"] ?? "").split(/, | and /).filter(Boolean)).toHaveLength(tools);
+    expect(t["Languages:"]).toBe(lang && `${["", "One", "Two"][lang]} of your choice`);
+    expect(t["Equipment:"]).toContain(`a pouch with ${x.gold} gp`);
+    if (b[K(x.feature.name)]) check(x.feature.name, x.feature, flat(b[K(x.feature.name)]), bad);
+  }
+  expect(bad).toEqual([]);
+});
+
+// The review files are what Keith checks, so they have to hold every paragraph the app shows.
+test("the review files of the other kinds hold the same texts", () => {
+  const own = data(),
+    clean = (t) => t.replace(/^\s*- /gm, "• ").replace(/\*\*/g, ""),
+    row = (r) => `| ${r.join(" | ")} |`;
+  for (const [f, kinds] of [["subclasses", ["f"]], ["options", ["o"]], ["subraces", ["r"]], ["backgrounds", ["b", "bg"]]]) {
+    const all = clean(file(`docs/${f}-review.md`)),
+      lines = new Set(all.split("\n"));
+    for (const k of kinds)
+      for (const [key, ps] of Object.entries(own[k]))
+        for (const p of ps)
+          for (const l of typeof p === "string" ? [p] : Array.isArray(p) ? [p.join(" ")] : [p.cap, row(p.th), ...p.tr.map(row)]) expect(lines.has(l), `${key}: ${l}`).toBe(true);
+    // Nothing in the file that the app doesn't show, apart from the heads and notes.
+    const texts = new Set(kinds.flatMap((k) => Object.values(own[k])).flat().flatMap((p) => (typeof p === "string" ? [p] : Array.isArray(p) ? [p.join(" ")] : [p.cap, row(p.th), ...p.tr.map(row)])));
+    const body = all.slice(all.indexOf("\n## ")).split(/^## Missing from the app$/m);
+    expect(body[0].split("\n").filter((l) => l && !/^(#|>|\|-)/.test(l) && !texts.has(l))).toEqual([]);
+  }
+});
+
+const sheetRow = (page, name) => page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: new RegExp(`^${name}$`) }) });
+async function hero(page, change) {
+  const id = await startHero(page, "Champion Fighter");
+  await page.evaluate(([k, c]) => {
+    const a = JSON.parse(localStorage.getItem(k));
+    Object.assign(a[0], c);
+    localStorage.setItem(k, JSON.stringify(a));
+  }, [CHARS, change]);
+  await page.reload();
+  return id;
+}
+
+test("the play sheet shows ours for features, options, traits and backgrounds, and each Bear its own", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const id = await hero(page, {
+    classId: "barbarian", subclassId: "totem-warrior", level: 14, raceId: "elf", subraceId: "wood-elf", backgroundId: "soldier",
+    choices: { "totem-spirit": ["bear"], "aspect-of-the-beast": ["bear"], "totemic-attunement": ["bear"] },
+  });
+  await go(page, `#/sheet/${id}`);
+  await view(page, "Features");
+  const open = async (name) => {
+    const li = sheetRow(page, name);
+    await li.locator("summary").click();
+    return li.locator(".cf-srd-body");
+  };
+  for (const [name, text] of [["Totem Spirit", "resistance to all damage except psychic"], ["Aspect of the Beast", "Your carrying capacity doubles"], ["Totemic Attunement", "within 5 feet of you has disadvantage"]]) {
+    const box = await open(name);
+    await expect(box.locator(".cf-srd-sel")).toHaveCount(1);
+    await expect(box.locator(".cf-srd-sel")).toContainText(text);
+    await expect(box.locator(".cf-own-src")).toHaveText("In our own words · Player’s Handbook p. 50");
+    await expect(box.locator(".cf-srd-src")).toHaveCount(0);
+  }
+  await expect(await open("Military Rank")).toContainText("those of lower rank defer to you");
+  await expect((await open("Mask of the Wild")).locator(".cf-own-src")).toHaveText("In our own words · Player’s Handbook p. 24");
+  // From the SRD's high elf.
+  await expect((await open("Elf Weapon Training")).locator(".cf-srd-src")).toHaveCount(1);
+  const rage = await open("Rage");
+  await expect(rage.locator(".cf-srd-src")).toHaveCount(1);
+  await expect(rage.locator(".cf-own-src")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("in the builder, text from two sources names each", async ({ page }) => {
+  const id = await hero(page, { classId: "fighter", subclassId: "battle-master", level: 3, choices: {} });
+  const open = async (name) => {
+    await page.getByRole("button", { name: `Full description of ${name}`, exact: true }).first().click();
+    return page.getByRole("group", { name, exact: true }).first();
+  };
+  const src = (box) => box.locator(".cf-own-src, .cf-srd-src").allTextContents();
+  await go(page, `#/build/${id}/background`);
+  const s = await src(await open("Acolyte"));
+  expect(s).toHaveLength(2);
+  expect(s[0]).toBe("In our own words · Player’s Handbook p. 127");
+  expect(s[1]).toContain("System Reference Document");
+  const soldier = await open("Soldier");
+  await expect(soldier).toContainText("Skill proficiencies: Athletics and Intimidation");
+  expect(await src(soldier)).toEqual(["In our own words · Player’s Handbook p. 140"]);
+  await go(page, `#/build/${id}/class`);
+  await expect(await open("Riposte")).toContainText("When a creature misses you with a melee attack");
+  await expect(await open("Battle Master")).toContainText("Combat Superiority (level 3)");
+  await go(page, `#/build/${id}/race`);
+});
+
+test("on a phone, a table keeps its first column on one line and the page doesn't scroll sideways", async ({ page }) => {
+  await page.setViewportSize(PHONE.viewport);
+  for (const [change, name] of [[{ classId: "sorcerer", subclassId: "wild-magic" }, "Wild Magic"], [{ classId: "fighter", subclassId: "eldritch-knight" }, "Eldritch Knight"]]) {
+    const id = await hero(page, { ...change, level: 3, choices: {} });
+    await go(page, `#/build/${id}/class`);
+    await page.getByRole("button", { name: `Full description of ${name}`, exact: true }).first().click();
+    const lines = await page.getByRole("group", { name, exact: true }).first().locator("table").evaluate((t) =>
+      [...t.querySelectorAll("td:first-child")].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; }));
+    expect(Math.max(...lines), name).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  }
+});
+
+test("features used once per rest have a counter, and a saved hero keeps every choice", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const res = await appData(page, "classes");
+  const mine = { classId: "wizard", subclassId: "divination", level: 10, choices: { "any-old-choice": ["kept"] } },
+    id = await hero(page, mine);
+  await go(page, `#/sheet/${id}`);
+  await expect(page.getByText("The Third Eye", { exact: true }).first()).toBeAttached();
+  const find = (n) => res.flatMap((c) => c.subclasses).flatMap((s) => s.features).find((f) => f.name === n).resource;
+  for (const n of ["The Third Eye", "Visions of the Past"]) expect(find(n)).toEqual({ name: n, max: { fixed: 1 }, reset: "short" });
+  const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k))[0], CHARS);
+  expect(saved).toMatchObject(mine);
+});
+
 test("a feat says whose words it has, and never credits the SRD for ours", async ({ page }) => {
   const errors = trackErrors(page);
   await feats(page);
@@ -167,7 +396,6 @@ test("a feat says whose words it has, and never credits the SRD for ours", async
   const grappler = await open("Grappler");
   await expect(grappler.locator(".cf-srd-src")).toContainText("System Reference Document 5.1");
   await expect(grappler.locator(".cf-own-src")).toHaveCount(0);
-  await expect(page.locator(".feat-list").getByText("coming later")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

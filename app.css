@@ -7321,15 +7321,16 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-full:hover {
   color: var(--ink);
 }
-.cf-full-later {
-  margin: 0;
-  padding: 0.35rem 0.3rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
 .cf-full-box {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+/* Words in a table stay whole ("01–02"); a wide table scrolls in its own box. */
+.cf-srd-tbl {
+  overflow-wrap: normal;
+}
+.cf-srd-tbl td:first-child {
+  white-space: nowrap;
 }
 .cf-full-box .cf-srd-body {
   margin: 0 0 0.4rem;
@@ -7385,8 +7386,7 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-cell-li > .cf-full-box {
   grid-column: 1 / -1;
 }
-.spell-pick li > .cf-full,
-.spell-pick li > .cf-full-later {
+.spell-pick li > .cf-full {
   grid-column: 2 / -1;
   margin: -0.6rem 0 -0.4rem;
 }

@@ -15640,7 +15640,7 @@ const N1 = [
       },
       name: "Commander's Strike",
       summary:
-        "Give up one attack so an ally can use its reaction to attack, adding the superiority die to damage.",
+        "Give up one attack and your bonus action so an ally can use its reaction to attack, adding the superiority die to damage.",
     },
     {
       id: "disarming-attack",
@@ -16961,6 +16961,7 @@ const N1 = [
         page: 60,
         summary:
           "Meditate to see recent events connected to an object you hold or the area around you.",
+        resource: { name: "Visions of the Past", max: { fixed: 1 }, reset: "short" },
       },
     ],
     life: [
@@ -17450,7 +17451,7 @@ const N1 = [
         level: 7,
         page: 93,
         summary:
-          "Your companion can Dash, Disengage, Dodge or Help as a bonus action when you command it, and its attacks count as magical.",
+          "Bonus action, on a turn your companion doesn’t attack: command it to Dash, Disengage or Help. Its attacks count as magical.",
       },
       {
         id: "bestial-fury",
@@ -17782,6 +17783,7 @@ const N1 = [
         page: 116,
         summary:
           "Action: gain darkvision, ethereal sight, the ability to read any language, or see invisibility until your next rest.",
+        resource: { name: "The Third Eye", max: { fixed: 1 }, reset: "short" },
       },
       {
         id: "greater-portent",
@@ -17818,7 +17820,7 @@ const N1 = [
         level: 14,
         page: 117,
         summary:
-          "Creatures you charm don’t realize it, and you can make them forget time spent charmed.",
+          "One creature you charm doesn’t realize it, and you can make it forget time spent charmed.",
       },
     ],
     evocation: [
@@ -18598,7 +18600,7 @@ const N1 = [
               level: 1,
               page: 62,
               summary:
-                "Reaction when hit in melee: attacker takes 2d8 lightning or thunder (DEX save for half).",
+                "Reaction when a creature within 5 ft. hits you: it takes 2d8 lightning or thunder (DEX save for half).",
               resource: {
                 name: "Wrath of the Storm",
                 max: { abilityMod: "wis", min: 1 },
@@ -19717,7 +19719,7 @@ const N1 = [
             {
               id: "rangers-companion",
               use: {
-                action: "Command your beast companion to Attack, Dash, Disengage, Dodge or Help.",
+                action: "Command your beast companion to Attack, Dash, Disengage or Help. Without a command it dodges.",
               },
               name: "Ranger's Companion",
               level: 3,
@@ -20731,7 +20733,7 @@ const Dt = Object.fromEntries(_s.map((n) => [n.id, n])),
       feature: {
         name: "Wanderer",
         summary:
-          "You remember maps and terrain well and can find food and water for up to five people.",
+          "You remember maps and terrain well and can find food and water for yourself and up to five others.",
         page: 136,
       },
     },
@@ -20887,7 +20889,7 @@ Charm Person|1|ench|bdskw|A|30 ft|VS|1 hour||A humanoid within 30 ft. makes a Wi
 Chromatic Orb|1|evoc|sw|A|90 ft|VSM|Instant||Choose acid, cold, fire, lightning, poison or thunder and make a ranged spell attack. On a hit: 3d8 damage of that type. Needs a 50 gp diamond.|3d8|attack|1d8
 Color Spray|1|illu|sw|A|Self (15-ft cone)|VSM|1 round||Roll 6d10: that's how many hit points of creatures you blind in a 15-ft. cone, starting with the lowest current HP. Each blinded creature stays blinded until the end of your next turn. Unconscious and sightless creatures are skipped. Higher slot: +2d10 per level above 1st.|||
 Command|1|ench|cp|A|60 ft|V|1 round||Speak a one-word command to a creature within 60 ft. It makes a Wisdom save; on a fail it obeys on its next turn (for example approach, drop, flee, grovel or halt). Undead and creatures that don't understand you are unaffected. Higher slot: one extra creature per level above 1st.|||
-Compelled Duel|1|ench|p|BA|30 ft|V|1 minute|c|A creature within 30 ft. makes a Wisdom save. On a fail, for up to 1 minute it has disadvantage on attacks against anyone but you, and must save again to move more than 30 ft. away from you. Ends if you attack someone else.|||
+Compelled Duel|1|ench|p|BA|30 ft|V|1 minute|c|A creature within 30 ft. makes a Wisdom save. On a fail, for up to 1 minute it has disadvantage on attacks against anyone but you, and must save again to move more than 30 ft. away from you. Ends if you attack someone else or cast a spell on another enemy, if an ally of yours harms the target, or if you end your turn more than 30 ft. from it.|||
 Comprehend Languages|1|div|bskw|A|Self|VSM|1 hour|r|For 1 hour you understand any spoken language you hear, and you can read any written language while touching the text (but not secret codes or magic glyphs).|||
 Create or Destroy Water|1|trans|cd|A|30 ft|VSM|Instant||Create up to 10 gallons of clean water (or a 30-ft. cube of rain), or destroy up to 10 gallons of water (or clear fog in a 30-ft. cube). Higher slot: +10 gallons and +5 ft. to the cube per level above 1st.|||
 Cure Wounds|1|evoc|bcdpr|A|Touch|VS|Instant||Touch a creature to heal it 1d8 + your spellcasting modifier hit points. No effect on undead or constructs.|1d8+MOD|heal|1d8
@@ -20895,7 +20897,7 @@ Detect Evil and Good|1|div|cp|A|Self|VS|10 minutes|c|For up to 10 minutes you kn
 Detect Magic|1|div|bcdprsw|A|Self|VS|10 minutes|cr|For up to 10 minutes you sense magic within 30 ft. of you. As an action you can see a faint aura around any visible magical creature or object and learn its school of magic.|||
 Detect Poison and Disease|1|div|cdpr|A|Self|VSM|10 minutes|cr|For up to 10 minutes you sense poisons, poisonous creatures and diseases within 30 ft., and learn their location and kind.|||
 Disguise Self|1|illu|bsw|A|Self|VS|1 hour||For 1 hour you look different, including clothes and gear: up to 1 ft. shorter or taller, thinner or heavier, but the same basic body shape. Touch still feels the real you. A creature can use an Investigation check against your spell save DC to see through it.|||
-Dissonant Whispers|1|ench|b|A|60 ft|V|Instant||Whisper to a creature within 60 ft. It makes a Wisdom save; on a fail it takes 3d6 psychic damage and must immediately use its reaction to move as far away from you as it can, on a success half damage and no movement.|3d6 psychic|wis|1d6
+Dissonant Whispers|1|ench|b|A|60 ft|V|Instant||Whisper to a creature within 60 ft. It makes a Wisdom save; on a fail it takes 3d6 psychic damage and must immediately use its reaction to move as far away from you as it can without entering obvious danger, on a success half damage and no movement. A deafened creature succeeds.|3d6 psychic|wis|1d6
 Divine Favor|1|evoc|p|BA|Self|VS|1 minute|c|For up to 1 minute, your weapon attacks deal an extra 1d4 radiant damage on a hit.|||
 Ensnaring Strike|1|conj|r|BA|Self|V|1 minute|c|The next time you hit with a weapon attack, vines grab the target. It makes a Strength save (Large or bigger creatures have advantage). On a fail it is restrained for up to 1 minute and takes 1d6 piercing damage at the start of each of its turns. It or a creature next to it can use an action and a Strength check against your DC to break free.|1d6 piercing|str|1d6
 Entangle|1|conj|d|A|90 ft|VS|1 minute|c|Plants fill a 20-ft. square within 90 ft. and it becomes difficult terrain for up to 1 minute. Each creature there when you cast it makes a Strength save; on a fail it is restrained. It can use its action for a Strength check against your DC to break free.|||
@@ -20908,7 +20910,7 @@ Fog Cloud|1|conj|drsw|A|120 ft|VS|1 hour|c|A 20-ft.-radius sphere of thick fog a
 Goodberry|1|trans|dr|A|Touch|VSM|Instant||Create up to ten berries that last 24 hours. Eating one (an action) restores 1 hit point and feeds a creature for a full day.|||
 Grease|1|conj|w|A|60 ft|VSM|1 minute||Slippery grease covers a 10-ft. square within 60 ft. for 1 minute, making it difficult terrain. Each creature standing in it when you cast it, or entering or ending its turn there, makes a Dexterity save or falls prone.|||
 Guiding Bolt|1|evoc|c|A|120 ft|VS|1 round||Make a ranged spell attack. On a hit: 4d6 radiant damage, and the target glows. The next attack roll anyone makes against it before the end of your next turn has advantage.|4d6 radiant|attack|1d6
-Hail of Thorns|1|conj|r|BA|Self|V|1 minute|c|The next time you hit with a ranged weapon attack, thorns burst out. The target and every creature within 5 ft. of it make a Dexterity save; on a fail each takes 1d10 piercing damage, on a success half.|1d10 piercing|dex|1d10
+Hail of Thorns|1|conj|r|BA|Self|V|1 minute|c|The next time you hit with a ranged weapon attack, thorns burst out. The target and every creature within 5 ft. of it make a Dexterity save; on a fail each takes 1d10 piercing damage, on a success half. Never more than 6d10.|1d10 piercing|dex|1d10
 Healing Word|1|evoc|bcd|BA|60 ft|V|Instant||Bonus action. A creature you can see within 60 ft. regains 1d4 + your spellcasting modifier hit points. No effect on undead or constructs.|1d4+MOD|heal|1d4
 Hellish Rebuke|1|evoc|k|R|60 ft|VS|Instant||Reaction when a creature within 60 ft. damages you. It is wreathed in flames and makes a Dexterity save; on a fail it takes 2d10 fire damage, on a success half.|2d10 fire|dex|1d10
 Heroism|1|ench|bp|A|Touch|VS|1 minute|c|Touch a willing creature. For up to 1 minute it can't be frightened, and at the start of each of its turns it gains temporary hit points equal to your spellcasting modifier. Higher slot: one extra creature per level above 1st.|||
@@ -20925,7 +20927,7 @@ Protection from Evil and Good|1|abj|ckpw|A|Touch|VSM|10 minutes|c|Touch a willin
 Purify Food and Drink|1|trans|cdp|A|10 ft|VS|Instant|r|All nonmagical food and drink in a 5-ft. sphere within 10 ft. is cleansed of poison and disease.|||
 Ray of Sickness|1|necr|sw|A|60 ft|VS|Instant||Make a ranged spell attack. On a hit: 2d8 poison damage, and the target makes a Constitution save or is poisoned until the end of your next turn.|2d8 poison|attack|1d8
 Sanctuary|1|abj|c|BA|30 ft|VSM|1 minute||Ward a creature within 30 ft. for 1 minute. Anyone trying to attack it or target it with a harmful spell must first make a Wisdom save; on a fail they pick a new target or lose the attack. Ends if the warded creature attacks or casts a harmful spell.|||
-Searing Smite|1|evoc|p|BA|Self|V|1 minute|c|The next time you hit with a melee weapon attack, it deals an extra 1d6 fire damage and the target catches fire. At the start of each of its turns it makes a Constitution save; on a fail it takes 1d6 fire damage, on a success the fire goes out. Higher slot: +1d6 initial damage per level above 1st.|1d6 fire||1d6
+Searing Smite|1|evoc|p|BA|Self|V|1 minute|c|The next time you hit with a melee weapon attack, it deals an extra 1d6 fire damage and the target catches fire. At the start of each of its turns it makes a Constitution save; on a fail it takes 1d6 fire damage, on a success the fire goes out. It or a creature within 5 ft. can also put it out with an action. Higher slot: +1d6 initial damage per level above 1st.|1d6 fire||1d6
 Shield|1|abj|sw|R|Self|VS|1 round||Reaction when you're hit by an attack or targeted by magic missile. You get +5 AC until the start of your next turn, including against the triggering attack (which can turn it into a miss), and take no damage from magic missile.|||
 Shield of Faith|1|abj|cp|BA|60 ft|VSM|10 minutes|c|A creature within 60 ft. gets +2 AC for up to 10 minutes.|||
 Silent Image|1|illu|bsw|A|60 ft|VSM|10 minutes|c|Create a visual illusion of an object, creature or scene no bigger than a 15-ft. cube, for up to 10 minutes. You can move it with your action. It makes no sound or smell, and physical contact shows it's fake. An Investigation check against your spell save DC sees through it.|||
@@ -20936,7 +20938,7 @@ Tenser's Floating Disk|1|conj|w|A|30 ft|VSM|1 hour|r|A 3-ft.-wide floating disk 
 Thunderous Smite|1|evoc|p|BA|Self|V|1 minute|c|The next time you hit with a melee weapon attack, it deals an extra 2d6 thunder damage, heard 300 ft. away. The target makes a Strength save; on a fail it is pushed 10 ft. away from you and knocked prone.|2d6 thunder||
 Thunderwave|1|evoc|bdsw|A|Self (15-ft cube)|VS|Instant||A wave of thunder bursts out from you in a 15-ft. cube. Each creature in it makes a Constitution save; on a fail it takes 2d8 thunder damage and is pushed 10 ft. away, on a success half damage and no push. The boom is heard 300 ft. away.|2d8 thunder|con|1d8
 Unseen Servant|1|conj|bkw|A|60 ft|VSM|1 hour|r|An invisible, mindless force appears for 1 hour. With a bonus action you can order it to do simple chores like fetching, cleaning, folding or serving. It has AC 10, 1 HP and Strength 2, and can't attack.|||
-Witch Bolt|1|evoc|skw|A|30 ft|VSM|1 minute|c|Make a ranged spell attack. On a hit: 1d12 lightning damage, and the beam stays connected. On each later turn (up to 1 minute) you can use your action to deal 1d12 lightning damage again automatically. Ends if the target moves more than 30 ft. away.|1d12 lightning|attack|1d12
+Witch Bolt|1|evoc|skw|A|30 ft|VSM|1 minute|c|Make a ranged spell attack. On a hit: 1d12 lightning damage, and the beam stays connected. On each later turn (up to 1 minute) you can use your action to deal 1d12 lightning damage again automatically. Ends if you use your action for anything else, or if the target is more than 30 ft. away or has total cover.|1d12 lightning|attack|1d12
 Wrathful Smite|1|evoc|p|BA|Self|V|1 minute|c|The next time you hit with a melee weapon attack, it deals an extra 1d6 psychic damage and the target makes a Wisdom save. On a fail it is frightened of you until the spell ends (up to 1 minute). It can use its action for a Wisdom check against your DC to end it.|1d6 psychic||
 Aid|2|abj|cp|A|30 ft|VSM|8 hours||Up to three creatures within 30 ft. each gain 5 to both their hit point maximum and current hit points for 8 hours. Higher slot: +5 more per level above 2nd.|||5
 Alter Self|2|trans|sw|A|Self|VS|1 hour|c|Pick one change for up to 1 hour: breathe and swim underwater, change your appearance, or grow claws or fangs (a 1d6 natural weapon that counts as magical with +1 to hit and damage). You can switch options with an action.|||
@@ -20944,14 +20946,14 @@ Animal Messenger|2|ench|bdr|A|30 ft|VSM|24 hours|r|A Tiny beast carries a messag
 Arcane Lock|2|abj|w|A|Touch|VSM|Until dispelled||Magically lock a door, window, gate or chest permanently. You and creatures you choose can open it; everyone else needs a much harder Strength check or Thieves' tools check (+10 to the DC). Knock suppresses it for 10 minutes. Costs 25 gp of gold dust.|||
 Augury|2|div|c|1 minute|Self|VSM|Instant|r|Ask about a plan you'll carry out in the next 30 minutes. You get one omen: good, bad, both or neither. Repeat castings before a long rest have a growing chance of a random answer.|||
 Barkskin|2|trans|dr|A|Touch|VSM|1 hour|c|Touch a willing creature. For up to 1 hour its skin turns bark-like and its AC can't be lower than 16, whatever armor it wears.|||
-Beast Sense|2|div|dr|A|Touch|S|1 hour|cr|Touch a willing beast. For up to 1 hour you can see and hear through its senses, but you're blinded and deafened to your own surroundings while doing so.|||
+Beast Sense|2|div|dr|A|Touch|S|1 hour|cr|Touch a willing beast. For up to 1 hour you can see and hear through its senses, but you're blinded and deafened to your own surroundings while doing so. Switching to its senses, or back, takes your action.|||
 Blindness/Deafness|2|necr|bcsw|A|30 ft|V|1 minute||A creature within 30 ft. makes a Constitution save. On a fail it is blinded or deafened (your choice) for 1 minute. It saves again at the end of each of its turns to end it. Higher slot: one extra creature per level above 2nd.|||
 Blur|2|illu|sw|A|Self|V|1 minute|c|For up to 1 minute your body blurs, and attacks against you have disadvantage. Creatures with blindsight or truesight aren't fooled.|||
 Branding Smite|2|evoc|p|BA|Self|V|1 minute|c|The next time you hit with a weapon attack, it deals an extra 2d6 radiant damage and the target glows for up to 1 minute: it sheds dim light and can't be invisible.|2d6 radiant||1d6
 Calm Emotions|2|ench|bc|A|60 ft|VS|1 minute|c|Each humanoid in a 20-ft. sphere within 60 ft. makes a Charisma save. On a fail, choose one: end any charm or fear on it, or make it indifferent to creatures it was hostile to (until it's attacked or hurt). Up to 1 minute.|||
 Cloud of Daggers|2|conj|bskw|A|60 ft|VSM|1 minute|c|Spinning daggers fill a 5-ft. cube within 60 ft. for up to 1 minute. A creature takes 4d4 slashing damage when it enters the cube or starts its turn there. No save. Higher slot: +2d4 per level above 2nd.|4d4 slashing||2d4
 Continual Flame|2|evoc|cw|A|Touch|VSM|Until dispelled||An object gives off light like a torch, forever. The flame gives no heat, uses no air and can't be put out, though dispel magic can end it. Costs 50 gp of ruby dust.|||
-Cordon of Arrows|2|trans|r|1 minute|5 ft|VSM|8 hours||Plant four pieces of ammunition. For 8 hours, the first time a creature you didn't exclude comes within 30 ft. on a turn, one piece flies at it. It makes a Dexterity save or takes 1d6 piercing damage. The spell ends when all are used. Higher slot: +2 pieces per level above 2nd.|1d6 piercing|dex|
+Cordon of Arrows|2|trans|r|A|5 ft|VSM|8 hours||Plant four pieces of ammunition. For 8 hours, the first time a creature you didn't exclude comes within 30 ft. on a turn or ends its turn there, one piece flies at it. It makes a Dexterity save or takes 1d6 piercing damage. The spell ends when all are used. Higher slot: +2 pieces per level above 2nd.|1d6 piercing|dex|
 Crown of Madness|2|ench|bskw|A|120 ft|VS|1 minute|c|A humanoid within 120 ft. makes a Wisdom save. On a fail it is charmed: on each of its turns it must make a melee attack against a creature you pick (other than itself) before moving. You must use your action each turn to keep it going. It saves again at the end of each of its turns.|||
 Darkness|2|evoc|skw|A|60 ft|VM|10 minutes|c|Magical darkness fills a 15-ft.-radius sphere within 60 ft. (or on an object) for up to 10 minutes. Darkvision can't see through it and normal light can't light it. Light from spells of 2nd level or lower is dispelled.|||
 Darkvision|2|trans|drsw|A|Touch|VSM|8 hours||Touch a willing creature. For 8 hours it can see in darkness out to 60 ft. as if it were dim light.|||
@@ -20981,7 +20983,7 @@ Misty Step|2|conj|skw|BA|Self|V|Instant||Bonus action. Teleport up to 30 ft. to 
 Moonbeam|2|evoc|d|A|120 ft|VSM|1 minute|c|A 5-ft.-radius, 40-ft.-high beam of pale light shines within 120 ft. for up to 1 minute. A creature that enters it or starts its turn there makes a Constitution save: 2d10 radiant damage on a fail, half on a success. Shapechangers have disadvantage and revert to their true form. You can move it 60 ft. with an action.|2d10 radiant|con|1d10
 Nystul's Magic Aura|2|illu|w|A|Touch|VSM|24 hours||For 24 hours, make an object look nonmagical (or magical) to divination spells, or make a creature register as a different creature type to spells that detect types.|||
 Pass without Trace|2|abj|dr|A|Self|VSM|1 hour|c|For up to 1 hour, you and each creature you choose within 30 ft. of you get +10 to Stealth checks and can't be tracked except by magic.|||
-Phantasmal Force|2|illu|bsw|A|60 ft|VSM|1 minute|c|A creature within 60 ft. makes an Intelligence save. On a fail it sees an illusory object, creature or effect that only it can perceive, and believes it is real, for up to 1 minute. The illusion can deal 1d6 psychic damage to it each turn if it's in or next to it. It can use an action for an Investigation check against your DC to see through it.|1d6 psychic||
+Phantasmal Force|2|illu|bsw|A|60 ft|VSM|1 minute|c|A creature within 60 ft. (not an undead or a construct) makes an Intelligence save. On a fail it sees an illusory object, creature or effect, up to a 10-ft. cube, that only it can perceive, and believes it is real, for up to 1 minute. The illusion can deal 1d6 psychic damage to it each turn if it's in or next to it. It can use an action for an Investigation check against your DC to see through it.|1d6 psychic||
 Prayer of Healing|2|evoc|c|10 minutes|30 ft|V|Instant||Takes 10 minutes. Up to six creatures within 30 ft. each regain 2d8 + your spellcasting modifier hit points. No effect on undead or constructs.|2d8+MOD|heal|1d8
 Protection from Poison|2|abj|cdpr|A|Touch|VS|1 hour||Touch a creature. One poison affecting it is neutralized, and for 1 hour it has advantage on saves against being poisoned and resistance to poison damage.|||
 Ray of Enfeeblement|2|necr|kw|A|60 ft|VS|1 minute|c|Make a ranged spell attack. On a hit, for up to 1 minute the target deals only half damage with weapon attacks that use Strength. It makes a Constitution save at the end of each of its turns to end it.|||
@@ -21009,21 +21011,21 @@ Conjure Animals|3|conj|dr|A|60 ft|VS|1 hour|c|Summon fey spirits shaped like bea
 Conjure Barrage|3|conj|r|A|Self (60-ft cone)|VSM|Instant||Throw a weapon or fire a piece of ammunition and it multiplies into a 60-ft. cone. Each creature in it makes a Dexterity save: 3d8 damage (of the weapon's type) on a fail, half on a success.|3d8|dex|
 Counterspell|3|abj|skw|R|60 ft|S|Instant||Reaction when you see a creature within 60 ft. casting a spell. A spell of 3rd level or lower fails automatically. For a higher-level spell, make a check with your spellcasting ability (DC 10 + the spell's level) to stop it. Higher slot: automatically stops spells up to the slot's level.|||
 Create Food and Water|3|conj|cp|A|30 ft|VS|Instant||Create 45 lb. of plain food and 30 gallons of water within 30 ft., enough for fifteen people or five horses for a day. The food spoils after 24 hours; the water doesn't.|||
-Crusader's Mantle|3|evoc|p|A|Self|V|1 minute|c|For up to 1 minute, you and every friendly creature within 30 ft. of you deal an extra 1d4 radiant damage when you hit with a weapon attack.|||
+Crusader's Mantle|3|evoc|p|A|Self|V|1 minute|c|For up to 1 minute, you and every creature within 30 ft. of you that isn't hostile deal an extra 1d4 radiant damage when you hit with a weapon attack.|||
 Daylight|3|evoc|cdprs|A|60 ft|VS|1 hour||A 60-ft.-radius sphere of bright light (plus 60 ft. of dim light) shines from a point or object within 60 ft. for 1 hour. It dispels any magical darkness of 3rd level or lower it overlaps.|||
 Dispel Magic|3|abj|bcdpskw|A|120 ft|VS|Instant||End spells on one creature, object or magical effect within 120 ft. Spells of 3rd level or lower end automatically. For each higher-level spell, make a check with your spellcasting ability (DC 10 + its level). Higher slot: automatically ends spells up to the slot's level.|||
 Elemental Weapon|3|trans|p|A|Touch|VS|1 hour|c|Touch a nonmagical weapon and pick acid, cold, fire, lightning or thunder. For up to 1 hour it gets +1 to attack rolls and deals an extra 1d4 damage of that type on a hit. A 5th or 6th level slot: +2 and 2d4. 7th or higher: +3 and 3d4.|||
 Fear|3|illu|bskw|A|Self (30-ft cone)|VSM|1 minute|c|Each creature in a 30-ft. cone makes a Wisdom save. On a fail it drops what it's holding and is frightened for up to 1 minute, using the Dash action to run from you each turn. It can save again at the end of a turn where it can't see you.|||
-Feign Death|3|necr|bcdw|A|Touch|VSM|1 hour|r|Touch a willing creature. For 1 hour it looks dead to everything, is blinded and incapacitated, its speed drops to 0, and it has resistance to all damage except psychic. It can end the spell as an action.|||
+Feign Death|3|necr|bcdw|A|Touch|VSM|1 hour|r|Touch a willing creature. For 1 hour it looks dead to everything, is blinded and incapacitated, its speed drops to 0, and it has resistance to all damage except psychic. Disease and poison don't affect it meanwhile. You can end the spell by touching it as an action.|||
 Fireball|3|evoc|sw|A|150 ft|VSM|Instant||A bead of fire flies to a point within 150 ft. and explodes in a 20-ft.-radius sphere. Each creature in it makes a Dexterity save: 8d6 fire damage on a fail, half on a success. It spreads around corners and ignites unattended flammable objects.|8d6 fire|dex|1d6
 Fly|3|trans|skw|A|Touch|VSM|10 minutes|c|Touch a willing creature. For up to 10 minutes it gains a flying speed of 60 ft. If the spell ends mid-air, it falls. Higher slot: one extra creature per level above 3rd.|||
 Gaseous Form|3|trans|skw|A|Touch|VSM|1 hour|c|Touch a willing creature. For up to 1 hour it becomes a misty cloud with a 10-ft. flying speed. It can slip through small cracks, resists nonmagical damage and has advantage on Str, Dex and Con saves, but it can't talk, attack or cast spells.|||
 Glyph of Warding|3|abj|bcw|1 hour|Touch|VSM|Until triggered||Inscribe a hidden glyph on a surface or object (takes 1 hour, costs 200 gp of diamond dust). When triggered, it either explodes in a 20-ft. radius (Dexterity save: 5d8 damage of a type you choose on a fail, half on a success) or casts a stored spell of 3rd level or lower. Higher slot: +1d8 explosion damage per level above 3rd.|5d8|dex|1d8
 Haste|3|trans|sw|A|30 ft|VSM|1 minute|c|A willing creature within 30 ft. gets, for up to 1 minute, double speed, +2 AC, advantage on Dexterity saves and one extra action each turn (only Attack with one weapon attack, Dash, Disengage, Hide or Use an Object). When it ends, the creature can't move or act until after its next turn.|||
-Hunger of Hadar|3|conj|k|A|150 ft|VSM|1 minute|c|A 20-ft.-radius sphere of magical darkness and cold opens within 150 ft. for up to 1 minute. It's difficult terrain and no light can brighten it. A creature that starts its turn inside takes 2d6 cold damage; one that ends its turn inside makes a Dexterity save or takes 2d6 acid damage.|2d6 cold||
+Hunger of Hadar|3|conj|k|A|150 ft|VSM|1 minute|c|A 20-ft.-radius sphere of magical darkness and cold opens within 150 ft. for up to 1 minute. It's difficult terrain no light can brighten it, and creatures completely inside are blinded. A creature that starts its turn inside takes 2d6 cold damage; one that ends its turn inside makes a Dexterity save or takes 2d6 acid damage.|2d6 cold||
 Hypnotic Pattern|3|illu|bskw|A|120 ft|SM|1 minute|c|Twisting colors fill a 30-ft. cube within 120 ft. Each creature that sees it makes a Wisdom save. On a fail it is charmed and incapacitated with speed 0 for up to 1 minute. It ends for a creature if it takes damage or someone uses an action to shake it awake.|||
 Leomund's Tiny Hut|3|evoc|bw|1 minute|Self (10 ft)|VSM|8 hours|r|A 10-ft.-radius dome of force forms around you for 8 hours, keeping a comfortable temperature inside. Up to nine creatures can be inside with you. Creatures and objects can't pass in from outside, and spells can't reach in. Ends if you leave.|||
-Lightning Arrow|3|trans|r|BA|Self|VS|1 minute|c|The next time you make a ranged weapon attack, the shot turns into lightning. On a hit: 4d8 lightning damage (half on a miss) instead of the weapon's damage. Then every creature within 10 ft. of the target makes a Dexterity save: 2d8 lightning damage on a fail, half on a success.|4d8 lightning||1d8
+Lightning Arrow|3|trans|r|BA|Self|VS|1 minute|c|The next time you make a ranged weapon attack, the shot turns into lightning. On a hit: 4d8 lightning damage (half on a miss) instead of the weapon's damage. Hit or miss, every creature within 10 ft. of the target then makes a Dexterity save: 2d8 lightning damage on a fail, half on a success.|4d8 lightning||1d8
 Lightning Bolt|3|evoc|sw|A|Self (100-ft line)|VSM|Instant||A bolt of lightning 100 ft. long and 5 ft. wide shoots from you. Each creature in the line makes a Dexterity save: 8d6 lightning damage on a fail, half on a success. It ignites unattended flammable objects.|8d6 lightning|dex|1d6
 Magic Circle|3|abj|ckpw|1 minute|10 ft|VSM|1 hour||Draw a 10-ft.-radius, 20-ft.-tall cylinder for 1 hour. Choose celestials, elementals, fey, fiends or undead. Those creatures can't willingly enter it by nonmagical means, have disadvantage attacking anyone inside, and can't charm, frighten or possess anyone inside. You can reverse it into a prison instead. Costs 100 gp of holy water or silver and iron powder.|||
 Major Image|3|illu|bskw|A|120 ft|VSM|10 minutes|c|Create a lifelike illusion of an object, creature or scene up to a 20-ft. cube within 120 ft., with sound, smell and temperature, for up to 10 minutes. You can move and animate it with your action. Touch reveals it, and an Investigation check against your DC sees through it. Cast at 6th level or higher it lasts until dispelled, no concentration.|||
@@ -21048,8 +21050,8 @@ Water Breathing|3|trans|drsw|A|30 ft|VSM|24 hours|r|Up to ten willing creatures 
 Water Walk|3|trans|cdrs|A|30 ft|VSM|1 hour|r|Up to ten willing creatures within 30 ft. can walk across any liquid (water, mud, snow, even acid or lava, though they still take damage from lava) as if it were solid ground, for 1 hour.|||
 Wind Wall|3|evoc|dr|A|120 ft|VSM|1 minute|c|A wall of strong wind up to 50 ft. long, 15 ft. high and 1 ft. thick rises within 120 ft. for up to 1 minute. Creatures in its space when it appears make a Strength save: 3d8 bludgeoning damage on a fail, half on a success. It blocks arrows, bolts and other ordinary ammunition, gases, fog and small flying creatures.|3d8 bludgeoning|str|
 Arcane Eye|4|div|w|A|30 ft|VSM|1 hour|c|An invisible floating eye appears for up to 1 hour. It has darkvision out to 30 ft. and you see through it. As an action you can move it up to 30 ft. in any direction. It can pass through 1-inch gaps but not solid walls.|||
-Aura of Life|4|abj|p|A|Self (30 ft)|V|10 minutes|c|For up to 10 minutes, every creature you choose within 30 ft. of you (including you) has resistance to necrotic damage and its hit point maximum can't be reduced. A creature that starts its turn in the aura at 0 HP regains 1 hit point.|||
-Aura of Purity|4|abj|p|A|Self (30 ft)|V|10 minutes|c|For up to 10 minutes, every creature you choose within 30 ft. of you can't get diseases, has resistance to poison damage, and has advantage on saves against being blinded, charmed, deafened, frightened, paralyzed, poisoned or stunned.|||
+Aura of Life|4|abj|p|A|Self (30 ft)|V|10 minutes|c|For up to 10 minutes, you and every creature within 30 ft. of you that isn't hostile have resistance to necrotic damage, and their hit point maximum can't be reduced. A nonhostile creature that starts its turn in the aura at 0 HP regains 1 hit point.|||
+Aura of Purity|4|abj|p|A|Self (30 ft)|V|10 minutes|c|For up to 10 minutes, you and every creature within 30 ft. of you that isn't hostile can't get diseases, have resistance to poison damage, and have advantage on saves against being blinded, charmed, deafened, frightened, paralyzed, poisoned or stunned.|||
 Banishment|4|abj|cpskw|A|60 ft|VSM|1 minute|c|A creature within 60 ft. makes a Charisma save. On a fail it vanishes for up to 1 minute. If it's from another plane and the spell lasts the full minute, it's sent home for good; otherwise it returns where it was when the spell ends. Higher slot: one extra creature per level above 4th.|||
 Blight|4|necr|dskw|A|30 ft|VS|Instant||Drain the life from a creature within 30 ft. It makes a Constitution save: 8d8 necrotic damage on a fail, half on a success. Plant creatures have disadvantage and take maximum damage. Undead and constructs are unaffected.|8d8 necrotic|con|1d8
 Compulsion|4|ench|b|A|30 ft|VS|1 minute|c|Creatures of your choice within 30 ft. that can hear you make a Wisdom save. Each one that fails must, for up to 1 minute, use its movement each turn to move in a direction you choose with a bonus action. It saves again after each such move.|||
@@ -21066,7 +21068,7 @@ Fabricate|4|trans|w|10 minutes|120 ft|VS|Instant||Takes 10 minutes. Turn raw mat
 Fire Shield|4|evoc|w|A|Self|VSM|10 minutes||For 10 minutes flames surround you. Warm shield: resistance to cold. Chill shield: resistance to fire. Either way, a creature within 5 ft. that hits you with a melee attack takes 2d8 damage (fire for warm, cold for chill). Sheds bright light in a 10-ft. radius.|2d8||
 Freedom of Movement|4|abj|bcdr|A|Touch|VSM|1 hour||Touch a willing creature. For 1 hour difficult terrain doesn't slow it, magic can't reduce its speed or paralyze or restrain it, it can use 5 ft. of movement to escape nonmagical restraints or a grapple, and it moves and attacks normally underwater.|||
 Giant Insect|4|trans|d|A|30 ft|VS|10 minutes|c|Turn up to ten centipedes, three spiders, five wasps or one scorpion within 30 ft. into giant versions for up to 10 minutes. They obey your spoken commands and act on your initiative.|||
-Grasping Vine|4|conj|dr|BA|30 ft|VS|1 minute|c|A vine sprouts from a surface within 30 ft. for up to 1 minute. When you cast it and as a bonus action on later turns, it lashes at a creature within 30 ft. of it. That creature makes a Dexterity save or is pulled 20 ft. toward the vine.|||
+Grasping Vine|4|conj|dr|BA|30 ft|VS|1 minute|c|A vine sprouts from the ground within 30 ft. for up to 1 minute. When you cast it and as a bonus action on later turns, it lashes at a creature within 30 ft. of it. That creature makes a Dexterity save or is pulled 20 ft. toward the vine.|||
 Greater Invisibility|4|illu|bsw|A|Touch|VS|1 minute|c|Touch a creature. For up to 1 minute it is invisible, along with what it wears and carries, and it stays invisible even when it attacks or casts spells.|||
 Guardian of Faith|4|conj|c|A|30 ft|V|8 hours||A Large spectral guardian appears within 30 ft. for 8 hours and stays put. Any enemy that moves within 10 ft. of it for the first time on a turn makes a Dexterity save: 20 radiant damage on a fail, 10 on a success. It vanishes after dealing 60 damage in total.|20 radiant|dex|
 Hallucinatory Terrain|4|illu|bdkw|10 minutes|300 ft|VSM|24 hours||Takes 10 minutes. Make natural terrain in a 150-ft. cube within 300 ft. look, sound and smell like a different kind of natural terrain for 24 hours: a field looks like a swamp, a road like a cliff. An Investigation check against your DC sees through it.|||
@@ -21085,7 +21087,7 @@ Wall of Fire|4|evoc|dsw|A|120 ft|VSM|1 minute|c|A wall of fire up to 60 ft. long
 Animate Objects|5|trans|bsw|A|120 ft|VS|1 minute|c|Bring up to ten small nonmagical objects within 120 ft. to life for up to 1 minute (a Medium object counts as two, Large as four, Huge as eight). Each attacks a creature you choose. With a bonus action you command any of them. A Tiny object hits with +8 for 1d4 + 4 damage. Higher slot: two extra objects per level above 5th.|||
 Antilife Shell|5|abj|d|A|Self (10 ft)|VS|1 hour|c|A 10-ft.-radius barrier moves with you for up to 1 hour. Creatures other than undead and constructs can't pass through it or reach you through it, though they can still use ranged attacks and spells. It ends if you push it into a creature.|||
 Awaken|5|trans|bd|8 hours|Touch|VSM|Instant||Takes 8 hours. Touch a beast or plant with Intelligence 3 or lower. It gains Intelligence 10, can speak one language you know and, if a plant, gets limbs and senses. It is charmed by you for 30 days. Uses up a 1,000 gp agate.|||
-Banishing Smite|5|abj|p|BA|Self|V|1 minute|c|The next time you hit with a weapon attack, it deals an extra 5d10 force damage. If that leaves the target at 50 hit points or fewer, it is banished: sent home if from another plane, otherwise to a harmless demiplane until the spell ends (up to 1 minute).|5d10 force||
+Banishing Smite|5|abj|p|BA|Self|V|1 minute|c|The next time you hit with a weapon attack, it deals an extra 5d10 force damage. If that leaves the target at 50 hit points or fewer, it is banished: sent home if from another plane, otherwise to a harmless demiplane, incapacitated, until the spell ends (up to 1 minute).|5d10 force||
 Bigby's Hand|5|evoc|w|A|120 ft|VSM|1 minute|c|A Large hand of force appears within 120 ft. for up to 1 minute. When you cast it and as a bonus action later, it can: punch (melee spell attack, 4d8 force damage), push a creature away, grapple and crush it (2d6 + your spellcasting modifier bludgeoning damage each turn), or block attacks for you. Higher slot: +2d8 punch and +2d6 crush per level above 5th.|4d8 force|attack|2d8
 Circle of Power|5|abj|p|A|Self (30 ft)|V|10 minutes|c|For up to 10 minutes, friendly creatures within 30 ft. of you (including you) have advantage on saves against spells and magical effects. When they succeed on a save that normally deals half damage, they take no damage instead.|||
 Cloudkill|5|conj|sw|A|120 ft|VS|10 minutes|c|A 20-ft.-radius sphere of poison fog appears within 120 ft. for up to 10 minutes; it's heavily obscured and drifts 10 ft. away from you each turn. A creature that enters it or starts its turn in it makes a Constitution save: 5d8 poison damage on a fail, half on a success. Holding your breath doesn't help.|5d8 poison|con|1d8
@@ -21118,13 +21120,13 @@ Rary's Telepathic Bond|5|div|w|A|30 ft|VSM|1 hour|r|Link up to eight willing cre
 Reincarnate|5|trans|d|1 hour|Touch|VSM|Instant||Takes 1 hour. Touch a dead humanoid (dead no more than 10 days). Its soul gets a new adult body of a random race (roll a d100: dwarf, elf, gnome, halfling, human, orc and others). It keeps its mind and memories. Uses up 1,000 gp of oils.|||
 Scrying|5|div|bcdkw|10 minutes|Self|VSM|10 minutes|c|Takes 10 minutes. Spy on a creature on the same plane for up to 10 minutes; you see and hear it through an invisible sensor. It makes a Wisdom save, easier or harder depending on how well you know it and whether you have something of theirs. On a success you can't try again for 24 hours. Needs a 1,000 gp focus.|||
 Seeming|5|illu|bsw|A|30 ft|VS|8 hours||Change how any number of creatures within 30 ft. look for 8 hours, including clothes and gear (unwilling creatures make a Charisma save). Same body shape, up to 1 ft. taller or shorter. An Investigation check against your DC sees through it.|||
-Swift Quiver|5|trans|r|BA|Touch|VSM|1 minute|c|Touch a quiver. For up to 1 minute it never runs out of ordinary ammunition, and on each of your turns you can use a bonus action to make two attacks with a ranged weapon using that ammunition.|||
+Swift Quiver|5|trans|r|BA|Touch|VSM|1 minute|c|Touch a quiver. For up to 1 minute it never runs out of ordinary ammunition, and on each of your turns you can use a bonus action to make two attacks with a ranged weapon using that ammunition. It ends if the quiver leaves your possession.|||
 Telekinesis|5|trans|sw|A|60 ft|VS|10 minutes|c|For up to 10 minutes, use your action each turn to move a Huge or smaller creature (it makes a Strength check against your spellcasting check to resist) or an object up to 1,000 lb. up to 30 ft. You can hold a creature in place (restrained) or do fine work with objects.|||
 Teleportation Circle|5|conj|bsw|1 minute|10 ft|VM|1 round||Takes 1 minute. Draw a circle that opens a portal for 1 round to a permanent teleportation circle whose symbol sequence you know, on the same plane. Anyone stepping in arrives at that circle. Uses up 50 gp of chalk and inks.|||
 Tree Stride|5|conj|dr|A|Self|VS|1 minute|c|For up to 1 minute, you can step into a living tree and out of another tree of the same kind within 500 ft., using 5 ft. of movement. You can do this once per turn.|||
 Wall of Force|5|evoc|w|A|120 ft|VSM|10 minutes|c|An invisible wall of force (a flat wall of ten 10-ft. panels, or a dome or sphere up to 10 ft. radius) appears within 120 ft. for up to 10 minutes. Nothing physical can pass through it, it's immune to all damage, and it can't be dispelled. Disintegrate destroys it.|||
 Wall of Stone|5|evoc|dsw|A|120 ft|VSM|10 minutes|c|A stone wall made of ten 10-by-10-ft. panels, 6 inches thick, rises within 120 ft. for up to 10 minutes. Creatures in its path make a Dexterity save to move aside. Each panel has AC 15 and 30 HP per inch of thickness. If you concentrate for the full 10 minutes, it becomes permanent.|||
-Arcane Gate|6|conj|skw|A|500 ft|VS|10 minutes|c|Create two linked portals, each a 10-ft. circle, one within 10 ft. of you and one within 500 ft., for up to 10 minutes. Anything that steps through one comes out of the other. You can rotate them with a bonus action.|||
+Arcane Gate|6|conj|skw|A|500 ft|VS|10 minutes|c|Create two linked portals, each a 10-ft. circle, one within 10 ft. of you and one within 500 ft., for up to 10 minutes. Anything that enters one through its working side comes out of the other. Mist blocks the view through them. You can turn them with a bonus action.|||
 Blade Barrier|6|evoc|c|A|90 ft|VS|10 minutes|c|A wall of whirling blades (up to 100 ft. long, 20 ft. high, 5 ft. thick, or a 60-ft. ring) appears within 90 ft. for up to 10 minutes. It gives three-quarters cover and is difficult terrain. A creature that enters it or starts its turn in it makes a Dexterity save: 6d10 slashing damage on a fail, half on a success.|6d10 slashing|dex|
 Chain Lightning|6|evoc|sw|A|150 ft|VSM|Instant||A bolt hits one target within 150 ft., then leaps to up to three other targets within 30 ft. of the first. Each makes a Dexterity save: 10d8 lightning damage on a fail, half on a success. Higher slot: one extra leap per level above 6th. Needs a bit of fur, amber or glass and three silver pins.|10d8 lightning|dex|
 Circle of Death|6|necr|skw|A|150 ft|VSM|Instant||Negative energy bursts in a 60-ft.-radius sphere within 150 ft. Each creature in it makes a Constitution save: 8d6 necrotic damage on a fail, half on a success. Uses up 500 gp of black pearl powder.|8d6 necrotic|con|2d6
@@ -21193,14 +21195,14 @@ Mind Blank|8|abj|bw|A|Touch|VS|24 hours||Touch a willing creature. For 24 hours 
 Power Word Stun|8|ench|bskw|A|60 ft|V|Instant||Speak a word at a creature within 60 ft. that you can see. If it has 150 hit points or fewer, it is stunned (no save at first). It makes a Constitution save at the end of each of its turns to end it. If it has more than 150 HP, nothing happens.|||
 Sunburst|8|evoc|dsw|A|150 ft|VSM|Instant||Brilliant sunlight flashes in a 60-ft. radius at a point within 150 ft. Each creature in it makes a Constitution save. On a fail it takes 12d6 radiant damage and is blinded for 1 minute, on a success half damage and not blinded. Blinded creatures save again each turn. Undead and oozes have disadvantage. Dispels magical darkness of 8th level or lower.|12d6 radiant|con|
 Telepathy|8|evoc|w|A|Unlimited|VSM|24 hours||Link minds with a willing creature you know on the same plane, for 24 hours. You can share words, images, sounds and other sensory messages with each other at any distance, even without a shared language.|||
-Tsunami|8|conj|d|1 minute|Sight|VS|6 rounds|c|Takes 1 minute. A wall of water up to 300 ft. long, 300 ft. high and 50 ft. thick rises within sight for up to 6 rounds. Creatures in it make a Strength save: 6d10 bludgeoning damage on a fail, half on a success. Each round the wall moves 50 ft. away from you, sweeping creatures along, and shrinks by 50 ft.|6d10 bludgeoning|str|
+Tsunami|8|conj|d|1 minute|Sight|VS|6 rounds|c|Takes 1 minute. A wall of water up to 300 ft. long, 300 ft. high and 50 ft. thick rises within sight for up to 6 rounds. Creatures in it make a Strength save: 6d10 bludgeoning damage on a fail, half on a success. Each round the wall moves 50 ft. away from you, sweeping creatures along, and shrinks by 50 ft. Later saves are against 5d10, then 1d10 less each round.|6d10 bludgeoning|str|
 Astral Projection|9|necr|ckw|1 hour|10 ft|VSM|Special||Takes 1 hour. You and up to eight willing creatures project your spirits into the Astral Plane, leaving your bodies in suspended animation. Your astral forms can travel to other planes. If your astral form drops to 0 HP, you return to your body. Uses up 1,000 gp of jacinth and 100 gp of silver per creature.|||
 Foresight|9|div|bdkw|1 minute|Touch|VSM|8 hours||Touch a willing creature. For 8 hours it can't be surprised and has advantage on attack rolls, ability checks and saving throws, and attacks against it have disadvantage.|||
 Gate|9|conj|csw|A|60 ft|VSM|1 minute|c|Open a 5-to-20-ft. portal within 60 ft. to a specific spot on another plane, for up to 1 minute. Or say the name of a specific creature from another plane: the portal opens next to it and pulls it through to you (it isn't forced to obey). Needs a 5,000 gp diamond.|||
 Imprisonment|9|abj|kw|1 minute|30 ft|VSM|Until dispelled||Takes 1 minute. A creature within 30 ft. makes a Wisdom save. On a fail it is imprisoned forever in a form you choose: buried deep underground, chained, trapped in a small gem, sealed in a tiny demiplane, or asleep. You set a condition that frees it. Costs 500 gp per Hit Die of the creature.|||
 Mass Heal|9|evoc|c|A|60 ft|VS|Instant||Restore up to 700 hit points, split however you like among any creatures you can see within 60 ft. Healed creatures are also cured of diseases, blindness and deafness. No effect on undead or constructs.|||
 Meteor Swarm|9|evoc|sw|A|1 mile|VS|Instant||Four meteors hit up to four points you can see within 1 mile, each exploding in a 40-ft. radius. Each creature in the blast makes a Dexterity save: 20d6 fire plus 20d6 bludgeoning damage on a fail, half on a success. A creature in more than one blast is hit only once.|20d6+20d6|dex|
-Power Word Heal|9|evoc|b|A|Touch|VS|Instant||Touch a creature. It regains all its hit points, and being charmed, frightened, paralyzed or stunned ends. If it's prone, it can use its reaction to stand up.|||
+Power Word Heal|9|evoc|b|A|Touch|VS|Instant||Touch a creature. It regains all its hit points, and being charmed, frightened, paralyzed or stunned ends. If it's prone, it can use its reaction to stand up. No effect on undead or constructs.|||
 Power Word Kill|9|ench|bskw|A|60 ft|V|Instant||Speak a word at a creature within 60 ft. that you can see. If it has 100 hit points or fewer, it dies instantly. Otherwise nothing happens. No save.|||
 Prismatic Wall|9|abj|w|A|60 ft|VS|10 minutes||A shimmering wall of seven colored layers (up to 90 ft. long and 30 ft. high, or a 30-ft. globe) appears within 60 ft. for 10 minutes. Creatures within 20 ft. that see it make a Constitution save or are blinded for 1 minute. Passing through means a save against each layer: fire, acid, lightning, poison, cold, petrify or banishment.|||
 Shapechange|9|trans|dw|A|Self|VSM|1 hour|c|For up to 1 hour turn into any creature you've seen with a challenge rating no higher than your level (not a construct or undead). You get its stats and hit points but keep your own mind, alignment, and Int, Wis and Cha. You can change form again with an action. Needs a 1,500 gp circlet.|||
@@ -26932,6 +26934,13 @@ function cfPicked(c) {
     .map((id) => c.options.find((o) => o.id === id))
     .filter((o) => o?.use);
 }
+/** The options picked in these choices: { name: [choice id, option id] } */
+const cfOptKeys = (list) =>
+  Object.fromEntries(
+    list.flatMap((c) =>
+      (c?.selected ?? []).map((id) => [c.options.find((o) => o.id === id)?.name ?? id, [c.spec.id, id]]),
+    ),
+  );
 function hl(n, o = ia()) {
   const u = Vs(n),
     { race: c, subrace: d, cls: h, bg: m } = u,
@@ -27565,7 +27574,14 @@ function hl(n, o = ia()) {
       return {
         name: w.name,
         source: `${w.source} ${w.level}`,
-        srd: { f: w.name, id: w.id, scope: w.source, cls: w.classId },
+        srd: {
+          f: w.name,
+          id: w.id,
+          scope: w.source,
+          cls: w.classId,
+          page: w.page,
+          o: cfOptKeys((w.choices ?? []).map((he) => x.find((Ae) => Ae.spec.id === he.id))),
+        },
         summary: w.summary,
         page: w.page,
         detail: w.scaling?.[w.classLevel - 1],
@@ -27582,7 +27598,7 @@ function hl(n, o = ia()) {
         wl.push({
           name: w.name,
           source: c.name,
-          srd: { r: `${c.name}|${w.name}` },
+          srd: { r: `${c.name}|${w.name}`, page: w.page },
           summary: w.summary,
           page: w.page,
           use: w.use,
@@ -27592,7 +27608,7 @@ function hl(n, o = ia()) {
       wl.push({
         name: w.name,
         source: d.name,
-        srd: { r: `${d.name}|${w.name}` },
+        srd: { r: `${d.name}|${w.name}`, page: w.page },
         summary: w.summary,
         page: w.page,
         use: w.use,
@@ -27612,7 +27628,7 @@ function hl(n, o = ia()) {
     wl.push({
       name: m.feature.name,
       source: `${m.name} background`,
-      srd: { b: m.feature.name },
+      srd: { b: m.feature.name, page: m.feature.page },
       summary: m.feature.summary,
       page: m.feature.page,
     });
@@ -27643,7 +27659,11 @@ function hl(n, o = ia()) {
     return {
       name: `${w.feat.name} (feat)`,
       source: w.label,
-      srd: { ft: w.feat.name },
+      srd: {
+        ft: w.feat.name,
+        page: w.feat.page,
+        o: cfOptKeys(x.filter((Ae) => Ae.spec.id.startsWith(`feat-${w.slot}-`))),
+      },
       summary: w.feat.summary,
       page: w.feat.page,
       level: X,
@@ -30607,7 +30627,6 @@ function Aj(n) {
                               a: p,
                               b: h.traits.includes(p) ? h.name : u.L.subrace.name,
                               name: p.name,
-                              quiet: !0,
                             }),
                         ],
                       },
@@ -30615,13 +30634,6 @@ function Aj(n) {
                     ),
                 ),
               }, "list"),
-              !h.homebrew &&
-                l.jsx(CfFullMiss, {
-                  items: [
-                    ...h.traits.map((p) => ["trait", p, h.name]),
-                    ...(u.L.subrace?.traits ?? []).map((p) => ["trait", p, u.L.subrace.name]),
-                  ],
-                }, "miss"),
               ],
             }),
             l.jsxs("p", {
@@ -31703,18 +31715,13 @@ function Lj(n) {
                                   " ",
                                   l.jsx(va, { page: T.page }),
                                   !cfHbFeat(g, T) &&
-                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name, quiet: !0 }),
+                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name }),
                                 ],
                               },
                               T.id,
                             ),
                           ),
                       }, "list"),
-                      l.jsx(CfFullMiss, {
-                        items: b
-                          .filter((T) => T.classId === g.cls.id && !cfHbFeat(g, T))
-                          .map((T) => ["feature", T]),
-                      }, "miss"),
                       ],
                     }),
                   ],
@@ -37502,16 +37509,13 @@ function ww({ c: n, update: o, onClose: u }) {
                   l.jsx(va, { page: _.page }),
                   l.jsx("div", { className: "small", children: _.summary }),
                   !cfHbFeat(D, _) &&
-                    l.jsx(CfFull, { kind: "feature", a: _, name: _.name, quiet: !0, place: "up-" }),
+                    l.jsx(CfFull, { kind: "feature", a: _, name: _.name, place: "up-" }),
                 ],
               },
               _.id,
             ),
           ),
         ],
-      }),
-      l.jsx(CfFullMiss, {
-        items: ae.filter((_) => !cfHbFeat(D, _)).map((_) => ["feature", _]),
       }),
       I.length > 0 &&
         l.jsxs(l.Fragment, {
@@ -43510,7 +43514,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.30 · part of ",
+          "Herobinder v1.31 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -47741,6 +47745,7 @@ const cfK = (s) => String(s).toLowerCase().replace(/’/g, "'"),
   CF_SRD_RACE = {
     "dwarf|heavy-armor footing": "dwarf|speed",
     "standard human|versatile": "human|ability score increase",
+    "wood elf|elf weapon training": "high elf|elf weapon training",
   },
   CF_SRD_LICENCE = "https://creativecommons.org/licenses/by/4.0/legalcode",
   CF_SRD_HOME = "https://dnd.wizards.com/resources/systems-reference-document";
@@ -47768,6 +47773,19 @@ function cfSrdFind(d, k) {
   }
   return null;
 }
+/** The full text of a rule, the SRD's or else ours, as { p: paragraphs, own }. */
+function cfText(d, k) {
+  const p = cfSrdFind(d, k);
+  if (p) return { p };
+  const f = k?.ft && ec.find((x) => x.name === k.ft),
+    o = d && (f ? d.ours.feat[f.id] : cfSrdFind(d.ours, k));
+  return o ? { p: o, own: !0 } : null;
+}
+/** Ours for a chosen option. The choice is part of the key: three different totems are called Bear. */
+const cfOptText = (d, choice, id) => {
+  const p = d.ours.o[`${choice.replace(/^feat-.*-(?=maneuvers$)/, "")}|${id}`];
+  return p ? { p, own: !0 } : null;
+};
 function CfSrdParas({ p }) {
   return p.map((x, i) =>
     typeof x === "string"
@@ -47824,6 +47842,12 @@ const CfTextSrc = ({ own, page }) =>
   own || page
     ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook${page ? ` p. ${page}` : ""}` })
     : l.jsx(CfSrdSrc, {});
+/** Parts one after another, each run with whose words it is in. parts: [{ own, el }] */
+const cfCredited = (parts, page) =>
+  parts.flatMap(({ own, el }, i) => [
+    l.jsx(Z.Fragment, { children: el }, i),
+    i + 1 < parts.length && !parts[i + 1].own === !own ? null : l.jsx(CfTextSrc, { own, page: own ? page : null }, `src${i}`),
+  ]);
 const cfSpellText = (d, s) => d.s[s.id] || d.ours.spell[s.id];
 function CfSrdSrc() {
   return l.jsxs("p", {
@@ -47887,12 +47911,10 @@ function CfSrdSpell({ s }) {
 function CfSrdFeat({ k, sel }) {
   const d = useSrd();
   if (!d) return null;
-  const srd = cfSrdFind(d, k),
-    feat = !srd && k?.ft && ec.find((f) => f.name === k.ft && d.ours.feat[f.id]),
-    x = srd || (feat && d.ours.feat[feat.id]),
+  const x = cfText(d, k),
     extra = (sel || [])
-      .map((s) => [s, cfSrdFind(d, { ...k, f: s, id: null })])
-      .filter(([, v]) => v && v !== x);
+      .map((s) => [s, (k?.o?.[s] && cfOptText(d, ...k.o[s])) || (k?.f && cfText(d, { ...k, f: s, id: null }))])
+      .filter(([, v]) => v && v.p !== x?.p);
   if (!x && !extra.length)
     return l.jsx("div", {
       className: "cf-nosrd",
@@ -47902,29 +47924,27 @@ function CfSrdFeat({ k, sel }) {
     className: "cf-srd",
     children: [
       l.jsx("summary", { children: "Full rules text" }),
-      l.jsxs("div", {
+      l.jsx("div", {
         className: "cf-srd-body",
-        children: [
-          x && l.jsx(CfSrdParas, { p: x }),
-          extra.map(([s, v]) =>
-            l.jsxs(
-              "div",
-              {
+        children: cfCredited(
+          [
+            ...(x ? [{ own: x.own, el: l.jsx(CfSrdParas, { p: x.p }) }] : []),
+            ...extra.map(([s, v]) => ({
+              own: v.own,
+              el: l.jsxs("div", {
                 className: "cf-srd-sel",
                 children: [
-                  !Array.isArray(v[0]) &&
+                  !Array.isArray(v.p[0]) &&
                     l.jsx("p", {
                       children: l.jsx("b", { children: l.jsx("i", { children: `${s}.` }) }),
                     }),
-                  l.jsx(CfSrdParas, { p: v }),
+                  l.jsx(CfSrdParas, { p: v.p }),
                 ],
-              },
-              s,
-            ),
-          ),
-          feat && l.jsx(CfTextSrc, { page: feat.page }),
-          (srd || extra.length > 0) && l.jsx(CfSrdSrc, {}),
-        ],
+              }),
+            })),
+          ],
+          k.page,
+        ),
       }),
     ],
   });
@@ -47991,7 +48011,6 @@ const CF_FULL_ID = {
     "mystic-arcanum-15": "Mystic Arcanum",
     "mystic-arcanum-17": "Mystic Arcanum",
   },
-  CF_FULL_TRAIT = { "wood elf|elf weapon training": "high elf|elf weapon training" },
   // More of a subclass than its introduction and its features.
   CF_FULL_MORE = {
     devotion: ["Tenets of Devotion", "Oath Spells"],
@@ -48011,92 +48030,93 @@ function cfOptScope(id) {
   return cfOptHome[id];
 }
 const cfFullF = (d, f, scope, cls) =>
-    cfSrdFind(d, { f: CF_FULL_ID[f.id] || f.name, id: f.id, scope, cls }),
-  cfFullT = (d, t, race) => {
-    const k = `${cfK(race)}|${cfK(t.name)}`;
-    return cfSrdFind(d, { r: CF_FULL_TRAIT[k] || k });
-  },
+    cfText(d, { f: CF_FULL_ID[f.id] || f.name, id: f.id, scope, cls }),
+  cfFullT = (d, t, race) => cfText(d, { r: `${race}|${t.name}` }),
   // The author's own words, for homebrew: [{ h: heading, p: [text] }]
   cfOwn = (list) => ({
     t: list.filter((x) => x.summary).map((x) => ({ h: x.level ? `${x.name} (level ${x.level})` : x.name, p: [x.summary] })),
-    miss: [],
-    own: !0,
+    hb: !0,
   });
 // Bare names (creature types, terrains, classes) have nothing to describe, and every
 // dragon is a row of the Dragon Ancestor feature's own table.
 const cfOptBare = (o, choice) => !o.summary || choice === "dragon-ancestor";
 /** The full text of an entry: null when it gets no link at all, or
- *  { t: [{ h: heading, p: paragraphs, x: spell }], miss: [names without text], own: homebrew,
- *    page: ours, with the Player's Handbook page of the rule, same: only the summary again } */
+ *  { t: [{ h: heading, p: paragraphs, own: ours, x: spell }], hb: homebrew, same: only the summary again } */
 function cfFull(d, kind, a, b) {
-  const one = (p, name = a.name) => ({
-      t: p ? [{ p }] : [],
-      miss: p ? [] : [name],
-      same: !!p && !!a.summary && p.every((x) => typeof x === "string") && cfLetters(p.join(" ")) === cfLetters(a.summary),
+  const one = (x) => ({
+      t: x ? [x] : [],
+      same: !!x && !!a.summary && x.p.every((y) => typeof y === "string") && cfLetters(x.p.join(" ")) === cfLetters(a.summary),
     }),
-    // Features with their level, in order; the ones without text are named.
-    feats = (list, scope, cls, t = []) => {
-      const miss = [];
-      for (const f of list) {
-        const p = cfFullF(d, f, scope, cls);
-        p ? t.push({ h: `${f.name} (level ${f.level})`, p }) : miss.push(f.name);
-      }
-      return { t, miss };
-    };
+    // Features with their level, in order.
+    feats = (list, scope, cls) =>
+      list.flatMap((f) => {
+        const x = cfFullF(d, f, scope, cls);
+        return x ? [{ h: `${f.name} (level ${f.level})`, ...x }] : [];
+      });
   if (kind === "spell") {
     if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
     const x = cfSpellText(d, a);
-    return x ? { t: [{ x }], miss: [] } : one(null);
+    return { t: x ? [{ x }] : [] };
   }
   if (kind === "class")
-    return feats(
-      [...a.features, { name: "Ability Score Improvement", level: a.asiLevels?.[0] ?? 4 }].sort((x, y) => x.level - y.level),
-      a.name,
-      a.name,
-    );
+    return {
+      t: feats(
+        [...a.features, { name: "Ability Score Improvement", level: a.asiLevels?.[0] ?? 4 }].sort((x, y) => x.level - y.level),
+        a.name,
+        a.name,
+      ),
+    };
   if (kind === "sub") {
     if (a.homebrew) return cfOwn(a.features);
-    const at = (n) => d.f[`${cfK(n)}@${cfK(a.name)}`],
-      t = [a.name, ...(CF_FULL_MORE[a.id] ?? [])].filter(at).map((n, i) => ({ h: i ? n : null, p: at(n) }));
-    return feats(a.features, a.name, b.name, t);
+    const intro = [a.name, ...(CF_FULL_MORE[a.id] ?? [])].flatMap((n, i) => {
+      const x = cfText(d, { f: n, scope: a.name, cls: b.name });
+      return x ? [{ h: i ? n : null, ...x }] : [];
+    });
+    return { t: [...intro, ...feats(a.features, a.name, b.name)] };
   }
   if (kind === "feature") return one(cfFullF(d, a, a.source, a.classId));
   if (kind === "race" || kind === "subrace") {
     if (a.homebrew) return cfOwn(a.traits);
     // Every dragon is a row of the dragonborn's own table.
     if (b?.id === "dragonborn") return null;
-    const pre = `${cfK(a.name)}|`,
-      t = Object.keys(d.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.r[k] })),
-      miss = [];
+    const pre = `${cfK(a.name)}|`;
+    // The SRD has a subrace's whole text under its name alone.
+    if (d.r[pre]) return { t: [{ p: d.r[pre] }] };
+    const t = [
+      ...Object.keys(d.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.r[k] })),
+      ...Object.keys(d.ours.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.ours.r[k], own: !0 })),
+    ];
     for (const x of a.traits) {
-      const p = cfFullT(d, x, a.name);
-      p ? t.some((y) => y.p === p) || t.push({ p }) : miss.push(x.name);
+      const y = cfFullT(d, x, a.name);
+      y && !t.some((z) => z.p === y.p) && t.push(y);
     }
-    return { t, miss };
+    return { t };
   }
   if (kind === "trait") return one(cfFullT(d, a, b));
   if (kind === "bg" || kind === "bgf") {
     if (a.homebrew) return cfOwn([a.feature]);
-    const p = cfSrdFind(d, { b: a.feature.name });
-    // The background's own description is still to come, also where its feature has one.
-    return kind === "bgf" ? one(p, a.feature.name) : { t: p ? [{ h: `Feature: ${a.feature.name}`, p }] : [], miss: [a.name] };
+    const x = cfText(d, { b: a.feature.name }),
+      own = d.ours.bg[a.id];
+    if (kind === "bgf") return one(x);
+    return { t: [...(own ? [{ p: own, own: !0 }] : []), ...(x ? [{ h: `Feature: ${a.feature.name}`, ...x }] : [])] };
   }
   if (kind === "feat") {
     if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
-    const p = cfSrdFind(d, { ft: a.name });
-    return p ? one(p) : { ...one(d.ours.feat[a.id]), page: a.page };
+    return one(cfText(d, { ft: a.name }));
   }
   if (kind === "opt") {
     // Feats that teach spells use the spell's name as its id.
     const s = Wn.find((x) => x.name === a.name && (a.id === x.id || a.id === x.name));
     if (s) return cfFull(d, "spell", s);
     if (cfOptBare(a, b)) return null;
-    const [scope, cls, f] = cfOptScope(b) ?? [];
+    const own = cfOptText(d, b, a.id);
+    if (own) return one(own);
+    const [scope, cls] = cfOptScope(b) ?? [];
     if (b === "land-type") {
       const x = d.f["circle spells@circle of the land"]?.filter((p) => p.cap === a.name);
-      return one(x?.length ? x : null);
+      return one(x?.length ? { p: x } : null);
     }
-    return one(scope ? cfSrdFind(d, { f: a.name, scope, cls }) || cfSrdFind(d, { f: a.name, scope: cls, cls }) : null);
+    return one(scope ? cfText(d, { f: a.name, scope, cls }) || cfText(d, { f: a.name, scope: cls, cls }) : null);
   }
   return null;
 }
@@ -48104,7 +48124,8 @@ function cfFull(d, kind, a, b) {
 const CF_FULL_KEY = "cfpublic.fulltext.v1",
   cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null, d: null };
 /** The SRD's texts, with ours under `ours`: own-text.json holds, by kind and the app's id,
- *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's. */
+ *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's, and f, r and b
+ *  the same keys. Options are under "choice|option", feats, spells and backgrounds under their id. */
 let cfFullP = null;
 function cfFullFetch() {
   return (cfFullP ||= Promise.all([
@@ -48114,7 +48135,7 @@ function cfFullFetch() {
       return r.json();
     }),
   ])
-    .then(([d, ours]) => (cfFullS.d = { ...d, ours }))
+    .then(([d, ours]) => (cfFullS.d = { ...d, ours: { ft: {}, c: {}, ...ours } }))
     .catch((e) => {
       cfFullP = null;
       throw e;
@@ -48170,27 +48191,19 @@ const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
     return cfFullS.err
       ? l.jsx(CfFullErr, {})
       : l.jsx("p", { className: "muted small", role: "status", children: "Loading…" });
-  if (kind === "spell" && x.t[0]?.x) return l.jsx(CfSrdSpellBody, { x: x.t[0].x });
+  if (x.t[0]?.x) return l.jsx(CfSrdSpellBody, { x: x.t[0].x });
+  const parts = x.t.map((s) => ({
+    own: s.own,
+    el: l.jsxs("div", {
+      className: "cf-full-part",
+      children: [s.h && l.jsx("p", { className: "cf-full-sub", children: s.h }), l.jsx(CfSrdParas, { p: s.p })],
+    }),
+  }));
   return l.jsxs("div", {
     className: "cf-srd-body",
     children: [
       head && l.jsx("p", { className: "cf-full-h", children: head }),
-      x.t.map((s, i) =>
-        s.x
-          ? l.jsx(CfSrdSpellBody, { x: s.x }, i)
-          : l.jsxs(
-              "div",
-              {
-                className: "cf-full-part",
-                children: [s.h && l.jsx("p", { className: "cf-full-sub", children: s.h }), l.jsx(CfSrdParas, { p: s.p })],
-              },
-              i,
-            ),
-      ),
-      x.miss.length > 0 && l.jsx(CfFullLater, { names: x.t.length > 1 || x.miss.length > 1 ? x.miss : null }),
-      !x.own &&
-        !x.t[0]?.x &&
-        l.jsx(CfTextSrc, { page: x.page }),
+      x.hb ? parts.map((y, i) => l.jsx(Z.Fragment, { children: y.el }, i)) : cfCredited(parts, kind === "bgf" ? a.feature.page : a.page),
     ],
   });
 }, (o, n) => o.d === n.d && !!n.d && o.kind === n.kind && o.a === n.a && o.b === n.b && o.head === n.head);
@@ -48204,15 +48217,9 @@ function CfFullErr() {
     ],
   });
 }
-const CfFullLater = ({ names }) =>
-  l.jsx("p", {
-    className: "cf-full-later",
-    children: names ? `Full description coming later: ${names.join(", ")}` : "Full description coming later",
-  });
 /** The link and what it opens, as two pieces: in a grid of cards the text goes
- *  under the whole row. `shown`: the summary is on screen already. `quiet`: the list
- *  around it names the entries that have no text yet. */
-function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
+ *  under the whole row. `shown`: the summary is on screen already. */
+function useCfFull({ kind, a, b, name, shown = !0, head, place = "" }) {
   const d = useCfFullStore(),
     id = Z.useId(),
     key = `${place}${kind}:${b?.id ?? b ?? ""}:${a.id ?? a.name}`,
@@ -48223,8 +48230,7 @@ function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
     on = own ?? (kind !== "class" && cfFullAll() && !!d);
   if (!kind || (hb && shown) || x === null) return [null, null];
   if (!d && (b?.id === "dragonborn" || (kind === "opt" && cfOptBare(a, b)))) return [null, null];
-  if (x && ((x.same && shown) || (x.own && !x.t.length))) return [null, null];
-  if (x && !x.t.length) return [quiet ? null : l.jsx(CfFullLater, {}), null];
+  if (x && ((x.same && shown) || !x.t.length)) return [null, null];
   return [
     l.jsxs("button", {
       type: "button",
@@ -48259,12 +48265,6 @@ function CfFullCard({ children, li, ...p }) {
       children: [l.jsxs("div", { className: "cf-cell", children: [children, link] }), box],
     });
   return li ? l.jsx("li", { className: "cf-cell-li", children: all }) : all;
-}
-// The names in a list that have no text yet, on one line. items: [[kind, a, b]]
-function CfFullMiss({ items }) {
-  const d = useCfFullStore(),
-    names = d ? items.filter((k) => cfFull(d, ...k)?.miss.length).map((k) => k[1].name) : [];
-  return names.length ? l.jsx(CfFullLater, { names: [...new Set(names)] }) : null;
 }
 function CfFullSwitch() {
   const d = useCfFullStore(),
