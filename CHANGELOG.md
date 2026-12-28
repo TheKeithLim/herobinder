@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.36 — 2026-12-29
+
+- Clean-up: old screens, helpers and style rules that nothing used any more are gone (about 41 KB less to download). Nothing looks or works differently.
+
 ## v1.35 — 2026-12-28
 
 - Healing, items and coins sent to a party member while another send was still on its way are no longer lost.
