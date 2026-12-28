@@ -341,6 +341,39 @@ test("Give a custom item: it moves whole, arrives unequipped, and never duplicat
   await poll(() => dbHero(b.id).play.customItems.length).toBe(1);
 });
 
+test("a send made while another is on its way goes too; Undo during its own send leaves nothing doubled", async ({ browser }) => {
+  const a = await heroOn(browser, "f-a", "Life Cleric", "Mira");
+  const b = await heroOn(browser, "f-b", "Champion Fighter", "Bors");
+  await party(a, b);
+  await setHp(b, 3);
+  await a.page.reload();
+  await expect(a.page.getByRole("list", { name: "Allies (most hurt first)" })).toBeVisible({ timeout: 15_000 });
+  // Every send takes a while to get there.
+  const going = [];
+  await a.page.route("**/rest/v1/rpc/cf_send", async (r) => {
+    going.push(r.request().postDataJSON().p_kind);
+    await new Promise((ok) => setTimeout(ok, 2500));
+    return r.fallback();
+  });
+  await cmd(a.page, "/heal bors 4");
+  await poll(() => going.length).toBe(1);
+  await cmd(a.page, "/heal bors 2");
+  expect(events(b.id)).toEqual([]);
+  await poll(() => events(b.id).length).toBe(2);
+  await poll(async () => (await wake(b.page), hpOf(b))).toBe(9);
+  // Coins, taken back while they're on their way.
+  const purse = async () => (await hero(a.page, a.id)).play.coinsAdj || 0;
+  const had = await purse();
+  a.page.once("dialog", (d) => d.accept());
+  await cmd(a.page, "/give bors 1 gp");
+  await poll(() => going.filter((k) => k === "give").length).toBe(1);
+  expect(await purse()).toBe(had - 100);
+  await toasts(a.page).getByText(/1 gp/).locator("..").getByRole("button", { name: "Undo" }).click();
+  await poll(() => events(b.id).filter((e) => e.kind === "give")).toEqual([{ kind: "give", status: "undone", settled: true }]);
+  await poll(purse).toBe(had);
+  expect((await gear(a)).out).toBe(0);
+});
+
 test("offline, a send waits in the queue and goes once, even if the server's answer is lost", async ({ browser }) => {
   const a = await heroOn(browser, "o-a", "Life Cleric", "Mira");
   const b = await heroOn(browser, "o-b", "Champion Fighter", "Bors");
