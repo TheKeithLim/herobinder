@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.35 — 2026-12-28
+
+- Healing, items and coins sent to a party member while another send was still on its way are no longer lost.
+- Undoing a gift at the very moment it was being sent no longer leaves it with both heroes.
+
 ## v1.34 — 2026-12-28
 
 - The DM can give your hero XP from the Dungeonbinder map. It goes into the XP history with the DM's note, and the message says so when you're ready for the next level. If your sheet is closed, it waits up to 90 days.

@@ -42392,31 +42392,36 @@ const cfCloud = (() => {
       });
     }
   }
+  // Each send comes off the list by itself once it's answered: more can be added,
+  // or undone, while one is on its way (flying: its key, and when it's answered).
+  let flying = null;
   async function flush() {
-    const left = [];
+    const tried = new Set(),
+      drop = (o) => (st.outbox = st.outbox.filter((x) => x.key !== o.key));
     let stop = !1;
-    for (const o of st.outbox) {
-      if (stop) {
-        left.push(o);
-        continue;
-      }
+    for (let o; !stop && (o = st.outbox.find((x) => !tried.has(x.key))); ) {
+      tried.add(o.key);
+      let landed;
+      flying = { key: o.key, done: new Promise((ok) => (landed = ok)) };
       try {
         const r = await api("cf_send", { p_profile: me(), p_from: o.from, p_to: o.to, p_kind: o.kind, p_payload: o.payload, p_key: o.key });
-        ((st.sentIds[o.key] = { id: r.id, at: Date.now() }), nudgeHero(o.from));
+        (drop(o), (st.sentIds[o.key] = { id: r.id, at: Date.now() }), save(), nudgeHero(o.from));
       } catch (e) {
-        if (isNet(e)) {
-          ((stop = !0), left.push(o));
-          continue;
+        if (isNet(e)) stop = !0;
+        else {
+          // The server won't take it (not in the party any more, say): undo it here.
+          drop(o);
+          o.kind === "buff" && dropKeep(o.from, o.key);
+          o.kind === "give" && giveBack(o);
+          o.kind === "buff_end" || note(`Couldn't send to ${o.toName || "that hero"}: ${e.message}`);
         }
-        // The server won't take it (not in the party any more, say): undo it here.
-        o.kind === "buff" && dropKeep(o.from, o.key);
-        o.kind === "give" && giveBack(o);
-        o.kind === "buff_end" || note(`Couldn't send to ${o.toName || "that hero"}: ${e.message}`);
+      } finally {
+        ((flying = null), landed());
       }
     }
     const ks = Object.keys(st.sentIds);
     ks.length > 50 && ks.slice(0, ks.length - 50).forEach((k) => delete st.sentIds[k]);
-    ((st.outbox = left), save(), emit());
+    (save(), emit());
     // Couldn't reach the server: try again soon, not only at the 30-second sync.
     stop && kick(5e3);
   }
@@ -42641,6 +42646,8 @@ const cfCloud = (() => {
     },
     // The sender's Undo, within 10 seconds.
     async undoSend(key) {
+      // On its way: the answer tells whether it's still here or has to be undone there.
+      flying?.key === key && (await flying.done);
       const i = st.outbox.findIndex((o) => o.key === key);
       if (i >= 0) {
         const [o] = st.outbox.splice(i, 1);
@@ -43720,7 +43727,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.34 · part of ",
+          "Herobinder v1.35 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
