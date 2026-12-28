@@ -611,6 +611,12 @@ textarea {
   opacity: 0.4;
   cursor: not-allowed;
 }
+/* Not open yet: still worth reading, so not faded out. */
+.chip.locked:disabled {
+  opacity: 1;
+  border-style: dashed;
+  color: var(--muted);
+}
 .chip-name {
   font-weight: 600;
   font-size: 0.92rem;

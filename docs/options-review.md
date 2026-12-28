@@ -1,6 +1,6 @@
 # Options: our own descriptions, to check against the book
 
-The 33 subclass options that aren't in the System Reference Document 5.1, as the app shows them (`own-text.json`).
+The 42 subclass options that aren't in the System Reference Document 5.1, as the app shows them (`own-text.json`).
 They follow the 2014 Player's Handbook with its errata and were written from memory, so nothing
 here has been compared with the book yet. The page numbers are the ones the app already had.
 
@@ -172,19 +172,38 @@ On a failure, it takes 3d10 bludgeoning damage, plus 1d10 for each extra ki poin
 
 > **Doubt:** The first printings make this a bonus action. I believe the errata changed it to an action, and the app also has an action.
 
-## Missing from the app
+### Clench of the North Wind
 
-The app offers seven elemental disciplines, all open from 3rd level. I believe these nine are missing.
-They're a separate task, because options can't have a level requirement yet.
+From 6th level, you can spend 3 ki points to cast hold person.
 
-| Discipline | Monk level | Ki points | What it does |
-|---|---|---|---|
-| Clench of the North Wind | 6th | 3 | cast hold person |
-| Gong of the Summit | 6th | 3 | cast shatter |
-| Flames of the Phoenix | 11th | 4 | cast fireball |
-| Mist Stance | 11th | 4 | cast gaseous form on yourself |
-| Ride the Wind | 11th | 4 | cast fly on yourself |
-| Breath of Winter | 17th | 6 | cast cone of cold |
-| Eternal Mountain Defense | 17th | 5 | cast stoneskin on yourself |
-| River of Hungry Flame | 17th | 5 | cast wall of fire |
-| Wave of Rolling Earth | 17th | 6 | cast wall of stone |
+### Gong of the Summit
+
+From 6th level, you can spend 3 ki points to cast shatter.
+
+### Flames of the Phoenix
+
+From 11th level, you can spend 4 ki points to cast fireball.
+
+### Mist Stance
+
+From 11th level, you can spend 4 ki points to cast gaseous form. You can only target yourself.
+
+### Ride the Wind
+
+From 11th level, you can spend 4 ki points to cast fly. You can only target yourself.
+
+### Breath of Winter
+
+From 17th level, you can spend 6 ki points to cast cone of cold.
+
+### Eternal Mountain Defense
+
+From 17th level, you can spend 5 ki points to cast stoneskin. You can only target yourself.
+
+### River of Hungry Flame
+
+From 17th level, you can spend 5 ki points to cast wall of fire.
+
+### Wave of Rolling Earth
+
+From 17th level, you can spend 6 ki points to cast wall of stone.
