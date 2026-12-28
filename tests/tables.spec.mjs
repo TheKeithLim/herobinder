@@ -100,7 +100,7 @@ test("a table's key works, is stored only as a hash, and stops working when repl
   expect(t.id).toBeTruthy();
   expect(t.key.length).toBeGreaterThanOrEqual(40);
   expect(sql(`select row_to_json(x) from cf_tables x where id = '${t.id}'`)).not.toContain(t.key);
-  expect(await t.read()).toEqual({ v: 1, undo: true, table: { id: t.id, name: t.name, room: null, channel: null }, party: null, invites: [], heroes: [], waiting: [], waiting_conditions: [] });
+  expect(await t.read()).toEqual({ v: 1, undo: true, give: true, table: { id: t.id, name: t.name, room: null, channel: null }, party: null, invites: [], heroes: [], waiting: [], waiting_conditions: [] });
   for (const k of [undefined, null, "", "wrong", t.key + "x", t.id])
     expect((await rpc("cf_table_read", { p_key: k })).body).toEqual({ error: "cf:bad-table" });
   const old = t.key,
@@ -161,7 +161,7 @@ test("a table can't see or change a hero until its player joins, or after it lea
   expect((await answer(a, inv.id)).body.ok).toBe(true);
   const r = await t.read();
   expect(r.invites[0].status).toBe("joined");
-  expect(r.heroes).toEqual([{ id: a.h, name: "Bors", portrait: hash, joined_at: expect.any(String), updated_at: expect.any(String), hp: 20, temp: 0, ward: 0, max: 30, ac: 16, speed: 30, darkvision: 60, conditions: [], exhaustion: 0, concentration: null, tickets: [], initiative_bonus: null, initiative: null, undoing: [], now: { hp: 20, temp: 0, ward: 0, conditions: [], concentration: null } }]);
+  expect(r.heroes).toEqual([{ id: a.h, name: "Bors", portrait: hash, joined_at: expect.any(String), updated_at: expect.any(String), hp: 20, temp: 0, ward: 0, max: 30, ac: 16, speed: 30, darkvision: 60, conditions: [], exhaustion: 0, concentration: null, tickets: [], level: 3, levelling: "milestone", xp_waiting: 0, initiative_bonus: null, initiative: null, undoing: [], now: { hp: 20, temp: 0, ward: 0, conditions: [], concentration: null } }]);
   expect(JSON.stringify(r)).not.toContain("secret");
   expect(await t.call("portraits", { p_hashes: [hash, "f".repeat(64)] })).toEqual({ [hash]: "data:image/png;base64,AAAA" });
   expect(await t.invite([a.h])).toEqual({ invited: 0, skipped: [{ id: a.h, why: "joined" }] });
@@ -290,7 +290,7 @@ test("an HP change is checked, and sending it again returns the first one", asyn
   await sit(t, a, a.heroes[1]);
   for (const k of ["short", "has space 123", "x".repeat(65), null]) expect(await t.hp(a.h, "damage", 5, k), k).toEqual({ error: "cf:bad-key" });
   for (const n of [0, -1, 1000, 1.5, "5", "x", null, [5]]) expect(await t.hp(a.h, "damage", n), String(n)).toEqual({ error: "cf:bad-payload" });
-  for (const k of ["temp_hp", "", null]) expect(await t.hp(a.h, k, 5)).toEqual({ error: "cf:bad-payload" });
+  for (const k of ["xp", "", null]) expect(await t.hp(a.h, k, 5)).toEqual({ error: "cf:bad-payload" });
   expect(await t.hp("nobody", "damage", 5)).toEqual({ error: "cf:not-joined" });
   const key = "ev_" + tag(),
     r = await t.hp(a.h, "damage", 5, key);
@@ -994,7 +994,7 @@ test("the website key can call the table functions, but not the tables or the in
     expect((await fetch(`${PGRST}/${x}`)).status, x).toBe(401);
   const open = sql(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like 'cf\\_table%' or p.proname like 'cf\\_hp%' or p.proname like 'cf\\_cond%' or p.proname like 'cf\\_init%') and has_function_privilege('anon', p.oid, 'execute')`);
   expect(open.split(",")).toEqual(["cf_table_answer", "cf_table_block", "cf_table_close_room", "cf_table_condition", "cf_table_create", "cf_table_hp", "cf_table_initiative", "cf_table_invite", "cf_table_leave", "cf_table_new_key",
-    "cf_table_party", "cf_table_portraits", "cf_table_read", "cf_table_remove", "cf_table_roll", "cf_table_room", "cf_table_search", "cf_table_start_party", "cf_table_ticket", "cf_table_undo"]);
+    "cf_table_party", "cf_table_portraits", "cf_table_read", "cf_table_remove", "cf_table_roll", "cf_table_room", "cf_table_search", "cf_table_start_party", "cf_table_ticket", "cf_table_undo", "cf_table_xp"]);
 });
 
 // ---- Taking a hit or heal back ----

@@ -37,7 +37,7 @@ jobs:
           - part: tables
             files: tests/tables.spec.mjs
           - part: sync
-            files: tests/cloud.spec.mjs tests/ownsave.spec.mjs tests/party.spec.mjs tests/party2.spec.mjs tests/party3.spec.mjs tests/invites.spec.mjs
+            files: tests/cloud.spec.mjs tests/give.spec.mjs tests/ownsave.spec.mjs tests/party.spec.mjs tests/party2.spec.mjs tests/party3.spec.mjs tests/invites.spec.mjs
     name: cloud (${{ matrix.part }})
     services:
       postgres:
