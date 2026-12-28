@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.33 — 2026-12-28
+
+- When the connection drops or the page reloads just as a hero is being saved online, your next edit is kept. The app used to take its own save for another device's, and moved the edit to the hero's History.
+- A hero deleted right after such a save stays deleted.
+
 ## v1.32 — 2026-12-28
 
 - Way of the Four Elements: the nine elemental disciplines that need monk level 6, 11 or 17, with full descriptions. Until then they're shown with "From level 6" and can't be chosen.

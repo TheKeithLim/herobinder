@@ -23103,6 +23103,7 @@ function b0() {
     if (!cfHold[tv])
       try {
         (localStorage.setItem(tv, JSON.stringify(n)),
+          cfCloud.wrote(),
           c(cfLoadMsgs.join(" ") || null));
       } catch {
         c(
@@ -41362,7 +41363,8 @@ function CfStarters({ onPick, first }) {
 // same profile on another device has them too. supabase/schema.sql explains the
 // server side: no passwords, anyone can view any profile, and a character can
 // only be changed from its own profile.
-const CF_CLOUD_KEY = "cfp.cloud.v2";
+const CF_CLOUD_KEY = "cfp.cloud.v2",
+  CF_TRIES_KEY = "cfp.tries.v1";
 // Supabase Realtime, Broadcast only: a tiny Phoenix-protocol client. Party
 // members' devices join one channel per party and send each other a "nudge"
 // when something changes, so the others sync at once instead of within 30
@@ -41564,6 +41566,74 @@ const cfCloud = (() => {
   const nameOf = (c) => (c && c.name) || "An unnamed hero";
   const note = (m) => (notes.push({ id: Date.now() + Math.random(), m }), emit());
   const me = () => st.profile?.id || null;
+  // Saves sent but not answered yet, by hero: the revision each was based on (b), what was
+  // sent (w) and the copy it came from (k). If the answer is lost, the next sync finds a copy
+  // it didn't know about; this tells whether that's our own save or another device's.
+  // The heroes here must come from what was sent: that's sure within a tab. For after a
+  // reload they're stored too, but only as long as no other tab writes the heroes (by).
+  const tab = Math.random().toString(36).slice(2);
+  const readTries = () => {
+    try {
+      return JSON.parse(localStorage.getItem(CF_TRIES_KEY)) || null;
+    } catch {
+      return null;
+    }
+  };
+  const keepTries = (t) => {
+    try {
+      t && Object.keys(t).length
+        ? localStorage.setItem(CF_TRIES_KEY, JSON.stringify({ by: tab, p: me(), t }))
+        : localStorage.removeItem(CF_TRIES_KEY);
+    } catch {}
+  };
+  let tries = (() => {
+    const x = readTries();
+    return x && me() && x.p === me() ? x.t || {} : {};
+  })();
+  keepTries(tries);
+  const wrote = () => {
+    const x = readTries();
+    x && x.by !== tab && keepTries(null);
+  };
+  const onDisk = (id, k) => {
+    try {
+      const c = JSON.parse(localStorage.getItem(tv)).find((x) => x.id === id);
+      return !!c && hk(c) === k;
+    } catch {
+      return !1;
+    }
+  };
+  const forget = (id) => {
+    if (!tries[id]) return;
+    delete tries[id];
+    const x = readTries();
+    x?.by === tab && (delete x.t[id], keepTries(x.t));
+  };
+  // The same for the same content, whatever the order of its keys (the server changes it).
+  const wk = (d) =>
+    fnv(JSON.stringify(d, (_, v) => (v && typeof v == "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)));
+  const trying = (c, k, d) => {
+    const x = readTries(),
+      t = { b: st.rev[c.id] || 0, w: wk(d), k };
+    const add = (all) => ({ ...all, [c.id]: [...(all[c.id] || []).filter((y) => y.b === t.b && y.w !== t.w), t].slice(-8) });
+    tries = add(tries);
+    onDisk(c.id, k) ? keepTries(add(x?.by === tab ? x.t : {})) : x?.by === tab && (delete x.t[c.id], keepTries(x.t));
+  };
+  // Our own save, if this copy from the server is one: exactly what was sent, saved as the
+  // very next revision. Anything later has another device's change in it.
+  const ownSave = (h) => {
+    const ts = !h.deleted && (tries[h.id] || []).filter((t) => t.b + 1 === h.rev);
+    if (!ts || !ts.length) return null;
+    const w = wk(h.data);
+    return ts.find((t) => t.w === w) || null;
+  };
+  // The server has copy k of this hero as revision rev.
+  const saved = (id, rev, k) => {
+    ((st.rev[id] = rev), (st.sent[id] = k), delete st.snap[id], delete st.dead[id]);
+    // Written down before the attempt is forgotten, in case of a reload.
+    (save(), forget(id));
+    (nudgeHero(id), partyOfHero(id) || st.parties?.length || nudgeOwn());
+  };
   // Change this device's heroes. They are also written to the browser at once,
   // so the sync state saved next never runs ahead of the heroes on disk (a
   // reload in between would otherwise look like heroes deleted here).
@@ -41574,6 +41644,7 @@ const cfCloud = (() => {
       try {
         localStorage.setItem(tv, JSON.stringify(f(get())));
       } catch {}
+    wrote();
   };
   const wait = (f) =>
     new Promise((res) => {
@@ -41629,9 +41700,15 @@ const cfCloud = (() => {
       }
     });
   }
-  // Bring in this profile's characters from the server. `saved` says our own
+  // Bring in this profile's characters from the server. `kept` says our own
   // clashing copy is already in the history (the server keeps it when a save loses).
-  async function applyRemote(list, saved) {
+  async function applyRemote(list, kept) {
+    // Our own save, its answer lost: only take note of it. What changed here since
+    // (or the hero being deleted) then goes out as the next save.
+    list = list.filter((h) => {
+      const t = ownSave(h);
+      return !t || saved(h.id, h.rev, t.k);
+    });
     const local = get(),
       byId = new Map(local.map((c) => [c.id, c]));
     const live = list.filter((h) => !h.deleted);
@@ -41644,7 +41721,7 @@ const cfCloud = (() => {
       const next = x ? x.c : null;
       const dirty = cur && st.sent[h.id] !== hk(cur);
       if (dirty && (!next || hk(next) !== hk(cur))) {
-        if (!saved)
+        if (!kept)
           try {
             await api("cf_save", { p_profile: me(), p_id: h.id, p_base_rev: -1, p_data: await toWire(cur) });
           } catch {}
@@ -41655,7 +41732,7 @@ const cfCloud = (() => {
             : `${nameOf(cur)} was deleted on another device. Your last edits are kept in its History.`,
         );
       }
-      st.rev[h.id] = h.rev;
+      (forget(h.id), (st.rev[h.id] = h.rev));
       if (next) {
         ((st.sent[h.id] = hk(next)), delete st.dead[h.id]);
         x.ph ? (st.ph[h.id] = x.ph) : delete st.ph[h.id];
@@ -41684,11 +41761,13 @@ const cfCloud = (() => {
       if (st.sent[c.id] === k) continue;
       let r;
       try {
+        const d = await toWire(c);
+        trying(c, k, d);
         r = await api("cf_save", {
           p_profile: me(),
           p_id: c.id,
           p_base_rev: st.rev[c.id] || 0,
-          p_data: await toWire(c),
+          p_data: d,
           p_snapshot: !!st.snap[c.id],
         });
       } catch (e) {
@@ -41698,7 +41777,7 @@ const cfCloud = (() => {
         (put((xs) => xs.map((x) => (x.id === c.id ? { ...x, id: n } : x))), skip.add(c.id), kick(300));
         continue;
       }
-      if (r.ok) ((st.rev[c.id] = r.rev), (st.sent[c.id] = k), delete st.snap[c.id], delete st.dead[c.id], nudgeHero(c.id), partyOfHero(c.id) || st.parties?.length || nudgeOwn());
+      if (r.ok) saved(c.id, r.rev, k);
       else if (r.conflict)
         (await applyRemote([{ id: c.id, rev: r.rev, data: r.data, deleted: r.deleted }], !0), skip.add(c.id));
       save();
@@ -41722,7 +41801,7 @@ const cfCloud = (() => {
     const res = await api("cf_pull", { p_profile: me(), p_since: st.cursor });
     if (!res.profile || res.profile.deleted) {
       const nm = st.profile?.name;
-      ((st = blank()), save());
+      ((st = blank()), (tries = {}), keepTries(null), save());
       note(
         `The profile ${nm || ""} was deleted, maybe from another device. Its heroes are still on this device. You can restore it from Profiles → Recently deleted profiles.`,
       );
@@ -42362,6 +42441,7 @@ const cfCloud = (() => {
       ((get = g), (set = s), kick(500));
       me() && (st.parties?.length || st.topic) && listen();
     },
+    wrote,
     changed() {
       me() && !hold && (fxTick(), kick());
     },
@@ -42387,7 +42467,7 @@ const cfCloud = (() => {
           hold = !1;
         }
       }
-      ((st = { ...blank(), profile: { id: p.id, name: p.name } }), clear(), (err = null), save(), emit());
+      ((st = { ...blank(), profile: { id: p.id, name: p.name } }), (tries = {}), keepTries(null), clear(), (err = null), save(), emit());
       await sync();
     },
     async create(name) {
@@ -42401,7 +42481,7 @@ const cfCloud = (() => {
     },
     // Stop using the profile here. Its heroes stay on this device, unsynced.
     async leave() {
-      (await settle().catch(() => {}), (st = blank()), clear(), (err = null), listen(), save(), emit());
+      (await settle().catch(() => {}), (st = blank()), (tries = {}), keepTries(null), clear(), (err = null), listen(), save(), emit());
     },
     // Delete the profile in use, with its heroes (restorable for 30 days).
     async removeProfile() {
@@ -42413,7 +42493,7 @@ const cfCloud = (() => {
       } finally {
         hold = !1;
       }
-      ((st = blank()), clear(), listen(), save(), emit());
+      ((st = blank()), (tries = {}), keepTries(null), clear(), listen(), save(), emit());
     },
     restoreProfile: (id) => api("cf_restore_profile", { p_profile: id }),
     // The party panel: which hero is on screen, its cached party, and actions.
@@ -43595,7 +43675,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.32 · part of ",
+          "Herobinder v1.33 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
