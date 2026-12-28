@@ -15640,7 +15640,7 @@ const N1 = [
       },
       name: "Commander's Strike",
       summary:
-        "Give up one attack so an ally can use its reaction to attack, adding the superiority die to damage.",
+        "Give up one attack and your bonus action so an ally can use its reaction to attack, adding the superiority die to damage.",
     },
     {
       id: "disarming-attack",
@@ -16961,6 +16961,7 @@ const N1 = [
         page: 60,
         summary:
           "Meditate to see recent events connected to an object you hold or the area around you.",
+        resource: { name: "Visions of the Past", max: { fixed: 1 }, reset: "short" },
       },
     ],
     life: [
@@ -17450,7 +17451,7 @@ const N1 = [
         level: 7,
         page: 93,
         summary:
-          "Your companion can Dash, Disengage, Dodge or Help as a bonus action when you command it, and its attacks count as magical.",
+          "Bonus action, on a turn your companion doesn’t attack: command it to Dash, Disengage or Help. Its attacks count as magical.",
       },
       {
         id: "bestial-fury",
@@ -17782,6 +17783,7 @@ const N1 = [
         page: 116,
         summary:
           "Action: gain darkvision, ethereal sight, the ability to read any language, or see invisibility until your next rest.",
+        resource: { name: "The Third Eye", max: { fixed: 1 }, reset: "short" },
       },
       {
         id: "greater-portent",
@@ -17818,7 +17820,7 @@ const N1 = [
         level: 14,
         page: 117,
         summary:
-          "Creatures you charm don’t realize it, and you can make them forget time spent charmed.",
+          "One creature you charm doesn’t realize it, and you can make it forget time spent charmed.",
       },
     ],
     evocation: [
@@ -18598,7 +18600,7 @@ const N1 = [
               level: 1,
               page: 62,
               summary:
-                "Reaction when hit in melee: attacker takes 2d8 lightning or thunder (DEX save for half).",
+                "Reaction when a creature within 5 ft. hits you: it takes 2d8 lightning or thunder (DEX save for half).",
               resource: {
                 name: "Wrath of the Storm",
                 max: { abilityMod: "wis", min: 1 },
@@ -19717,7 +19719,7 @@ const N1 = [
             {
               id: "rangers-companion",
               use: {
-                action: "Command your beast companion to Attack, Dash, Disengage, Dodge or Help.",
+                action: "Command your beast companion to Attack, Dash, Disengage or Help. Without a command it dodges.",
               },
               name: "Ranger's Companion",
               level: 3,
@@ -20731,7 +20733,7 @@ const Dt = Object.fromEntries(_s.map((n) => [n.id, n])),
       feature: {
         name: "Wanderer",
         summary:
-          "You remember maps and terrain well and can find food and water for up to five people.",
+          "You remember maps and terrain well and can find food and water for yourself and up to five others.",
         page: 136,
       },
     },
@@ -26932,6 +26934,13 @@ function cfPicked(c) {
     .map((id) => c.options.find((o) => o.id === id))
     .filter((o) => o?.use);
 }
+/** The options picked in these choices: { name: [choice id, option id] } */
+const cfOptKeys = (list) =>
+  Object.fromEntries(
+    list.flatMap((c) =>
+      (c?.selected ?? []).map((id) => [c.options.find((o) => o.id === id)?.name ?? id, [c.spec.id, id]]),
+    ),
+  );
 function hl(n, o = ia()) {
   const u = Vs(n),
     { race: c, subrace: d, cls: h, bg: m } = u,
@@ -27565,7 +27574,14 @@ function hl(n, o = ia()) {
       return {
         name: w.name,
         source: `${w.source} ${w.level}`,
-        srd: { f: w.name, id: w.id, scope: w.source, cls: w.classId },
+        srd: {
+          f: w.name,
+          id: w.id,
+          scope: w.source,
+          cls: w.classId,
+          page: w.page,
+          o: cfOptKeys((w.choices ?? []).map((he) => x.find((Ae) => Ae.spec.id === he.id))),
+        },
         summary: w.summary,
         page: w.page,
         detail: w.scaling?.[w.classLevel - 1],
@@ -27582,7 +27598,7 @@ function hl(n, o = ia()) {
         wl.push({
           name: w.name,
           source: c.name,
-          srd: { r: `${c.name}|${w.name}` },
+          srd: { r: `${c.name}|${w.name}`, page: w.page },
           summary: w.summary,
           page: w.page,
           use: w.use,
@@ -27592,7 +27608,7 @@ function hl(n, o = ia()) {
       wl.push({
         name: w.name,
         source: d.name,
-        srd: { r: `${d.name}|${w.name}` },
+        srd: { r: `${d.name}|${w.name}`, page: w.page },
         summary: w.summary,
         page: w.page,
         use: w.use,
@@ -27612,7 +27628,7 @@ function hl(n, o = ia()) {
     wl.push({
       name: m.feature.name,
       source: `${m.name} background`,
-      srd: { b: m.feature.name },
+      srd: { b: m.feature.name, page: m.feature.page },
       summary: m.feature.summary,
       page: m.feature.page,
     });
@@ -27643,7 +27659,11 @@ function hl(n, o = ia()) {
     return {
       name: `${w.feat.name} (feat)`,
       source: w.label,
-      srd: { ft: w.feat.name },
+      srd: {
+        ft: w.feat.name,
+        page: w.feat.page,
+        o: cfOptKeys(x.filter((Ae) => Ae.spec.id.startsWith(`feat-${w.slot}-`))),
+      },
       summary: w.feat.summary,
       page: w.feat.page,
       level: X,
@@ -30607,7 +30627,6 @@ function Aj(n) {
                               a: p,
                               b: h.traits.includes(p) ? h.name : u.L.subrace.name,
                               name: p.name,
-                              quiet: !0,
                             }),
                         ],
                       },
@@ -30615,13 +30634,6 @@ function Aj(n) {
                     ),
                 ),
               }, "list"),
-              !h.homebrew &&
-                l.jsx(CfFullMiss, {
-                  items: [
-                    ...h.traits.map((p) => ["trait", p, h.name]),
-                    ...(u.L.subrace?.traits ?? []).map((p) => ["trait", p, u.L.subrace.name]),
-                  ],
-                }, "miss"),
               ],
             }),
             l.jsxs("p", {
@@ -31703,18 +31715,13 @@ function Lj(n) {
                                   " ",
                                   l.jsx(va, { page: T.page }),
                                   !cfHbFeat(g, T) &&
-                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name, quiet: !0 }),
+                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name }),
                                 ],
                               },
                               T.id,
                             ),
                           ),
                       }, "list"),
-                      l.jsx(CfFullMiss, {
-                        items: b
-                          .filter((T) => T.classId === g.cls.id && !cfHbFeat(g, T))
-                          .map((T) => ["feature", T]),
-                      }, "miss"),
                       ],
                     }),
                   ],
@@ -37502,16 +37509,13 @@ function ww({ c: n, update: o, onClose: u }) {
                   l.jsx(va, { page: _.page }),
                   l.jsx("div", { className: "small", children: _.summary }),
                   !cfHbFeat(D, _) &&
-                    l.jsx(CfFull, { kind: "feature", a: _, name: _.name, quiet: !0, place: "up-" }),
+                    l.jsx(CfFull, { kind: "feature", a: _, name: _.name, place: "up-" }),
                 ],
               },
               _.id,
             ),
           ),
         ],
-      }),
-      l.jsx(CfFullMiss, {
-        items: ae.filter((_) => !cfHbFeat(D, _)).map((_) => ["feature", _]),
       }),
       I.length > 0 &&
         l.jsxs(l.Fragment, {
@@ -47741,6 +47745,7 @@ const cfK = (s) => String(s).toLowerCase().replace(/’/g, "'"),
   CF_SRD_RACE = {
     "dwarf|heavy-armor footing": "dwarf|speed",
     "standard human|versatile": "human|ability score increase",
+    "wood elf|elf weapon training": "high elf|elf weapon training",
   },
   CF_SRD_LICENCE = "https://creativecommons.org/licenses/by/4.0/legalcode",
   CF_SRD_HOME = "https://dnd.wizards.com/resources/systems-reference-document";
@@ -47768,6 +47773,19 @@ function cfSrdFind(d, k) {
   }
   return null;
 }
+/** The full text of a rule, the SRD's or else ours, as { p: paragraphs, own }. */
+function cfText(d, k) {
+  const p = cfSrdFind(d, k);
+  if (p) return { p };
+  const f = k?.ft && ec.find((x) => x.name === k.ft),
+    o = d && (f ? d.ours.feat[f.id] : cfSrdFind(d.ours, k));
+  return o ? { p: o, own: !0 } : null;
+}
+/** Ours for a chosen option. The choice is part of the key: three different totems are called Bear. */
+const cfOptText = (d, choice, id) => {
+  const p = d.ours.o[`${choice.replace(/^feat-.*-(?=maneuvers$)/, "")}|${id}`];
+  return p ? { p, own: !0 } : null;
+};
 function CfSrdParas({ p }) {
   return p.map((x, i) =>
     typeof x === "string"
@@ -47824,6 +47842,12 @@ const CfTextSrc = ({ own, page }) =>
   own || page
     ? l.jsx("p", { className: "cf-own-src", children: `In our own words · Player’s Handbook${page ? ` p. ${page}` : ""}` })
     : l.jsx(CfSrdSrc, {});
+/** Parts one after another, each run with whose words it is in. parts: [{ own, el }] */
+const cfCredited = (parts, page) =>
+  parts.flatMap(({ own, el }, i) => [
+    l.jsx(Z.Fragment, { children: el }, i),
+    i + 1 < parts.length && !parts[i + 1].own === !own ? null : l.jsx(CfTextSrc, { own, page: own ? page : null }, `src${i}`),
+  ]);
 const cfSpellText = (d, s) => d.s[s.id] || d.ours.spell[s.id];
 function CfSrdSrc() {
   return l.jsxs("p", {
@@ -47887,12 +47911,10 @@ function CfSrdSpell({ s }) {
 function CfSrdFeat({ k, sel }) {
   const d = useSrd();
   if (!d) return null;
-  const srd = cfSrdFind(d, k),
-    feat = !srd && k?.ft && ec.find((f) => f.name === k.ft && d.ours.feat[f.id]),
-    x = srd || (feat && d.ours.feat[feat.id]),
+  const x = cfText(d, k),
     extra = (sel || [])
-      .map((s) => [s, cfSrdFind(d, { ...k, f: s, id: null })])
-      .filter(([, v]) => v && v !== x);
+      .map((s) => [s, (k?.o?.[s] && cfOptText(d, ...k.o[s])) || (k?.f && cfText(d, { ...k, f: s, id: null }))])
+      .filter(([, v]) => v && v.p !== x?.p);
   if (!x && !extra.length)
     return l.jsx("div", {
       className: "cf-nosrd",
@@ -47902,29 +47924,27 @@ function CfSrdFeat({ k, sel }) {
     className: "cf-srd",
     children: [
       l.jsx("summary", { children: "Full rules text" }),
-      l.jsxs("div", {
+      l.jsx("div", {
         className: "cf-srd-body",
-        children: [
-          x && l.jsx(CfSrdParas, { p: x }),
-          extra.map(([s, v]) =>
-            l.jsxs(
-              "div",
-              {
+        children: cfCredited(
+          [
+            ...(x ? [{ own: x.own, el: l.jsx(CfSrdParas, { p: x.p }) }] : []),
+            ...extra.map(([s, v]) => ({
+              own: v.own,
+              el: l.jsxs("div", {
                 className: "cf-srd-sel",
                 children: [
-                  !Array.isArray(v[0]) &&
+                  !Array.isArray(v.p[0]) &&
                     l.jsx("p", {
                       children: l.jsx("b", { children: l.jsx("i", { children: `${s}.` }) }),
                     }),
-                  l.jsx(CfSrdParas, { p: v }),
+                  l.jsx(CfSrdParas, { p: v.p }),
                 ],
-              },
-              s,
-            ),
-          ),
-          feat && l.jsx(CfTextSrc, { page: feat.page }),
-          (srd || extra.length > 0) && l.jsx(CfSrdSrc, {}),
-        ],
+              }),
+            })),
+          ],
+          k.page,
+        ),
       }),
     ],
   });
@@ -47991,7 +48011,6 @@ const CF_FULL_ID = {
     "mystic-arcanum-15": "Mystic Arcanum",
     "mystic-arcanum-17": "Mystic Arcanum",
   },
-  CF_FULL_TRAIT = { "wood elf|elf weapon training": "high elf|elf weapon training" },
   // More of a subclass than its introduction and its features.
   CF_FULL_MORE = {
     devotion: ["Tenets of Devotion", "Oath Spells"],
@@ -48011,92 +48030,93 @@ function cfOptScope(id) {
   return cfOptHome[id];
 }
 const cfFullF = (d, f, scope, cls) =>
-    cfSrdFind(d, { f: CF_FULL_ID[f.id] || f.name, id: f.id, scope, cls }),
-  cfFullT = (d, t, race) => {
-    const k = `${cfK(race)}|${cfK(t.name)}`;
-    return cfSrdFind(d, { r: CF_FULL_TRAIT[k] || k });
-  },
+    cfText(d, { f: CF_FULL_ID[f.id] || f.name, id: f.id, scope, cls }),
+  cfFullT = (d, t, race) => cfText(d, { r: `${race}|${t.name}` }),
   // The author's own words, for homebrew: [{ h: heading, p: [text] }]
   cfOwn = (list) => ({
     t: list.filter((x) => x.summary).map((x) => ({ h: x.level ? `${x.name} (level ${x.level})` : x.name, p: [x.summary] })),
-    miss: [],
-    own: !0,
+    hb: !0,
   });
 // Bare names (creature types, terrains, classes) have nothing to describe, and every
 // dragon is a row of the Dragon Ancestor feature's own table.
 const cfOptBare = (o, choice) => !o.summary || choice === "dragon-ancestor";
 /** The full text of an entry: null when it gets no link at all, or
- *  { t: [{ h: heading, p: paragraphs, x: spell }], miss: [names without text], own: homebrew,
- *    page: ours, with the Player's Handbook page of the rule, same: only the summary again } */
+ *  { t: [{ h: heading, p: paragraphs, own: ours, x: spell }], hb: homebrew, same: only the summary again } */
 function cfFull(d, kind, a, b) {
-  const one = (p, name = a.name) => ({
-      t: p ? [{ p }] : [],
-      miss: p ? [] : [name],
-      same: !!p && !!a.summary && p.every((x) => typeof x === "string") && cfLetters(p.join(" ")) === cfLetters(a.summary),
+  const one = (x) => ({
+      t: x ? [x] : [],
+      same: !!x && !!a.summary && x.p.every((y) => typeof y === "string") && cfLetters(x.p.join(" ")) === cfLetters(a.summary),
     }),
-    // Features with their level, in order; the ones without text are named.
-    feats = (list, scope, cls, t = []) => {
-      const miss = [];
-      for (const f of list) {
-        const p = cfFullF(d, f, scope, cls);
-        p ? t.push({ h: `${f.name} (level ${f.level})`, p }) : miss.push(f.name);
-      }
-      return { t, miss };
-    };
+    // Features with their level, in order.
+    feats = (list, scope, cls) =>
+      list.flatMap((f) => {
+        const x = cfFullF(d, f, scope, cls);
+        return x ? [{ h: `${f.name} (level ${f.level})`, ...x }] : [];
+      });
   if (kind === "spell") {
     if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
     const x = cfSpellText(d, a);
-    return x ? { t: [{ x }], miss: [] } : one(null);
+    return { t: x ? [{ x }] : [] };
   }
   if (kind === "class")
-    return feats(
-      [...a.features, { name: "Ability Score Improvement", level: a.asiLevels?.[0] ?? 4 }].sort((x, y) => x.level - y.level),
-      a.name,
-      a.name,
-    );
+    return {
+      t: feats(
+        [...a.features, { name: "Ability Score Improvement", level: a.asiLevels?.[0] ?? 4 }].sort((x, y) => x.level - y.level),
+        a.name,
+        a.name,
+      ),
+    };
   if (kind === "sub") {
     if (a.homebrew) return cfOwn(a.features);
-    const at = (n) => d.f[`${cfK(n)}@${cfK(a.name)}`],
-      t = [a.name, ...(CF_FULL_MORE[a.id] ?? [])].filter(at).map((n, i) => ({ h: i ? n : null, p: at(n) }));
-    return feats(a.features, a.name, b.name, t);
+    const intro = [a.name, ...(CF_FULL_MORE[a.id] ?? [])].flatMap((n, i) => {
+      const x = cfText(d, { f: n, scope: a.name, cls: b.name });
+      return x ? [{ h: i ? n : null, ...x }] : [];
+    });
+    return { t: [...intro, ...feats(a.features, a.name, b.name)] };
   }
   if (kind === "feature") return one(cfFullF(d, a, a.source, a.classId));
   if (kind === "race" || kind === "subrace") {
     if (a.homebrew) return cfOwn(a.traits);
     // Every dragon is a row of the dragonborn's own table.
     if (b?.id === "dragonborn") return null;
-    const pre = `${cfK(a.name)}|`,
-      t = Object.keys(d.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.r[k] })),
-      miss = [];
+    const pre = `${cfK(a.name)}|`;
+    // The SRD has a subrace's whole text under its name alone.
+    if (d.r[pre]) return { t: [{ p: d.r[pre] }] };
+    const t = [
+      ...Object.keys(d.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.r[k] })),
+      ...Object.keys(d.ours.r).filter((k) => k.startsWith(pre)).map((k) => ({ p: d.ours.r[k], own: !0 })),
+    ];
     for (const x of a.traits) {
-      const p = cfFullT(d, x, a.name);
-      p ? t.some((y) => y.p === p) || t.push({ p }) : miss.push(x.name);
+      const y = cfFullT(d, x, a.name);
+      y && !t.some((z) => z.p === y.p) && t.push(y);
     }
-    return { t, miss };
+    return { t };
   }
   if (kind === "trait") return one(cfFullT(d, a, b));
   if (kind === "bg" || kind === "bgf") {
     if (a.homebrew) return cfOwn([a.feature]);
-    const p = cfSrdFind(d, { b: a.feature.name });
-    // The background's own description is still to come, also where its feature has one.
-    return kind === "bgf" ? one(p, a.feature.name) : { t: p ? [{ h: `Feature: ${a.feature.name}`, p }] : [], miss: [a.name] };
+    const x = cfText(d, { b: a.feature.name }),
+      own = d.ours.bg[a.id];
+    if (kind === "bgf") return one(x);
+    return { t: [...(own ? [{ p: own, own: !0 }] : []), ...(x ? [{ h: `Feature: ${a.feature.name}`, ...x }] : [])] };
   }
   if (kind === "feat") {
     if (a.homebrew) return { ...cfOwn([{ summary: a.summary }]), same: !0 };
-    const p = cfSrdFind(d, { ft: a.name });
-    return p ? one(p) : { ...one(d.ours.feat[a.id]), page: a.page };
+    return one(cfText(d, { ft: a.name }));
   }
   if (kind === "opt") {
     // Feats that teach spells use the spell's name as its id.
     const s = Wn.find((x) => x.name === a.name && (a.id === x.id || a.id === x.name));
     if (s) return cfFull(d, "spell", s);
     if (cfOptBare(a, b)) return null;
-    const [scope, cls, f] = cfOptScope(b) ?? [];
+    const own = cfOptText(d, b, a.id);
+    if (own) return one(own);
+    const [scope, cls] = cfOptScope(b) ?? [];
     if (b === "land-type") {
       const x = d.f["circle spells@circle of the land"]?.filter((p) => p.cap === a.name);
-      return one(x?.length ? x : null);
+      return one(x?.length ? { p: x } : null);
     }
-    return one(scope ? cfSrdFind(d, { f: a.name, scope, cls }) || cfSrdFind(d, { f: a.name, scope: cls, cls }) : null);
+    return one(scope ? cfText(d, { f: a.name, scope, cls }) || cfText(d, { f: a.name, scope: cls, cls }) : null);
   }
   return null;
 }
@@ -48104,7 +48124,8 @@ function cfFull(d, kind, a, b) {
 const CF_FULL_KEY = "cfpublic.fulltext.v1",
   cfFullS = { n: 0, subs: new Set(), open: new Map(), busy: !1, err: !1, all: null, d: null };
 /** The SRD's texts, with ours under `ours`: own-text.json holds, by kind and the app's id,
- *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's. */
+ *  what the SRD doesn't cover. Its paragraphs have the same forms as srd.json's, and f, r and b
+ *  the same keys. Options are under "choice|option", feats, spells and backgrounds under their id. */
 let cfFullP = null;
 function cfFullFetch() {
   return (cfFullP ||= Promise.all([
@@ -48114,7 +48135,7 @@ function cfFullFetch() {
       return r.json();
     }),
   ])
-    .then(([d, ours]) => (cfFullS.d = { ...d, ours }))
+    .then(([d, ours]) => (cfFullS.d = { ...d, ours: { ft: {}, c: {}, ...ours } }))
     .catch((e) => {
       cfFullP = null;
       throw e;
@@ -48170,27 +48191,19 @@ const CfFullBody = Z.memo(function ({ d, kind, a, b, head }) {
     return cfFullS.err
       ? l.jsx(CfFullErr, {})
       : l.jsx("p", { className: "muted small", role: "status", children: "Loading…" });
-  if (kind === "spell" && x.t[0]?.x) return l.jsx(CfSrdSpellBody, { x: x.t[0].x });
+  if (x.t[0]?.x) return l.jsx(CfSrdSpellBody, { x: x.t[0].x });
+  const parts = x.t.map((s) => ({
+    own: s.own,
+    el: l.jsxs("div", {
+      className: "cf-full-part",
+      children: [s.h && l.jsx("p", { className: "cf-full-sub", children: s.h }), l.jsx(CfSrdParas, { p: s.p })],
+    }),
+  }));
   return l.jsxs("div", {
     className: "cf-srd-body",
     children: [
       head && l.jsx("p", { className: "cf-full-h", children: head }),
-      x.t.map((s, i) =>
-        s.x
-          ? l.jsx(CfSrdSpellBody, { x: s.x }, i)
-          : l.jsxs(
-              "div",
-              {
-                className: "cf-full-part",
-                children: [s.h && l.jsx("p", { className: "cf-full-sub", children: s.h }), l.jsx(CfSrdParas, { p: s.p })],
-              },
-              i,
-            ),
-      ),
-      x.miss.length > 0 && l.jsx(CfFullLater, { names: x.t.length > 1 || x.miss.length > 1 ? x.miss : null }),
-      !x.own &&
-        !x.t[0]?.x &&
-        l.jsx(CfTextSrc, { page: x.page }),
+      x.hb ? parts.map((y, i) => l.jsx(Z.Fragment, { children: y.el }, i)) : cfCredited(parts, kind === "bgf" ? a.feature.page : a.page),
     ],
   });
 }, (o, n) => o.d === n.d && !!n.d && o.kind === n.kind && o.a === n.a && o.b === n.b && o.head === n.head);
@@ -48204,15 +48217,9 @@ function CfFullErr() {
     ],
   });
 }
-const CfFullLater = ({ names }) =>
-  l.jsx("p", {
-    className: "cf-full-later",
-    children: names ? `Full description coming later: ${names.join(", ")}` : "Full description coming later",
-  });
 /** The link and what it opens, as two pieces: in a grid of cards the text goes
- *  under the whole row. `shown`: the summary is on screen already. `quiet`: the list
- *  around it names the entries that have no text yet. */
-function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
+ *  under the whole row. `shown`: the summary is on screen already. */
+function useCfFull({ kind, a, b, name, shown = !0, head, place = "" }) {
   const d = useCfFullStore(),
     id = Z.useId(),
     key = `${place}${kind}:${b?.id ?? b ?? ""}:${a.id ?? a.name}`,
@@ -48223,8 +48230,7 @@ function useCfFull({ kind, a, b, name, shown = !0, quiet, head, place = "" }) {
     on = own ?? (kind !== "class" && cfFullAll() && !!d);
   if (!kind || (hb && shown) || x === null) return [null, null];
   if (!d && (b?.id === "dragonborn" || (kind === "opt" && cfOptBare(a, b)))) return [null, null];
-  if (x && ((x.same && shown) || (x.own && !x.t.length))) return [null, null];
-  if (x && !x.t.length) return [quiet ? null : l.jsx(CfFullLater, {}), null];
+  if (x && ((x.same && shown) || !x.t.length)) return [null, null];
   return [
     l.jsxs("button", {
       type: "button",
@@ -48259,12 +48265,6 @@ function CfFullCard({ children, li, ...p }) {
       children: [l.jsxs("div", { className: "cf-cell", children: [children, link] }), box],
     });
   return li ? l.jsx("li", { className: "cf-cell-li", children: all }) : all;
-}
-// The names in a list that have no text yet, on one line. items: [[kind, a, b]]
-function CfFullMiss({ items }) {
-  const d = useCfFullStore(),
-    names = d ? items.filter((k) => cfFull(d, ...k)?.miss.length).map((k) => k[1].name) : [];
-  return names.length ? l.jsx(CfFullLater, { names: [...new Set(names)] }) : null;
 }
 function CfFullSwitch() {
   const d = useCfFullStore(),

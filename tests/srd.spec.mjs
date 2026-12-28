@@ -46,13 +46,11 @@ test("sheet features expand to the full SRD text, with the CC-BY credit", async 
   expect(errors).toEqual([]);
 });
 
-test("features outside the SRD say so", async ({ page }) => {
+test("the chosen fighting style comes with its own text", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page, "Champion Fighter");
   await go(page, `#/sheet/${id}`);
   await view(page, "Features");
-  const li = page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: /^Military Rank$/ }) });
-  await expect(li.locator(".cf-nosrd")).toHaveText("Not in the SRD: summary only.");
   // the chosen fighting style's text is included with Fighting Style
   const fs = page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: /^Fighting Style$/ }) });
   await fs.locator("summary").click();

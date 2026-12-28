@@ -24,7 +24,7 @@ const patch = async (page, p) => {
 };
 
 /** Open and close the link: nothing it does may touch the hero, or move the link. */
-async function opens(page, name, text) {
+async function opens(page, name, text, src = ".cf-srd-src") {
   const b = link(page, name).first();
   await expect(b).toHaveAttribute("aria-expanded", "false");
   const before = await picks(page);
@@ -34,7 +34,7 @@ async function opens(page, name, text) {
   await expect(b).toHaveAttribute("aria-expanded", "true");
   const box = page.locator(`[id="${await b.getAttribute("aria-controls")}"]`);
   await expect(box).toContainText(text);
-  await expect(box.locator(".cf-srd-src")).toHaveCount(1);
+  await expect(box.locator(src)).toHaveCount(1);
   expect(Math.abs((await b.boundingBox()).y - y)).toBeLessThanOrEqual(1);
   const below = (await box.boundingBox()).y - y;
   expect(below).toBeGreaterThan(20);
@@ -177,20 +177,16 @@ test("tables come along, and dark mode stays readable", async ({ page }) => {
   expect(await low()).toEqual([]);
 });
 
-test("entries without a full text say so once each", async ({ page }) => {
+test("nothing says a description is still coming, and no trait is shown twice", async ({ page }) => {
   const id = await startHero(page, "Evocation Wizard");
-  await go(page, `#/build/${id}/spells`);
-  // Every spell has one, the SRD's or ours.
-  await expect(page.locator(".spell-pick").getByText("Full description coming later")).toHaveCount(0);
   await patch(page, { raceId: "elf", subraceId: "drow" });
   await go(page, `#/build/${id}/race`);
-  const cell = page.locator(".cf-cell", { hasText: "Dark Elf (Drow)" });
-  await expect(cell.getByText("Full description coming later")).toHaveCount(1);
-  // The list of traits names the ones that are missing, on one line.
+  await opens(page, "Dark Elf (Drow)", "faerie fire once", ".cf-own-src");
   await page.getByText("What each trait does").click();
-  const list = page.locator(".trait-list");
-  await expect(list.getByText(/Full description coming later/)).toHaveCount(1);
-  await expect(list.getByText(/Full description coming later/)).toContainText("Drow Magic");
+  await opens(page, "Drow Magic", "dancing lights", ".cf-own-src");
+  await expect(page.getByText(/coming later/)).toHaveCount(0);
+  await link(page, "High Elf").click();
+  await expect(page.getByRole("group", { name: "High Elf", exact: true }).getByText("Elf Weapon Training.")).toHaveCount(1);
 });
 
 test("homebrew shows its author's text, and no link that only repeats it", async ({ page }) => {
@@ -212,7 +208,6 @@ test("homebrew shows its author's text, and no link that only repeats it", async
   const row = page.locator(".spell-pick li", { hasText: "Glimmer" });
   await expect(row).toContainText("A small light blinks.");
   await expect(row.locator(".cf-full")).toHaveCount(0);
-  await expect(row.getByText(/coming later/)).toHaveCount(0);
   // Quick mode hides the summaries, so there the link shows it.
   await page.evaluate(() => localStorage.setItem("cfpublic.mode", "quick"));
   await page.reload();
@@ -273,8 +268,7 @@ test("the level-up box has descriptions too", async ({ page }) => {
   expect((await picks(page)).subclassId).toBe(null);
 });
 
-// To tick an entry off, add its text and take it out of tests/fixtures/no-full-text.json.
-test("every entry has a full text or is on the list of those that don't yet", async ({ page }) => {
+test("every entry has a full text, except the bare names that need none", async ({ page }) => {
   await page.route("**/app.js", async (route) => {
     const r = await route.fetch();
     await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { classes: _s, races: Zo, feats: ec, bgs: Po, spells: Wn, full: cfFull, load: cfFullFetch };" });
@@ -287,7 +281,7 @@ test("every entry has a full text or is on the list of those that don't yet", as
       const x = cf.full(d, ...k);
       if (!x) put("noLink", kind, name);
       else if (x.same) put("repeats", kind, name);
-      else if (!x.t.length || x.miss.length) put("missing", kind, name);
+      else if (!x.t.length || x.t.some((y) => !y.x && !y.p?.length)) put("missing", kind, name);
     };
     // Each option once, however many places offer it; spells are listed as spells.
     const seen = new Set(cf.spells.map((s) => s.name)),

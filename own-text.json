@@ -808,5 +808,2187 @@
    ],
    "own": true
   }
+ },
+ "f": {
+  "path of the totem warrior@path of the totem warrior": [
+   "An animal spirit guides you, protects you and lends you its strength when you rage."
+  ],
+  "spirit seeker@path of the totem warrior": [
+   "You can cast beast sense and speak with animals, but only as rituals."
+  ],
+  "totem spirit@path of the totem warrior": [
+   "Choose a totem animal: bear, eagle or wolf. You gain its benefit, which works while you rage.",
+   "You need a physical totem, such as an amulet, that holds fur, feathers, claws, teeth or bones of the animal. You make it or get hold of it yourself. If you like, you also take on a small physical trait of your animal, such as a shaggy mane or a hawk’s sharp stare.",
+   "With your DM’s agreement, your totem can be a related animal that suits your homeland better."
+  ],
+  "aspect of the beast@path of the totem warrior": [
+   "Choose a totem animal and gain its benefit, which works all the time and not only while you rage. It can be the animal you chose at 3rd level or a different one."
+  ],
+  "spirit walker@path of the totem warrior": [
+   "You can cast commune with nature, but only as a ritual. The answers reach you through a spirit in the shape of an animal you chose for Totem Spirit or Aspect of the Beast."
+  ],
+  "totemic attunement@path of the totem warrior": [
+   "Choose a totem animal and gain its benefit, which works while you rage. It can be an animal you chose before or a different one."
+  ],
+  "college of valor@college of valor": [
+   "Bards of this college sing of heroes and mean to join them. You’ll find them in the middle of the fight, not behind it."
+  ],
+  "bonus proficiencies@college of valor": [
+   "You gain proficiency with medium armor, shields and martial weapons."
+  ],
+  "combat inspiration@college of valor": [
+   "A creature that has one of your Bardic Inspiration dice gets two more ways to use it:",
+   "• When it rolls damage for a weapon, it can roll the die and add the result to that damage.",
+   "• When it’s attacked, it can use its reaction to roll the die and add the result to its AC against that attack. It decides after it sees the attack roll, but before it knows whether the attack hits."
+  ],
+  "extra attack@college of valor": [
+   "When you take the Attack action on your turn, you attack twice instead of once."
+  ],
+  "battle magic@college of valor": [
+   "When you use your action to cast a bard spell, you can make one weapon attack as a bonus action."
+  ],
+  "knowledge domain@knowledge domain": [
+   "The gods of knowledge prize learning above all. Their clerics collect lore and secrets, to share them or to guard them.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "Knowledge Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "command, identify"
+     ],
+     [
+      "3rd",
+      "augury, suggestion"
+     ],
+     [
+      "5th",
+      "nondetection, speak with dead"
+     ],
+     [
+      "7th",
+      "arcane eye, confusion"
+     ],
+     [
+      "9th",
+      "legend lore, scrying"
+     ]
+    ]
+   }
+  ],
+  "blessings of knowledge@knowledge domain": [
+   "You learn two languages of your choice.",
+   "Also choose two of these skills: Arcana, History, Nature and Religion. You become proficient in both, and your proficiency bonus is doubled for any ability check that uses them."
+  ],
+  "channel divinity: knowledge of the ages@knowledge domain": [
+   "As an action, you use your Channel Divinity and choose one skill or tool. You’re proficient with it for 10 minutes."
+  ],
+  "channel divinity: read thoughts@knowledge domain": [
+   "As an action, you use your Channel Divinity and choose a creature you can see within 60 feet of you. It makes a Wisdom saving throw. On a success, you can’t use this feature on it again until you finish a long rest.",
+   "On a failure, you can read its surface thoughts for 1 minute, as long as it’s within 60 feet of you. These are what it’s feeling and thinking about right now.",
+   "During that minute, you can use your action to end this effect and cast suggestion on the creature without spending a spell slot. It fails its saving throw against that spell automatically."
+  ],
+  "potent spellcasting@knowledge domain": [
+   "You add your Wisdom modifier to the damage of every cleric cantrip."
+  ],
+  "visions of the past@knowledge domain": [
+   "You can call up visions of an object you hold or of the place you’re in. You spend at least 1 minute in prayer and meditation, and can go on for as many minutes as your Wisdom score. You have to concentrate the whole time, as you would on a spell. You can use this again after a short or long rest.",
+   [
+    "Object Reading.",
+    "You see the object’s previous owner. After 1 minute, you learn how that owner got the object and lost it, and the latest important event that involved them both. For 1 more minute each, you learn the same about earlier owners, as long as they had it within a number of days equal to your Wisdom score."
+   ],
+   [
+    "Area Reading.",
+    "You see what happened around you: in a room, a street, a tunnel or a clearing, up to a 50-foot cube. You can look back a number of days equal to your Wisdom score. Each minute shows you one important event, the most recent first. Most of these involve strong feelings, such as a fight, a murder, a wedding or a birth. They can also be ordinary events that matter to your situation."
+   ]
+  ],
+  "light domain@light domain": [
+   "The gods of light stand for hope and truth. Their clerics bring the dawn into dark places, and burn what hides there.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "Light Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "burning hands, faerie fire"
+     ],
+     [
+      "3rd",
+      "flaming sphere, scorching ray"
+     ],
+     [
+      "5th",
+      "daylight, fireball"
+     ],
+     [
+      "7th",
+      "guardian of faith, wall of fire"
+     ],
+     [
+      "9th",
+      "flame strike, scrying"
+     ]
+    ]
+   }
+  ],
+  "bonus cantrip@light domain": [
+   "You know the light cantrip, if you didn’t know it already."
+  ],
+  "warding flare@light domain": [
+   "When a creature you can see within 30 feet of you attacks you, you can use your reaction to make light flash in its eyes. The attack roll has disadvantage. An attacker that can’t be blinded isn’t affected.",
+   "You can do this a number of times equal to your Wisdom modifier, at least once. You regain all uses after a long rest."
+  ],
+  "channel divinity: radiance of the dawn@light domain": [
+   "As an action, you hold up your holy symbol and use your Channel Divinity. Any magical darkness within 30 feet of you is dispelled.",
+   "Each hostile creature within 30 feet of you also makes a Constitution saving throw. It takes radiant damage equal to 2d10 + your cleric level on a failure, or half as much on a success. A creature that has total cover from you isn’t affected."
+  ],
+  "improved flare@light domain": [
+   "You can also use your reaction for Warding Flare when a creature you can see within 30 feet of you attacks someone else. That attack roll has disadvantage."
+  ],
+  "potent spellcasting@light domain": [
+   "You add your Wisdom modifier to the damage of every cleric cantrip."
+  ],
+  "corona of light@light domain": [
+   "As an action, you surround yourself with sunlight for 1 minute or until you end it with another action. You shed bright light in a 60-foot radius and dim light for 30 feet beyond that.",
+   "Your enemies in the bright light have disadvantage on saving throws against any spell that deals fire or radiant damage."
+  ],
+  "nature domain@nature domain": [
+   "The gods of nature watch over forests, fields and wild animals. So do their clerics, with a blessing or with thorns.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "Nature Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "animal friendship, speak with animals"
+     ],
+     [
+      "3rd",
+      "barkskin, spike growth"
+     ],
+     [
+      "5th",
+      "plant growth, wind wall"
+     ],
+     [
+      "7th",
+      "dominate beast, grasping vine"
+     ],
+     [
+      "9th",
+      "insect plague, tree stride"
+     ]
+    ]
+   }
+  ],
+  "acolyte of nature@nature domain": [
+   "You learn one druid cantrip of your choice. It doesn’t count toward the number of cantrips you know, and it’s a cleric cantrip for you.",
+   "You also gain proficiency in one of these skills: Animal Handling, Nature or Survival."
+  ],
+  "bonus proficiency@nature domain": [
+   "You gain proficiency with heavy armor."
+  ],
+  "channel divinity: charm animals and plants@nature domain": [
+   "As an action, you hold up your holy symbol, call on your deity and use your Channel Divinity. Each beast and plant creature within 30 feet of you that can see you makes a Wisdom saving throw.",
+   "On a failure, it’s charmed by you for 1 minute or until it takes damage. While charmed, it’s friendly to you and to any other creatures you choose."
+  ],
+  "dampen elements@nature domain": [
+   "When you or a creature within 30 feet of you takes acid, cold, fire, lightning or thunder damage, you can use your reaction to give the one taking it resistance to that damage. This counts for that one time only."
+  ],
+  "divine strike@nature domain": [
+   "Once on each of your turns, when you hit a creature with a weapon attack, you can deal 1d8 extra damage to it: cold, fire or lightning, as you choose. From 14th level, it’s 2d8."
+  ],
+  "master of nature@nature domain": [
+   "While creatures are charmed by your Charm Animals and Plants, you can use a bonus action on your turn to tell them what to do. You say aloud what each of them will do on its next turn."
+  ],
+  "tempest domain@tempest domain": [
+   "The gods of storm and sea are feared as much as they’re loved. Their clerics fight with thunder and lightning.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "Tempest Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "fog cloud, thunderwave"
+     ],
+     [
+      "3rd",
+      "gust of wind, shatter"
+     ],
+     [
+      "5th",
+      "call lightning, sleet storm"
+     ],
+     [
+      "7th",
+      "control water, ice storm"
+     ],
+     [
+      "9th",
+      "destructive wave, insect plague"
+     ]
+    ]
+   }
+  ],
+  "bonus proficiencies@tempest domain": [
+   "You gain proficiency with martial weapons and heavy armor."
+  ],
+  "wrath of the storm@tempest domain": [
+   "When a creature within 5 feet of you that you can see hits you with an attack, you can use your reaction to strike back. It makes a Dexterity saving throw and takes 2d8 lightning or thunder damage, as you choose. On a success, it takes half as much.",
+   "You can do this a number of times equal to your Wisdom modifier, at least once. You regain all uses after a long rest."
+  ],
+  "channel divinity: destructive wrath@tempest domain": [
+   "When you roll lightning or thunder damage, you can use your Channel Divinity to deal the maximum damage instead of rolling."
+  ],
+  "thunderbolt strike@tempest domain": [
+   "When you deal lightning damage to a Large or smaller creature, you can also push it up to 10 feet away from you."
+  ],
+  "divine strike@tempest domain": [
+   "Once on each of your turns, when you hit a creature with a weapon attack, you can deal 1d8 extra thunder damage to it. From 14th level, it’s 2d8."
+  ],
+  "stormborn@tempest domain": [
+   "You have a flying speed equal to your walking speed whenever you aren’t indoors or underground."
+  ],
+  "trickery domain@trickery domain": [
+   "The gods of trickery laugh at pride and at rules. Their clerics would rather win with a disguise or a well-placed lie than by charging in.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "Trickery Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "charm person, disguise self"
+     ],
+     [
+      "3rd",
+      "mirror image, pass without trace"
+     ],
+     [
+      "5th",
+      "blink, dispel magic"
+     ],
+     [
+      "7th",
+      "dimension door, polymorph"
+     ],
+     [
+      "9th",
+      "dominate person, modify memory"
+     ]
+    ]
+   }
+  ],
+  "blessing of the trickster@trickery domain": [
+   "As an action, you touch a willing creature other than yourself. It has advantage on Dexterity (Stealth) checks for 1 hour, or until you use this feature again."
+  ],
+  "channel divinity: invoke duplicity@trickery domain": [
+   "As an action, you use your Channel Divinity to create a perfect illusion of yourself in an empty space you can see within 30 feet of you. It lasts 1 minute, or until you lose your concentration, as if you were concentrating on a spell.",
+   "As a bonus action on your turn, you can move the illusion up to 30 feet to a space you can see. It has to stay within 120 feet of you.",
+   "You can cast spells as if you were in the illusion’s space, but you still use your own senses.",
+   "When you and the illusion are both within 5 feet of a creature that can see the illusion, you have advantage on attack rolls against that creature."
+  ],
+  "channel divinity: cloak of shadows@trickery domain": [
+   "As an action, you use your Channel Divinity to become invisible until the end of your next turn. You become visible sooner if you attack or cast a spell."
+  ],
+  "divine strike@trickery domain": [
+   "Once on each of your turns, when you hit a creature with a weapon attack, you can deal 1d8 extra poison damage to it. From 14th level, it’s 2d8."
+  ],
+  "improved duplicity@trickery domain": [
+   "Invoke Duplicity can create up to four copies of you instead of one. As a bonus action on your turn, you can move any number of them up to 30 feet each. Each has to stay within 120 feet of you."
+  ],
+  "war domain@war domain": [
+   "The gods of war ask for courage. Their clerics fight in the front rank and pull others along with them.",
+   [
+    "Domain Spells.",
+    "You always have the domain spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re cleric spells for you."
+   ],
+   {
+    "cap": "War Domain Spells",
+    "th": [
+     "Cleric Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "divine favor, shield of faith"
+     ],
+     [
+      "3rd",
+      "magic weapon, spiritual weapon"
+     ],
+     [
+      "5th",
+      "crusader’s mantle, spirit guardians"
+     ],
+     [
+      "7th",
+      "freedom of movement, stoneskin"
+     ],
+     [
+      "9th",
+      "flame strike, hold monster"
+     ]
+    ]
+   }
+  ],
+  "bonus proficiencies@war domain": [
+   "You gain proficiency with martial weapons and heavy armor."
+  ],
+  "war priest@war domain": [
+   "When you take the Attack action, you can make one weapon attack as a bonus action.",
+   "You can do this a number of times equal to your Wisdom modifier, at least once. You regain all uses after a long rest."
+  ],
+  "channel divinity: guided strike@war domain": [
+   "When you make an attack roll, you can use your Channel Divinity to add 10 to it. You decide after you see the roll, but before the DM says whether it hits."
+  ],
+  "channel divinity: war god's blessing@war domain": [
+   "When a creature within 30 feet of you makes an attack roll, you can use your reaction and your Channel Divinity to add 10 to that roll. You decide after you see the roll, but before the DM says whether it hits."
+  ],
+  "divine strike@war domain": [
+   "Once on each of your turns, when you hit a creature with a weapon attack, you can deal 1d8 extra damage to it, of the same type as the weapon’s. From 14th level, it’s 2d8."
+  ],
+  "avatar of battle@war domain": [
+   "You have resistance to bludgeoning, piercing and slashing damage from nonmagical attacks."
+  ],
+  "circle of the moon@circle of the moon": [
+   "Druids of this circle are at home in an animal’s body. They change shape often, and fight that way."
+  ],
+  "combat wild shape@circle of the moon": [
+   "You can use Wild Shape as a bonus action instead of an action.",
+   "While you’re transformed by it, you can use a bonus action to spend one spell slot and regain 1d8 hit points for each level of the slot."
+  ],
+  "circle forms@circle of the moon": [
+   "You can use Wild Shape to become a beast with a challenge rating of up to 1. This replaces the highest rating in the Beast Shapes table, but the table’s other limits still count, such as those on flying and swimming.",
+   "From 6th level, the highest rating is your druid level divided by 3, rounded down."
+  ],
+  "primal strike@circle of the moon": [
+   "Your attacks in beast form count as magical when that matters for overcoming resistance and immunity to nonmagical attacks and damage."
+  ],
+  "elemental wild shape@circle of the moon": [
+   "You can spend two uses of Wild Shape at once to become an air, earth, fire or water elemental."
+  ],
+  "thousand forms@circle of the moon": [
+   "You can cast alter self at will."
+  ],
+  "battle master@battle master": [
+   "Fighting is a craft to you, with a theory and a history worth studying. You win by technique as much as by strength."
+  ],
+  "combat superiority@battle master": [
+   "You learn maneuvers and gain superiority dice that power them.",
+   [
+    "Maneuvers.",
+    "You learn three maneuvers of your choice. You can use only one of them on each attack. You learn two more at 7th, 10th and 15th level. Each time you do, you can also swap one you know for another."
+   ],
+   [
+    "Superiority dice.",
+    "You have four of them, and they’re d8s. A die is spent when you use it, and you regain them all after a short or long rest. You gain a fifth die at 7th level and a sixth at 15th. They become d10s at 10th level and d12s at 18th."
+   ],
+   [
+    "Saving throws.",
+    "Some maneuvers call for a saving throw. The DC is 8 + your proficiency bonus + your Strength or Dexterity modifier, as you choose."
+   ]
+  ],
+  "student of war@battle master": [
+   "You gain proficiency with one type of artisan’s tools of your choice."
+  ],
+  "know your enemy@battle master": [
+   "Spend at least 1 minute watching a creature or dealing with it outside combat. You then learn how it compares to you. For two of these things that you choose, the DM tells you whether it’s your equal, better or worse:",
+   "• Strength score",
+   "• Dexterity score",
+   "• Constitution score",
+   "• Armor Class",
+   "• Current hit points",
+   "• Total class levels, if it has any",
+   "• Fighter levels, if it has any"
+  ],
+  "improved combat superiority@battle master": [
+   "Your superiority dice become d10s. At 18th level, they become d12s."
+  ],
+  "relentless@battle master": [
+   "When you roll initiative and have no superiority dice left, you regain one."
+  ],
+  "eldritch knight@eldritch knight": [
+   "You add a wizard’s study to a soldier’s training. Your spells mostly shield you or strike your enemies."
+  ],
+  "spellcasting@eldritch knight": [
+   "You can cast wizard spells. Your spellcasting ability is Intelligence. Your spell save DC is 8 + your proficiency bonus + your Intelligence modifier, and your spell attack modifier is your proficiency bonus + your Intelligence modifier.",
+   [
+    "Cantrips.",
+    "You learn two wizard cantrips of your choice, and a third at 10th level."
+   ],
+   [
+    "Spell slots.",
+    "The table shows your slots. You regain all of them after a long rest."
+   ],
+   [
+    "Spells known.",
+    "You know three 1st-level wizard spells. Two of them have to be abjuration or evocation spells. The table shows when you learn more. Those also have to be abjuration or evocation spells, of a level you have slots for. The ones you learn at 8th, 14th and 20th level can be of any school."
+   ],
+   [
+    "Swapping spells.",
+    "When you gain a fighter level, you can replace one wizard spell you know with another, of a level you have slots for. It has to be an abjuration or evocation spell, unless it replaces one you learned at 3rd, 8th, 14th or 20th level from any school."
+   ],
+   {
+    "cap": "Eldritch Knight Spellcasting",
+    "th": [
+     "Fighter Level",
+     "Cantrips",
+     "Spells Known",
+     "1st",
+     "2nd",
+     "3rd",
+     "4th"
+    ],
+    "tr": [
+     [
+      "3rd",
+      "2",
+      "3",
+      "2",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "4th",
+      "2",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "5th",
+      "2",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "6th",
+      "2",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "7th",
+      "2",
+      "5",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "8th",
+      "2",
+      "6",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "9th",
+      "2",
+      "6",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "10th",
+      "3",
+      "7",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "11th",
+      "3",
+      "8",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "12th",
+      "3",
+      "8",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "13th",
+      "3",
+      "9",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "14th",
+      "3",
+      "10",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "15th",
+      "3",
+      "10",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "16th",
+      "3",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "17th",
+      "3",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "18th",
+      "3",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "19th",
+      "3",
+      "12",
+      "4",
+      "3",
+      "3",
+      "1"
+     ],
+     [
+      "20th",
+      "3",
+      "13",
+      "4",
+      "3",
+      "3",
+      "1"
+     ]
+    ]
+   }
+  ],
+  "weapon bond@eldritch knight": [
+   "You can bond with a weapon through a ritual that takes 1 hour, which can be part of a short rest. The weapon has to be within your reach the whole time, and you touch it at the end.",
+   "You can’t be disarmed of a bonded weapon unless you’re incapacitated. If it’s on the same plane as you, you can use a bonus action on your turn to teleport it to your hand.",
+   "You can have two bonded weapons, but you summon one at a time. To bond with a third, you have to break one of the other bonds."
+  ],
+  "war magic@eldritch knight": [
+   "When you use your action to cast a cantrip, you can make one weapon attack as a bonus action."
+  ],
+  "eldritch strike@eldritch knight": [
+   "When you hit a creature with a weapon attack, it has disadvantage on the next saving throw it makes against a spell you cast before the end of your next turn."
+  ],
+  "arcane charge@eldritch knight": [
+   "When you use Action Surge, you can teleport up to 30 feet to an empty space you can see. You do this before or after the extra action."
+  ],
+  "improved war magic@eldritch knight": [
+   "When you use your action to cast any spell, you can make one weapon attack as a bonus action."
+  ],
+  "way of shadow@way of shadow": [
+   "You use darkness as others use a weapon. Monks of this way work as spies, thieves and killers."
+  ],
+  "shadow arts@way of shadow": [
+   "As an action, you can spend 2 ki points to cast darkness, darkvision, pass without trace or silence. You need no material components.",
+   "You also learn the minor illusion cantrip, if you don’t know it already."
+  ],
+  "shadow step@way of shadow": [
+   "When you’re in dim light or darkness, you can use a bonus action to teleport up to 60 feet to an empty space you can see that is also in dim light or darkness. You then have advantage on the first melee attack you make before the end of the turn."
+  ],
+  "cloak of shadows@way of shadow": [
+   "When you’re in dim light or darkness, you can use your action to become invisible. You stay invisible until you attack, cast a spell or enter bright light."
+  ],
+  "opportunist@way of shadow": [
+   "When a creature within 5 feet of you is hit by an attack that someone else made, you can use your reaction to make a melee attack against it."
+  ],
+  "way of the four elements@way of the four elements": [
+   "You train to move fire, water, air and earth as easily as your own hands."
+  ],
+  "disciple of the elements@way of the four elements": [
+   "You learn Elemental Attunement and one other elemental discipline of your choice. You learn another at 6th, 11th and 17th level. Each time you do, you can also swap one you know for another.",
+   [
+    "Elemental Attunement.",
+    "As an action, you control the elements within 30 feet of you for one of these effects:"
+   ],
+   "• You create a harmless sight, sound or feeling that fits an element and is over at once, such as a few sparks, a breeze, a little mist or a soft rumble.",
+   "• You light or put out a candle, a torch or a small campfire.",
+   "• You chill or warm up to 1 pound of nonliving material for up to 1 hour.",
+   "• You make earth, fire, water or mist that fits in a 1-foot cube take a rough shape for 1 minute.",
+   [
+    "Casting spells.",
+    "Some disciplines let you cast a spell. You use its normal casting time and rules, but you need no material components."
+   ],
+   [
+    "Spending more ki.",
+    "From 5th level, you can spend extra ki points to cast a discipline’s spell at a higher level, if the spell allows it. Each extra point raises its level by 1. The table shows the most you can spend on one spell, the normal cost included."
+   ],
+   {
+    "cap": "Ki Points per Spell",
+    "th": [
+     "Monk Level",
+     "Most Ki Points"
+    ],
+    "tr": [
+     [
+      "5th–8th",
+      "3"
+     ],
+     [
+      "9th–12th",
+      "4"
+     ],
+     [
+      "13th–16th",
+      "5"
+     ],
+     [
+      "17th–20th",
+      "6"
+     ]
+    ]
+   }
+  ],
+  "oath of the ancients@oath of the ancients": [
+   "Those who swear this oath fight for whatever makes life worth living, such as growing things, laughter and kindness.",
+   [
+    "Tenets of the Ancients.",
+    "These are the principles, in our own words:"
+   ],
+   [
+    "Bring light.",
+    "Be kind and forgiving, so that people have a reason to hope."
+   ],
+   [
+    "Protect light.",
+    "Defend what is good and alive from anyone who would crush it or lay the world waste."
+   ],
+   [
+    "Keep your own light.",
+    "Make time for music, friends and beautiful things. If you have no joy left, you have none to give."
+   ],
+   [
+    "Be a light.",
+    "Act so that people take heart when they see you."
+   ],
+   [
+    "Oath Spells.",
+    "You always have the oath spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re paladin spells for you."
+   ],
+   {
+    "cap": "Oath of the Ancients Spells",
+    "th": [
+     "Paladin Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "3rd",
+      "ensnaring strike, speak with animals"
+     ],
+     [
+      "5th",
+      "misty step, moonbeam"
+     ],
+     [
+      "9th",
+      "plant growth, protection from energy"
+     ],
+     [
+      "13th",
+      "ice storm, stoneskin"
+     ],
+     [
+      "17th",
+      "commune with nature, tree stride"
+     ]
+    ]
+   }
+  ],
+  "channel divinity: nature's wrath@oath of the ancients": [
+   "As an action, you use your Channel Divinity to make ghostly vines grab a creature you can see within 10 feet of you. It makes a Strength or Dexterity saving throw, as it chooses, and is restrained on a failure.",
+   "It repeats the saving throw at the end of each of its turns. On a success, it breaks free and the vines vanish."
+  ],
+  "channel divinity: turn the faithless@oath of the ancients": [
+   "As an action, you hold up your holy symbol and use your Channel Divinity. Each fey and fiend within 30 feet of you that can hear you makes a Wisdom saving throw. On a failure, it’s turned for 1 minute or until it takes damage.",
+   "A turned creature has to spend its turns trying to get as far away from you as it can. It can’t willingly move to a space within 30 feet of you, and it can’t take reactions. Its only actions are to Dash or to try to escape from something that keeps it from moving. If it has nowhere to move, it can Dodge.",
+   "If an illusion, a changed shape or another effect hides the creature’s true form, that form shows while it’s turned."
+  ],
+  "aura of warding@oath of the ancients": [
+   "You and friendly creatures within 10 feet of you have resistance to damage from spells. From 18th level, the aura reaches 30 feet."
+  ],
+  "undying sentinel@oath of the ancients": [
+   "When you drop to 0 hit points without being killed outright, you can drop to 1 hit point instead. You can use this again after a long rest.",
+   "You also suffer none of the drawbacks of old age, and magic can’t age you."
+  ],
+  "elder champion@oath of the ancients": [
+   "As an action, you take on the shape of an ancient force of nature. You choose what you look like. You might grow antlers or a coat of moss, for example. For 1 minute, you gain these benefits:",
+   "• You regain 10 hit points at the start of each of your turns.",
+   "• You can cast paladin spells with a casting time of 1 action as a bonus action instead.",
+   "• Enemies within 10 feet of you have disadvantage on saving throws against your paladin spells and your Channel Divinity.",
+   "You can use this again after a long rest."
+  ],
+  "oath of vengeance@oath of vengeance": [
+   "You swore to hunt down those who have done great wrong, and to make them pay.",
+   [
+    "Tenets of Vengeance.",
+    "These are the principles, in our own words:"
+   ],
+   [
+    "The worse evil first.",
+    "When you have to choose between your sworn foes and a lesser evil, fight the worse one."
+   ],
+   [
+    "No mercy for the wicked.",
+    "Ordinary foes may win your mercy. Your sworn enemies may not."
+   ],
+   [
+    "Whatever it takes.",
+    "Don’t let your own doubts save your enemies."
+   ],
+   [
+    "Make it right.",
+    "Your foes did harm because you weren’t there to stop them. Help the people they hurt."
+   ],
+   [
+    "Oath Spells.",
+    "You always have the oath spells in the table prepared from the level shown. They don’t count toward the number of spells you can prepare, and they’re paladin spells for you."
+   ],
+   {
+    "cap": "Oath of Vengeance Spells",
+    "th": [
+     "Paladin Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "3rd",
+      "bane, hunter’s mark"
+     ],
+     [
+      "5th",
+      "hold person, misty step"
+     ],
+     [
+      "9th",
+      "haste, protection from energy"
+     ],
+     [
+      "13th",
+      "banishment, dimension door"
+     ],
+     [
+      "17th",
+      "hold monster, scrying"
+     ]
+    ]
+   }
+  ],
+  "channel divinity: abjure enemy@oath of vengeance": [
+   "As an action, you hold up your holy symbol, use your Channel Divinity and choose a creature you can see within 60 feet of you. It makes a Wisdom saving throw, unless it’s immune to being frightened. Fiends and undead have disadvantage on it.",
+   "• On a failure, the creature is frightened for 1 minute or until it takes damage. While frightened, its speed is 0 and nothing can increase it.",
+   "• On a success, its speed is halved for 1 minute or until it takes damage."
+  ],
+  "channel divinity: vow of enmity@oath of vengeance": [
+   "As a bonus action, you use your Channel Divinity and choose a creature you can see within 10 feet of you. You have advantage on attack rolls against it for 1 minute, or until it drops to 0 hit points or falls unconscious."
+  ],
+  "relentless avenger@oath of vengeance": [
+   "When you hit a creature with an opportunity attack, you can move up to half your speed right after the attack, as part of the same reaction. This movement doesn’t provoke opportunity attacks."
+  ],
+  "soul of vengeance@oath of vengeance": [
+   "When a creature under your Vow of Enmity makes an attack, you can use your reaction to make a melee weapon attack against it, if it’s within range."
+  ],
+  "avenging angel@oath of vengeance": [
+   "As an action, you take on the shape of an angel of vengeance. For 1 hour, you gain these benefits:",
+   "• Wings grow from your back and give you a flying speed of 60 feet.",
+   "• You give off an aura of menace that reaches 30 feet. The first time in a battle that an enemy enters the aura or starts its turn there, it makes a Wisdom saving throw. On a failure, it’s frightened of you for 1 minute or until it takes damage. Attack rolls against the frightened creature have advantage.",
+   "You can use this again after a long rest."
+  ],
+  "beast master@beast master": [
+   "You and an animal fight as one. The bond between you is stronger than either of you alone."
+  ],
+  "ranger's companion@beast master": [
+   "A beast travels and fights at your side. Choose one that is Medium or smaller and has a challenge rating of 1/4 or lower.",
+   [
+    "Its numbers.",
+    "Add your proficiency bonus to its AC, attack rolls and damage rolls, and to the saving throws and skills it’s proficient in. Its hit point maximum is its normal one or four times your ranger level, whichever is higher. It can spend Hit Dice during a short rest, like any creature."
+   ],
+   [
+    "In combat.",
+    "It obeys you as well as it can and acts on your initiative. On your turn, you can tell it where to move, which takes no action. You can use your action to tell it to Attack, Dash, Disengage or Help. If you give no command, it takes the Dodge action. It never needs a command to use its reaction, for example for an opportunity attack."
+   ],
+   [
+    "Extra Attack.",
+    "Once you have this feature, you can make one weapon attack yourself when you command the beast to Attack."
+   ],
+   [
+    "Without you.",
+    "If you’re incapacitated or absent, the beast acts on its own and concentrates on protecting you and itself."
+   ],
+   [
+    "Traveling.",
+    "While only the two of you travel through your favored terrain, you can move stealthily at a normal pace."
+   ],
+   [
+    "If it dies.",
+    "You can get a new companion by spending 8 hours bonding with a beast that isn’t hostile to you and meets the same requirements. It can be of the same kind or another."
+   ]
+  ],
+  "exceptional training@beast master": [
+   "On any of your turns when your companion doesn’t attack, you can use a bonus action to tell it to Dash, Disengage or Help on its turn.",
+   "Its attacks also count as magical when that matters for overcoming resistance and immunity to nonmagical attacks and damage."
+  ],
+  "bestial fury@beast master": [
+   "When you command your companion to Attack, it can attack twice, or use its Multiattack if it has one."
+  ],
+  "share spells@beast master": [
+   "When you cast a spell on yourself, it can also affect your companion, if the beast is within 30 feet of you."
+  ],
+  "assassin@assassin": [
+   "You were trained to kill quickly and unseen. Disguise, poison and patience are your tools."
+  ],
+  "bonus proficiencies@assassin": [
+   "You gain proficiency with the disguise kit and the poisoner’s kit."
+  ],
+  "assassinate@assassin": [
+   "You have advantage on attack rolls against any creature that hasn’t taken a turn in this combat yet. Any hit you score against a surprised creature is a critical hit."
+  ],
+  "infiltration expertise@assassin": [
+   "You can build false identities that hold up. For each, you spend 7 days and 25 gp to set up its history, profession and connections. It can’t be an identity that belongs to someone else.",
+   "For example, you could become a traveling tooth-puller, with tools, a painted sign and a few grateful patients.",
+   "When you take on the identity in disguise, others believe you’re that person until they have an obvious reason not to."
+  ],
+  "impostor@assassin": [
+   "You can copy another person’s speech, writing and behavior without fault. First you study them for at least 3 hours in all: you listen to them speak, look at their handwriting and watch how they act.",
+   "A casual observer can’t tell the difference. If a wary creature suspects something, you have advantage on any Charisma (Deception) check to avoid being found out."
+  ],
+  "death strike@assassin": [
+   "When you attack and hit a surprised creature, it makes a Constitution saving throw. The DC is 8 + your Dexterity modifier + your proficiency bonus. On a failure, your attack deals double damage to it."
+  ],
+  "arcane trickster@arcane trickster": [
+   "You’re a thief who has picked up a wizard’s tricks, mostly the kind that charm or deceive."
+  ],
+  "spellcasting@arcane trickster": [
+   "You can cast wizard spells. Your spellcasting ability is Intelligence. Your spell save DC is 8 + your proficiency bonus + your Intelligence modifier, and your spell attack modifier is your proficiency bonus + your Intelligence modifier.",
+   [
+    "Cantrips.",
+    "You learn mage hand and two other wizard cantrips of your choice, and one more at 10th level."
+   ],
+   [
+    "Spell slots.",
+    "The table shows your slots. You regain all of them after a long rest."
+   ],
+   [
+    "Spells known.",
+    "You know three 1st-level wizard spells. Two of them have to be enchantment or illusion spells. The table shows when you learn more. Those also have to be enchantment or illusion spells, of a level you have slots for. The ones you learn at 8th, 14th and 20th level can be of any school."
+   ],
+   [
+    "Swapping spells.",
+    "When you gain a rogue level, you can replace one wizard spell you know with another, of a level you have slots for. It has to be an enchantment or illusion spell, unless it replaces one you learned at 3rd, 8th, 14th or 20th level from any school."
+   ],
+   {
+    "cap": "Arcane Trickster Spellcasting",
+    "th": [
+     "Rogue Level",
+     "Cantrips",
+     "Spells Known",
+     "1st",
+     "2nd",
+     "3rd",
+     "4th"
+    ],
+    "tr": [
+     [
+      "3rd",
+      "3",
+      "3",
+      "2",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "4th",
+      "3",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "5th",
+      "3",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "6th",
+      "3",
+      "4",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "7th",
+      "3",
+      "5",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "8th",
+      "3",
+      "6",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "9th",
+      "3",
+      "6",
+      "4",
+      "2",
+      "—",
+      "—"
+     ],
+     [
+      "10th",
+      "4",
+      "7",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "11th",
+      "4",
+      "8",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "12th",
+      "4",
+      "8",
+      "4",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "13th",
+      "4",
+      "9",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "14th",
+      "4",
+      "10",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "15th",
+      "4",
+      "10",
+      "4",
+      "3",
+      "2",
+      "—"
+     ],
+     [
+      "16th",
+      "4",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "17th",
+      "4",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "18th",
+      "4",
+      "11",
+      "4",
+      "3",
+      "3",
+      "—"
+     ],
+     [
+      "19th",
+      "4",
+      "12",
+      "4",
+      "3",
+      "3",
+      "1"
+     ],
+     [
+      "20th",
+      "4",
+      "13",
+      "4",
+      "3",
+      "3",
+      "1"
+     ]
+    ]
+   }
+  ],
+  "mage hand legerdemain@arcane trickster": [
+   "When you cast mage hand, you can make the hand invisible. It can then also do these things:",
+   "• Put an object it holds into a container that another creature wears or carries.",
+   "• Take an object out of such a container.",
+   "• Use thieves’ tools at range to pick a lock or disarm a trap.",
+   "Nobody notices this if you succeed on a Dexterity (Sleight of Hand) check against the creature’s Wisdom (Perception) check.",
+   "You can also control the hand with the bonus action of your Cunning Action."
+  ],
+  "magical ambush@arcane trickster": [
+   "If you’re hidden from a creature when you cast a spell on it, it has disadvantage on any saving throw it makes against that spell this turn."
+  ],
+  "versatile trickster@arcane trickster": [
+   "As a bonus action on your turn, you can let your mage hand distract a creature within 5 feet of the hand. You have advantage on attack rolls against that creature until the end of the turn."
+  ],
+  "spell thief@arcane trickster": [
+   "Right after a creature casts a spell that targets you or has you in its area, you can use your reaction to steal it. The caster makes a saving throw with its spellcasting ability modifier, against your spell save DC.",
+   "On a failure, the spell has no effect on you. If it’s at least 1st level and of a level you can cast, you also know it for the next 8 hours and can cast it with your own spell slots. It doesn’t have to be a wizard spell. The other caster can’t cast it during those 8 hours.",
+   "You can use this again after a long rest."
+  ],
+  "wild magic@wild magic": [
+   "Your magic has a mind of its own. It’s always there, and it doesn’t always wait to be asked."
+  ],
+  "wild magic surge@wild magic": [
+   "Right after you cast a sorcerer spell of 1st level or higher, the DM can have you roll a d20. On a 1, roll on the table below. This can happen once per turn.",
+   "If the effect is a spell, Metamagic can’t change it. If it normally needs concentration, it doesn’t in this case, and it lasts its full duration.",
+   {
+    "cap": "Wild Magic Surge",
+    "th": [
+     "d100",
+     "Effect"
+    ],
+    "tr": [
+     [
+      "01–02",
+      "Roll on this table at the start of each of your turns for the next minute. Ignore this result if it comes up again."
+     ],
+     [
+      "03–04",
+      "For the next minute, you can see any invisible creature that you have line of sight to."
+     ],
+     [
+      "05–06",
+      "A modron appears in an empty space within 5 feet of you. The DM chooses and plays it. It vanishes after 1 minute."
+     ],
+     [
+      "07–08",
+      "You cast fireball as a 3rd-level spell, centered on yourself."
+     ],
+     [
+      "09–10",
+      "You cast magic missile as a 5th-level spell."
+     ],
+     [
+      "11–12",
+      "Roll a d10. Your height changes by that many inches: you shrink on an odd number and grow on an even one."
+     ],
+     [
+      "13–14",
+      "You cast confusion, centered on yourself."
+     ],
+     [
+      "15–16",
+      "For the next minute, you regain 5 hit points at the start of each of your turns."
+     ],
+     [
+      "17–18",
+      "You grow a long beard of feathers. It stays until you sneeze, and then the feathers burst off your face."
+     ],
+     [
+      "19–20",
+      "You cast grease, centered on yourself."
+     ],
+     [
+      "21–22",
+      "The next spell you cast within 1 minute that calls for a saving throw is harder to resist: creatures have disadvantage on that saving throw."
+     ],
+     [
+      "23–24",
+      "Your skin turns bright blue. Remove curse can end this."
+     ],
+     [
+      "25–26",
+      "An eye appears on your forehead for the next minute. You have advantage on Wisdom (Perception) checks that rely on sight."
+     ],
+     [
+      "27–28",
+      "For the next minute, all your spells with a casting time of 1 action have a casting time of 1 bonus action."
+     ],
+     [
+      "29–30",
+      "You teleport up to 60 feet to an empty space of your choice that you can see."
+     ],
+     [
+      "31–32",
+      "You’re taken to the Astral Plane until the end of your next turn. Then you return to the space you left, or the nearest empty one if it’s taken."
+     ],
+     [
+      "33–34",
+      "The next damaging spell you cast within 1 minute deals its maximum damage."
+     ],
+     [
+      "35–36",
+      "Roll a d10. Your age changes by that many years: you get younger on an odd number (but at least 1 year old) and older on an even one."
+     ],
+     [
+      "37–38",
+      "1d6 flumphs appear in empty spaces within 60 feet of you, played by the DM and frightened of you. They vanish after 1 minute."
+     ],
+     [
+      "39–40",
+      "You regain 2d10 hit points."
+     ],
+     [
+      "41–42",
+      "You turn into a potted plant until the start of your next turn. You’re incapacitated and vulnerable to all damage. If you drop to 0 hit points, the pot breaks and you turn back."
+     ],
+     [
+      "43–44",
+      "For the next minute, you can teleport up to 20 feet as a bonus action on each of your turns."
+     ],
+     [
+      "45–46",
+      "You cast levitate on yourself."
+     ],
+     [
+      "47–48",
+      "A unicorn appears in an empty space within 5 feet of you, played by the DM. It vanishes after 1 minute."
+     ],
+     [
+      "49–50",
+      "You can’t speak for the next minute. Pink bubbles come out of your mouth when you try."
+     ],
+     [
+      "51–52",
+      "A ghostly shield floats near you for the next minute. You have +2 to AC and are immune to magic missile."
+     ],
+     [
+      "53–54",
+      "Alcohol can’t make you drunk for the next 5d6 days."
+     ],
+     [
+      "55–56",
+      "Your hair falls out. It grows back within 24 hours."
+     ],
+     [
+      "57–58",
+      "For the next minute, anything flammable you touch catches fire, unless another creature is wearing or carrying it."
+     ],
+     [
+      "59–60",
+      "You regain your lowest-level expended spell slot."
+     ],
+     [
+      "61–62",
+      "For the next minute, you have to shout when you speak."
+     ],
+     [
+      "63–64",
+      "You cast fog cloud, centered on yourself."
+     ],
+     [
+      "65–66",
+      "Up to three creatures you choose within 30 feet of you each take 4d10 lightning damage."
+     ],
+     [
+      "67–68",
+      "You’re frightened by the creature nearest to you until the end of your next turn."
+     ],
+     [
+      "69–70",
+      "Each creature within 30 feet of you becomes invisible for the next minute. This ends for a creature when it attacks or casts a spell."
+     ],
+     [
+      "71–72",
+      "You have resistance to all damage for the next minute."
+     ],
+     [
+      "73–74",
+      "A random creature within 60 feet of you is poisoned for 1d4 hours."
+     ],
+     [
+      "75–76",
+      "For the next minute, you shed bright light in a 30-foot radius. A creature that ends its turn within 5 feet of you is blinded until the end of its next turn."
+     ],
+     [
+      "77–78",
+      "You cast polymorph on yourself. If you fail the saving throw, you’re a sheep for the spell’s duration."
+     ],
+     [
+      "79–80",
+      "For the next minute, illusory butterflies and petals drift through the air within 10 feet of you."
+     ],
+     [
+      "81–82",
+      "You can take one extra action right away."
+     ],
+     [
+      "83–84",
+      "Each creature within 30 feet of you takes 1d10 necrotic damage. You regain hit points equal to the total damage dealt."
+     ],
+     [
+      "85–86",
+      "You cast mirror image."
+     ],
+     [
+      "87–88",
+      "You cast fly on a random creature within 60 feet of you."
+     ],
+     [
+      "89–90",
+      "You’re invisible for the next minute, and other creatures can’t hear you. This ends if you attack or cast a spell."
+     ],
+     [
+      "91–92",
+      "If you die within the next minute, you come back to life at once, as if by the reincarnate spell."
+     ],
+     [
+      "93–94",
+      "You grow by one size category for the next minute."
+     ],
+     [
+      "95–96",
+      "You and all creatures within 30 feet of you are vulnerable to piercing damage for the next minute."
+     ],
+     [
+      "97–98",
+      "Soft, unearthly music surrounds you for the next minute."
+     ],
+     [
+      "99–00",
+      "You regain all expended sorcery points."
+     ]
+    ]
+   }
+  ],
+  "tides of chaos@wild magic": [
+   "You can give yourself advantage on one attack roll, ability check or saving throw. You can use this again after a long rest.",
+   "Before that, the DM can have you roll on the Wild Magic Surge table right after you cast a sorcerer spell of 1st level or higher. You then regain the use of this feature at once."
+  ],
+  "bend luck@wild magic": [
+   "When another creature you can see makes an attack roll, an ability check or a saving throw, you can use your reaction and spend 2 sorcery points to roll 1d4. You add the result to its roll or subtract it, as you choose. You decide after the creature rolls, but before the outcome takes effect."
+  ],
+  "controlled chaos@wild magic": [
+   "Whenever you roll on the Wild Magic Surge table, you can roll twice and use either number."
+  ],
+  "spell bombardment@wild magic": [
+   "When you roll damage for a spell and one or more dice show their highest number, choose one of those dice. Roll it again and add the result to the damage. You can do this once per turn."
+  ],
+  "the archfey@the archfey": [
+   "Your patron is a lord or lady of the fey. What such a being wants from you can change with its mood.",
+   [
+    "Expanded Spells.",
+    "When you learn a warlock spell, you can also choose from these spells."
+   ],
+   {
+    "cap": "Archfey Expanded Spells",
+    "th": [
+     "Spell Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "faerie fire, sleep"
+     ],
+     [
+      "2nd",
+      "calm emotions, phantasmal force"
+     ],
+     [
+      "3rd",
+      "blink, plant growth"
+     ],
+     [
+      "4th",
+      "dominate beast, greater invisibility"
+     ],
+     [
+      "5th",
+      "dominate person, seeming"
+     ]
+    ]
+   }
+  ],
+  "fey presence@the archfey": [
+   "As an action, you make each creature in a 10-foot cube that starts at you make a Wisdom saving throw against your warlock spell save DC. Those that fail are all charmed by you or all frightened of you, as you choose, until the end of your next turn.",
+   "You can use this again after a short or long rest."
+  ],
+  "misty escape@the archfey": [
+   "When you take damage, you can use your reaction to turn invisible and teleport up to 60 feet to an empty space you can see. You stay invisible until the start of your next turn, or until you attack or cast a spell.",
+   "You can use this again after a short or long rest."
+  ],
+  "beguiling defenses@the archfey": [
+   "You’re immune to being charmed.",
+   "When another creature tries to charm you, you can use your reaction to turn the charm back on it. It makes a Wisdom saving throw against your warlock spell save DC. On a failure, it’s charmed by you for 1 minute or until it takes damage."
+  ],
+  "dark delirium@the archfey": [
+   "As an action, you choose a creature you can see within 60 feet of you. It makes a Wisdom saving throw against your warlock spell save DC. On a failure, it’s charmed by you or frightened of you, as you choose. This lasts 1 minute, or until you lose your concentration, as if you were concentrating on a spell. It ends early if the creature takes damage.",
+   "Until then, the creature believes it’s lost in a misty realm that looks the way you want. It can see and hear only itself, you and the illusion.",
+   "You can use this again after a short or long rest."
+  ],
+  "the great old one@the great old one": [
+   "Your patron is something from so far away that no mind can grasp it. You may have touched its power without it ever noticing you.",
+   [
+    "Expanded Spells.",
+    "When you learn a warlock spell, you can also choose from these spells."
+   ],
+   {
+    "cap": "Great Old One Expanded Spells",
+    "th": [
+     "Spell Level",
+     "Spells"
+    ],
+    "tr": [
+     [
+      "1st",
+      "dissonant whispers, Tasha’s hideous laughter"
+     ],
+     [
+      "2nd",
+      "detect thoughts, phantasmal force"
+     ],
+     [
+      "3rd",
+      "clairvoyance, sending"
+     ],
+     [
+      "4th",
+      "dominate beast, Evard’s black tentacles"
+     ],
+     [
+      "5th",
+      "dominate person, telekinesis"
+     ]
+    ]
+   }
+  ],
+  "awakened mind@the great old one": [
+   "You can speak telepathically to any creature you can see within 30 feet of you. You don’t need a language in common, but the creature has to understand at least one language."
+  ],
+  "entropic ward@the great old one": [
+   "When a creature makes an attack roll against you, you can use your reaction to give that roll disadvantage. If the attack misses, your next attack roll against that creature has advantage, if you make it before the end of your next turn.",
+   "You can use this again after a short or long rest."
+  ],
+  "thought shield@the great old one": [
+   "Nobody can read your thoughts, by telepathy or any other means, unless you allow it.",
+   "You also have resistance to psychic damage. Whenever a creature deals psychic damage to you, it takes the same amount as you do."
+  ],
+  "create thrall@the great old one": [
+   "As an action, you touch an incapacitated humanoid. It’s charmed by you until someone casts remove curse on it, the charmed condition is removed from it, or you use this feature again.",
+   "You can talk to it telepathically as long as you’re both on the same plane."
+  ],
+  "school of abjuration@school of abjuration": [
+   "You study magic that blocks, banishes and protects. A good ward is worth more to you than a good fireball."
+  ],
+  "abjuration savant@school of abjuration": [
+   "Copying an abjuration spell into your spellbook costs you half the usual gold and time."
+  ],
+  "arcane ward@school of abjuration": [
+   "When you cast an abjuration spell of 1st level or higher, you can use some of its magic to put a ward on yourself. The ward lasts until you finish a long rest.",
+   "Its hit point maximum is twice your wizard level + your Intelligence modifier. When you take damage, the ward takes it instead. If that brings the ward to 0 hit points, you take what’s left.",
+   "At 0 hit points the ward can’t absorb damage, but it isn’t gone. Whenever you cast an abjuration spell of 1st level or higher, it regains hit points equal to twice the spell’s level.",
+   "Once you’ve created the ward, you can’t create it again until you finish a long rest."
+  ],
+  "projected ward@school of abjuration": [
+   "When a creature you can see within 30 feet of you takes damage, you can use your reaction to let your Arcane Ward absorb it. If that brings the ward to 0 hit points, the creature takes what’s left."
+  ],
+  "improved abjuration@school of abjuration": [
+   "When an abjuration spell has you make an ability check as part of casting it, as counterspell and dispel magic do, you add your proficiency bonus to that check."
+  ],
+  "spell resistance@school of abjuration": [
+   "You have advantage on saving throws against spells, and resistance to the damage of spells."
+  ],
+  "school of conjuration@school of conjuration": [
+   "You study magic that brings things and creatures from elsewhere. In time you also learn to move yourself across a distance in an instant."
+  ],
+  "conjuration savant@school of conjuration": [
+   "Copying a conjuration spell into your spellbook costs you half the usual gold and time."
+  ],
+  "minor conjuration@school of conjuration": [
+   "As an action, you conjure an inanimate object in your hand or on the ground in an empty space you can see within 10 feet of you. It can be up to 3 feet long on each side and weigh up to 10 pounds, and it has the form of a nonmagical object you’ve seen before. It’s visibly magical and gives off dim light out to 5 feet.",
+   "The object disappears after 1 hour, when you use this feature again, or when it takes or deals any damage."
+  ],
+  "benign transposition@school of conjuration": [
+   "As an action, you teleport up to 30 feet to an empty space you can see. You can also choose a space that holds a Small or Medium creature. If the creature is willing, you both teleport and swap places.",
+   "You can use this again after a long rest, or after you cast a conjuration spell of 1st level or higher."
+  ],
+  "focused conjuration@school of conjuration": [
+   "While you’re concentrating on a conjuration spell, taking damage can’t break your concentration."
+  ],
+  "durable summons@school of conjuration": [
+   "Any creature you summon or create with a conjuration spell has 30 temporary hit points."
+  ],
+  "school of divination@school of divination": [
+   "You look for answers where others can’t: far away, in the past, or in what hasn’t happened yet."
+  ],
+  "divination savant@school of divination": [
+   "Copying a divination spell into your spellbook costs you half the usual gold and time."
+  ],
+  "portent@school of divination": [
+   "After each long rest, you roll two d20s and write down the numbers. You can replace an attack roll, saving throw or ability check with one of them. It can be your own roll or that of a creature you can see.",
+   "You have to decide this before the roll, and you can replace only one roll per turn. Each number can be used once. After your next long rest, you lose the ones you haven’t used."
+  ],
+  "expert divination@school of divination": [
+   "When you cast a divination spell of 2nd level or higher with a spell slot, you regain one spent slot. It has to be of a lower level than the spell and can’t be higher than 5th level."
+  ],
+  "the third eye@school of divination": [
+   "As an action, you choose one of these benefits. It lasts until you’re incapacitated or you take a short or long rest. You can’t use this again until you finish a rest.",
+   [
+    "Darkvision.",
+    "You have darkvision out to 60 feet."
+   ],
+   [
+    "Ethereal Sight.",
+    "You can see into the Ethereal Plane within 60 feet of you."
+   ],
+   [
+    "Greater Comprehension.",
+    "You can read any language."
+   ],
+   [
+    "See Invisibility.",
+    "You can see invisible creatures and objects within 10 feet of you that you have line of sight to."
+   ]
+  ],
+  "greater portent@school of divination": [
+   "You roll three d20s for your Portent feature instead of two."
+  ],
+  "school of enchantment@school of enchantment": [
+   "You study magic that charms and commands. A word from you can end a fight, or start one."
+  ],
+  "enchantment savant@school of enchantment": [
+   "Copying an enchantment spell into your spellbook costs you half the usual gold and time."
+  ],
+  "hypnotic gaze@school of enchantment": [
+   "As an action, you choose a creature you can see within 5 feet of you. If it can see or hear you, it makes a Wisdom saving throw against your wizard spell save DC. On a failure, it’s charmed by you until the end of your next turn. While charmed, it’s incapacitated and visibly dazed, and its speed is 0.",
+   "On each of your later turns, you can use your action to extend this until the end of your next turn.",
+   "It ends if you move more than 5 feet away from the creature, if it can neither see nor hear you, or if it takes damage.",
+   "Once this ends, or if the creature succeeds on its first saving throw, you can’t use this feature on it again until you finish a long rest."
+  ],
+  "instinctive charm@school of enchantment": [
+   "When a creature you can see within 30 feet of you makes an attack roll against you, you can use your reaction to turn the attack aside. There has to be another creature within the attack’s range. You decide before you know whether the attack hits.",
+   "The attacker makes a Wisdom saving throw against your wizard spell save DC. On a failure, it has to attack the creature closest to it instead, other than you and itself. If several are equally close, it chooses one.",
+   "On a success, you can’t use this feature on that attacker again until you finish a long rest. Creatures that can’t be charmed are immune."
+  ],
+  "split enchantment@school of enchantment": [
+   "When you cast an enchantment spell of 1st level or higher that targets only one creature, you can have it target a second one."
+  ],
+  "alter memories@school of enchantment": [
+   "When you cast an enchantment spell that charms one or more creatures, you can make one of them unaware that it’s charmed.",
+   "Once before the spell ends, you can also use your action to make that creature forget some of the time it spent charmed. It makes an Intelligence saving throw against your wizard spell save DC. On a failure, it loses up to 1 + your Charisma modifier hours of memories, at least 1. You can take less, and never more than the spell’s duration."
+  ],
+  "school of illusion@school of illusion": [
+   "You study magic that fools the senses. If people believe it, that’s often real enough."
+  ],
+  "illusion savant@school of illusion": [
+   "Copying an illusion spell into your spellbook costs you half the usual gold and time."
+  ],
+  "improved minor illusion@school of illusion": [
+   "You learn the minor illusion cantrip. If you already know it, you learn another wizard cantrip of your choice. Either way, it doesn’t count toward the number of cantrips you know.",
+   "When you cast minor illusion, you can create both a sound and an image with one casting."
+  ],
+  "malleable illusions@school of illusion": [
+   "When you’ve cast an illusion spell that lasts 1 minute or longer, you can use your action to change the illusion. You have to be able to see it, and it has to stay within the spell’s normal limits."
+  ],
+  "illusory self@school of illusion": [
+   "When a creature makes an attack roll against you, you can use your reaction to put an illusory double between you and the attacker. The attack misses automatically, and the double vanishes.",
+   "You can use this again after a short or long rest."
+  ],
+  "illusory reality@school of illusion": [
+   "When you’ve cast an illusion spell of 1st level or higher, you can make one object in the illusion real. It has to be inanimate and nonmagical. You do this as a bonus action on your turn while the spell lasts.",
+   "The object stays real for 1 minute. For example, you could climb a wall on an illusory ladder. It can’t deal damage or directly harm anyone in another way."
+  ],
+  "school of necromancy@school of necromancy": [
+   "You study what keeps things alive, and what is left when that stops. Many people will keep their distance."
+  ],
+  "necromancy savant@school of necromancy": [
+   "Copying a necromancy spell into your spellbook costs you half the usual gold and time."
+  ],
+  "grim harvest@school of necromancy": [
+   "Once per turn, when you kill one or more creatures with a spell of 1st level or higher, you regain hit points equal to twice the spell’s level. For a necromancy spell, it’s three times its level. You gain nothing for killing constructs or undead."
+  ],
+  "undead thralls@school of necromancy": [
+   "You add animate dead to your spellbook, if it isn’t there already. When you cast it, you can target one more corpse or pile of bones, and so create another zombie or skeleton.",
+   "Whenever you create an undead with a necromancy spell, it gains these benefits:",
+   "• Its hit point maximum goes up by your wizard level.",
+   "• It adds your proficiency bonus to its weapon damage rolls."
+  ],
+  "inured to undeath@school of necromancy": [
+   "You have resistance to necrotic damage, and your hit point maximum can’t be reduced."
+  ],
+  "command undead@school of necromancy": [
+   "As an action, you choose an undead you can see within 60 feet of you. It makes a Charisma saving throw against your wizard spell save DC. On a success, you can’t use this feature on it again. On a failure, it’s friendly to you and obeys your commands until you use this feature again.",
+   "Intelligent undead are harder to control. If the target’s Intelligence is 8 or higher, it has advantage on the saving throw. If it’s 12 or higher, it also repeats the saving throw at the end of every hour until it succeeds and breaks free."
+  ],
+  "school of transmutation@school of transmutation": [
+   "You study magic that turns one thing into another. Everything around you is raw material."
+  ],
+  "transmutation savant@school of transmutation": [
+   "Copying a transmutation spell into your spellbook costs you half the usual gold and time."
+  ],
+  "minor alchemy@school of transmutation": [
+   "You can turn one nonmagical object made entirely of wood, stone (but not gemstone), iron, copper or silver into another of those materials. For every 10 minutes you work on it, you change up to 1 cubic foot.",
+   "The material turns back after 1 hour, or when you lose your concentration, as if you were concentrating on a spell."
+  ],
+  "transmuter's stone@school of transmutation": [
+   "You can spend 8 hours making a stone that holds transmutation magic. You can keep it or give it away. Whoever has it gains one of these benefits, which you choose when you make it:",
+   "• Darkvision out to 60 feet",
+   "• 10 feet more speed while unencumbered",
+   "• Proficiency in Constitution saving throws",
+   "• Resistance to acid, cold, fire, lightning or thunder damage (you choose which when you choose this benefit)",
+   "When you cast a transmutation spell of 1st level or higher with the stone on you, you can change its benefit. If you make a new stone, the old one stops working."
+  ],
+  "shapechanger@school of transmutation": [
+   "You add polymorph to your spellbook, if it isn’t there already. You can cast it without a spell slot. If you do, you can only target yourself, and you become a beast with a challenge rating of 1 or lower.",
+   "You can cast it this way again after a short or long rest. You can still cast it normally with a spell slot."
+  ],
+  "master transmuter@school of transmutation": [
+   "As an action, you use up all the magic in your transmuter’s stone for one of the effects below. The stone is destroyed, and you can’t make another until you finish a long rest.",
+   [
+    "Major Transformation.",
+    "You change one nonmagical object, up to a 5-foot cube, into another nonmagical object of about the same size and mass, and of equal or lesser value. You have to handle it for 10 minutes."
+   ],
+   [
+    "Panacea.",
+    "A creature you touch with the stone is freed from all curses, diseases and poisons, and regains all its hit points."
+   ],
+   [
+    "Restore Life.",
+    "You cast raise dead on a creature you touch with the stone. You need no spell slot, and the spell doesn’t have to be in your spellbook."
+   ],
+   [
+    "Restore Youth.",
+    "You touch a willing creature with the stone. It looks 3d10 years younger, but no younger than 13. It doesn’t live longer because of this."
+   ]
+  ]
+ },
+ "o": {
+  "totem-spirit|bear": [
+   "While you rage, you have resistance to all damage except psychic damage."
+  ],
+  "totem-spirit|eagle": [
+   "While you rage, and as long as you aren’t wearing heavy armor, other creatures have disadvantage on opportunity attack rolls against you. You can also Dash as a bonus action on your turn."
+  ],
+  "totem-spirit|wolf": [
+   "While you rage, your friends have advantage on melee attack rolls against any creature within 5 feet of you that is hostile to you."
+  ],
+  "aspect-of-the-beast|bear": [
+   "Your carrying capacity doubles, including how much you can carry and lift at most. You also have advantage on Strength checks to push, pull, lift or break objects."
+  ],
+  "aspect-of-the-beast|eagle": [
+   "You can see up to 1 mile away without difficulty, and make out fine details as if they were no more than 100 feet away. Dim light doesn’t give you disadvantage on Wisdom (Perception) checks."
+  ],
+  "aspect-of-the-beast|wolf": [
+   "You can track other creatures while traveling at a fast pace, and move stealthily while traveling at a normal pace."
+  ],
+  "totemic-attunement|bear": [
+   "While you rage, a hostile creature within 5 feet of you has disadvantage on attack rolls against anyone but you or another character with this feature. Creatures that can’t see or hear you, or can’t be frightened, are immune to this."
+  ],
+  "totemic-attunement|eagle": [
+   "While you rage, you have a flying speed equal to your current walking speed. It only works in short bursts: if you end your turn in the air and nothing else holds you up, you fall."
+  ],
+  "totemic-attunement|wolf": [
+   "While you rage, when you hit a Large or smaller creature with a melee weapon attack on your turn, you can use a bonus action to knock it prone."
+  ],
+  "land-type|underdark": [
+   {
+    "cap": "Underdark",
+    "th": [
+     "Druid Level",
+     "Circle Spells"
+    ],
+    "tr": [
+     [
+      "3rd",
+      "spider climb, web"
+     ],
+     [
+      "5th",
+      "gaseous form, stinking cloud"
+     ],
+     [
+      "7th",
+      "greater invisibility, stone shape"
+     ],
+     [
+      "9th",
+      "cloudkill, insect plague"
+     ]
+    ]
+   }
+  ],
+  "maneuvers|commanders-strike": [
+   "When you take the Attack action on your turn, you can give up one of your attacks and spend a superiority die. You use a bonus action to direct a friendly creature that can see or hear you. It can use its reaction right away to make one weapon attack, and adds the superiority die to the damage."
+  ],
+  "maneuvers|disarming-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. The target makes a Strength saving throw. On a failure, it drops one object of your choice that it’s holding, which lands at its feet."
+  ],
+  "maneuvers|distracting-strike": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. The next attack roll against the target by someone other than you has advantage, if it’s made before the start of your next turn."
+  ],
+  "maneuvers|evasive-footwork": [
+   "When you move, you can spend a superiority die. Roll it and add the number to your AC until you stop moving."
+  ],
+  "maneuvers|feinting-attack": [
+   "As a bonus action on your turn, you can spend a superiority die to feint against a creature within 5 feet of you. You have advantage on your next attack roll against it this turn. If that attack hits, add the superiority die to the damage."
+  ],
+  "maneuvers|goading-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. The target makes a Wisdom saving throw. On a failure, it has disadvantage on all attack rolls against anyone but you until the end of your next turn."
+  ],
+  "maneuvers|lunging-attack": [
+   "When you make a melee weapon attack on your turn, you can spend a superiority die to reach 5 feet further with that attack. If it hits, add the superiority die to the damage."
+  ],
+  "maneuvers|maneuvering-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. Choose a friendly creature that can see or hear you. It can use its reaction to move up to half its speed without provoking an opportunity attack from the target of your attack."
+  ],
+  "maneuvers|menacing-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. The target makes a Wisdom saving throw. On a failure, it’s frightened of you until the end of your next turn."
+  ],
+  "maneuvers|parry": [
+   "When another creature damages you with a melee attack, you can use your reaction and spend a superiority die. The damage is reduced by the number you roll + your Dexterity modifier."
+  ],
+  "maneuvers|precision-attack": [
+   "When you make a weapon attack roll against a creature, you can spend a superiority die and add it to the roll. You can do this before or after you roll, but before any effects of the attack apply."
+  ],
+  "maneuvers|pushing-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. If the target is Large or smaller, it makes a Strength saving throw. On a failure, you push it up to 15 feet away from you."
+  ],
+  "maneuvers|rally": [
+   "As a bonus action on your turn, you can spend a superiority die and choose a friendly creature that can see or hear you. It gains temporary hit points equal to the number you roll + your Charisma modifier."
+  ],
+  "maneuvers|riposte": [
+   "When a creature misses you with a melee attack, you can use your reaction and spend a superiority die to make a melee weapon attack against it. If you hit, add the superiority die to the damage."
+  ],
+  "maneuvers|sweeping-attack": [
+   "When you hit a creature with a melee weapon attack, you can spend a superiority die to try to hit another one with the same swing. Choose a creature within 5 feet of the first target and within your reach. If the original attack roll would hit it, it takes damage equal to the number you roll on the superiority die, of the same type as the original attack."
+  ],
+  "maneuvers|trip-attack": [
+   "When you hit a creature with a weapon attack, you can spend a superiority die and add it to the damage. If the target is Large or smaller, it makes a Strength saving throw. On a failure, you knock it prone."
+  ],
+  "elemental-discipline|fangs-of-the-fire-snake": [
+   "When you take the Attack action on your turn, you can spend 1 ki point to make flames whip from your fists and feet. Your unarmed strikes reach 10 feet further for that action and the rest of the turn. A hit deals fire damage instead of bludgeoning damage.",
+   "When you hit this way, you can spend 1 more ki point to deal 1d10 extra fire damage."
+  ],
+  "elemental-discipline|fist-of-four-thunders": [
+   "You can spend 2 ki points to cast thunderwave."
+  ],
+  "elemental-discipline|fist-of-unbroken-air": [
+   "As an action, you can spend 2 ki points to hit a creature within 30 feet of you with a blast of air. It makes a Strength saving throw.",
+   "On a failure, it takes 3d10 bludgeoning damage, plus 1d10 for each extra ki point you spend. You can also push it up to 20 feet away from you and knock it prone. On a success, it takes half as much damage and isn’t pushed or knocked prone."
+  ],
+  "elemental-discipline|rush-of-the-gale-spirits": [
+   "You can spend 2 ki points to cast gust of wind."
+  ],
+  "elemental-discipline|shape-the-flowing-river": [
+   "As an action, you can spend 1 ki point and choose an area of ice or water within 120 feet of you, up to 30 feet on a side.",
+   "You can turn water into ice and ice into water. You can also reshape ice: raise or lower it, dig or fill a trench, put up or flatten a wall, or form a pillar. No change can be larger than half the area’s longest side. In an area 20 feet across, for example, that’s 10 feet.",
+   "You can’t use the ice to trap or hurt a creature in the area."
+  ],
+  "elemental-discipline|sweeping-cinder-strike": [
+   "You can spend 2 ki points to cast burning hands."
+  ],
+  "elemental-discipline|water-whip": [
+   "As an action, you can spend 2 ki points to lash at a creature within 30 feet of you with a whip of water. It makes a Dexterity saving throw.",
+   "On a failure, it takes 3d10 bludgeoning damage, plus 1d10 for each extra ki point you spend. You also knock it prone or pull it up to 25 feet closer to you, as you choose. On a success, it takes half as much damage and isn’t moved or knocked prone."
+  ]
+ },
+ "r": {
+  "mountain dwarf|": [
+   "Mountain dwarves are tall and strong for their kind, and learn to wear armor early."
+  ],
+  "mountain dwarf|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Your Strength score increases by 2."
+   ]
+  ],
+  "mountain dwarf|dwarven armor training": [
+   [
+    "Dwarven Armor Training.",
+    "You have proficiency with light and medium armor."
+   ]
+  ],
+  "wood elf|": [
+   "Wood elves live among the trees, and can pass through them quickly and unseen."
+  ],
+  "wood elf|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Your Wisdom score increases by 1."
+   ]
+  ],
+  "wood elf|fleet of foot": [
+   [
+    "Fleet of Foot.",
+    "Your base walking speed is 35 feet."
+   ]
+  ],
+  "wood elf|mask of the wild": [
+   [
+    "Mask of the Wild.",
+    "You can try to hide even when only foliage, heavy rain, falling snow, mist or another natural phenomenon lightly obscures you."
+   ]
+  ],
+  "dark elf (drow)|": [
+   "The drow live deep under the ground, in the Underdark. Many follow a cruel goddess, but not all, and those who leave often meet with distrust."
+  ],
+  "dark elf (drow)|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Your Charisma score increases by 1."
+   ]
+  ],
+  "dark elf (drow)|superior darkvision": [
+   [
+    "Superior Darkvision.",
+    "Your darkvision has a radius of 120 feet."
+   ]
+  ],
+  "dark elf (drow)|sunlight sensitivity": [
+   [
+    "Sunlight Sensitivity.",
+    "You have disadvantage on attack rolls, and on Wisdom (Perception) checks that rely on sight, when direct sunlight falls on you, on your target or on what you’re trying to see."
+   ]
+  ],
+  "dark elf (drow)|drow magic": [
+   [
+    "Drow Magic.",
+    "You know the dancing lights cantrip. From 3rd level, you can cast faerie fire once, and from 5th level also darkness once. You regain both after a long rest. Charisma is your spellcasting ability for these spells."
+   ]
+  ],
+  "dark elf (drow)|drow weapon training": [
+   [
+    "Drow Weapon Training.",
+    "You have proficiency with rapiers, shortswords and hand crossbows."
+   ]
+  ],
+  "stout|": [
+   "Stout halflings shrug off what would lay others low, poison above all."
+  ],
+  "stout|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Your Constitution score increases by 1."
+   ]
+  ],
+  "stout|stout resilience": [
+   [
+    "Stout Resilience.",
+    "You have advantage on saving throws against poison, and resistance to poison damage."
+   ]
+  ],
+  "variant human|": [
+   "This is an optional rule, so ask your DM. These traits replace the normal human increase of 1 to every ability score."
+  ],
+  "variant human|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Two different ability scores of your choice increase by 1."
+   ]
+  ],
+  "variant human|skills": [
+   [
+    "Skills.",
+    "You gain proficiency in one skill of your choice."
+   ]
+  ],
+  "variant human|feat": [
+   [
+    "Feat.",
+    "You gain one feat of your choice."
+   ]
+  ],
+  "forest gnome|": [
+   "Forest gnomes live hidden in the woods. Thanks to their tricks and illusions, few outsiders ever see them."
+  ],
+  "forest gnome|ability score increase": [
+   [
+    "Ability Score Increase.",
+    "Your Dexterity score increases by 1."
+   ]
+  ],
+  "forest gnome|natural illusionist": [
+   [
+    "Natural Illusionist.",
+    "You know the minor illusion cantrip. Intelligence is your spellcasting ability for it."
+   ]
+  ],
+  "forest gnome|speak with small beasts": [
+   [
+    "Speak with Small Beasts.",
+    "With sounds and gestures, you can share simple ideas with Small or smaller beasts."
+   ]
+  ]
+ },
+ "b": {
+  "false identity": [
+   "You’ve made yourself a second identity, with papers, people who know you by that name, and disguises that let you take on the role.",
+   "You can also forge documents, official papers and personal letters included. You need to have seen an example of that kind of document, or of the handwriting you’re copying."
+  ],
+  "criminal contact": [
+   "You have a reliable, trustworthy contact who speaks for you in a network of other criminals. You can get messages to and from your contact, even over long distances. Wherever you are, you know who will carry them: a courier, a smuggler, a sailor who needs the money."
+  ],
+  "by popular demand": [
+   "You can always find a place to perform, usually an inn or a tavern, but perhaps a circus, a theater or a noble’s court. There you get free lodging and food of a modest or comfortable standard, depending on the place, as long as you perform each night.",
+   "Your shows also make you a bit of a local celebrity. Strangers who recognize you in a town where you’ve performed usually take a liking to you."
+  ],
+  "rustic hospitality": [
+   "You come from the common folk, so you fit in among them. You can find a place to hide, rest or recover with them, unless you’ve shown that you’re a danger to them. They’ll shield you from the law or anyone else who’s looking for you, but they won’t risk their lives for you."
+  ],
+  "guild membership": [
+   "As a member in good standing, you can count on your guild. Other members give you lodging and food if you need it, and pay for your funeral if it comes to that. In some places there’s a guildhall, where you can meet others of your trade, possible patrons, allies or hirelings.",
+   "Guilds often have a lot of political power. If you’re accused of a crime, yours supports you when a good case can be made that you’re innocent or that the crime was justified. Through the guild you can also reach powerful political figures. That may take a donation of money or magic items to its funds.",
+   "You pay dues of 5 gp per month. If you miss payments, you have to make up what you owe to stay in good standing."
+  ],
+  "discovery": [
+   "Your long seclusion gave you a unique and powerful discovery. It can be of any kind: a truth about the gods or the world, a hidden place, a relic, or a secret that certain people would rather keep buried.",
+   "Work out with your DM what it is and what it means for the campaign."
+  ],
+  "position of privilege": [
+   "People tend to think the best of you because of your birth. You’re welcome in high society, and others assume you have the right to be wherever you are. Common folk try to keep you happy, and other people of high birth treat you as an equal.",
+   "If you need to, you can get an audience with a local noble."
+  ],
+  "wanderer": [
+   "You have an excellent memory for maps and geography. You can always recall the general lay of the land around you, with its settlements and other notable features.",
+   "You can also find food and fresh water each day for yourself and up to five other people, as long as the land offers enough to live on."
+  ],
+  "researcher": [
+   "When you try to learn or recall a piece of lore and don’t know it, you often know where to get it, and from whom. Usually that’s a library, a scriptorium, a university, or a sage or another learned person or creature.",
+   "Your DM may decide that the knowledge is hidden in a place that’s almost out of reach, or can’t be found at all. For the greatest secrets, finding them can be an adventure in itself."
+  ],
+  "ship's passage": [
+   "When you need to, you can get free passage on a sailing ship for yourself and your companions. Someone from your old crew, or another captain who knows you, takes you aboard.",
+   "You’re calling in a favor, so you can’t count on a schedule or a route that fits your plans exactly. The DM decides how long the trip takes. In return, you and your companions are expected to help the crew."
+  ],
+  "military rank": [
+   "You have a rank from your time as a soldier. Soldiers loyal to your old organization still recognize your authority, and those of lower rank defer to you.",
+   "You can use your rank to influence other soldiers and to borrow simple equipment or horses for a while. You can usually also get into friendly military camps and fortresses where your rank is recognized."
+  ],
+  "city secrets": [
+   "You know the back ways of cities: the gaps, rooftops and alleys that other people walk past. Outside combat, you and the companions you lead can travel between any two places in a city twice as fast as your speed would normally allow."
+  ]
+ },
+ "bg": {
+  "acolyte": [
+   "A temple was your home and your work. You know its prayers and its feast days, and the people who come there looking for help.",
+   [
+    "Skill proficiencies:",
+    "Insight and Religion"
+   ],
+   [
+    "Languages:",
+    "Two of your choice"
+   ],
+   [
+    "Equipment:",
+    "A holy symbol, a prayer book or prayer wheel, 5 sticks of incense, vestments and common clothes, and a pouch with 15 gp"
+   ]
+  ],
+  "charlatan": [
+   "You sell people a story: a miracle cure, a sure win, a long-lost cousin. They pay, and you move on.",
+   [
+    "Skill proficiencies:",
+    "Deception and Sleight of Hand"
+   ],
+   [
+    "Tool proficiencies:",
+    "Disguise kit and forgery kit"
+   ],
+   [
+    "Equipment:",
+    "Fine clothes, a disguise kit and the tools of your favorite con (such as weighted dice, marked cards or a fake signet ring), and a pouch with 15 gp"
+   ]
+  ],
+  "criminal": [
+   "You made your living on the wrong side of the law. You still know who buys stolen goods, and who asks no questions.",
+   [
+    "Skill proficiencies:",
+    "Deception and Stealth"
+   ],
+   [
+    "Tool proficiencies:",
+    "Thieves’ tools and one type of gaming set"
+   ],
+   [
+    "Equipment:",
+    "A crowbar and dark common clothes with a hood, and a pouch with 15 gp"
+   ]
+  ],
+  "entertainer": [
+   "You’ve earned your keep on stages, on street corners or at court. You can read a crowd and give it what it came for.",
+   [
+    "Skill proficiencies:",
+    "Acrobatics and Performance"
+   ],
+   [
+    "Tool proficiencies:",
+    "Disguise kit and one type of musical instrument"
+   ],
+   [
+    "Equipment:",
+    "Your musical instrument, a favor of an admirer (love letter, lock of hair, trinket) and a costume, and a pouch with 15 gp"
+   ]
+  ],
+  "folk-hero": [
+   "You stood up for your neighbors once, when nobody else did. They haven’t forgotten it.",
+   [
+    "Skill proficiencies:",
+    "Animal Handling and Survival"
+   ],
+   [
+    "Tool proficiencies:",
+    "Land vehicles and one type of artisan’s tools"
+   ],
+   [
+    "Equipment:",
+    "Your artisan’s tools, a shovel, an iron pot and common clothes, and a pouch with 10 gp"
+   ]
+  ],
+  "guild-artisan": [
+   "You learned a craft from a master and became a member of a guild. You know how trade works, and what good work is worth.",
+   [
+    "Skill proficiencies:",
+    "Insight and Persuasion"
+   ],
+   [
+    "Tool proficiencies:",
+    "One type of artisan’s tools"
+   ],
+   [
+    "Languages:",
+    "One of your choice"
+   ],
+   [
+    "Equipment:",
+    "Your artisan’s tools, a letter of introduction from your guild and traveler’s clothes, and a pouch with 15 gp"
+   ]
+  ],
+  "hermit": [
+   "You turned your back on the world for years, to pray, to think or to hide. You came back changed.",
+   [
+    "Skill proficiencies:",
+    "Medicine and Religion"
+   ],
+   [
+    "Tool proficiencies:",
+    "Herbalism kit"
+   ],
+   [
+    "Languages:",
+    "One of your choice"
+   ],
+   [
+    "Equipment:",
+    "A scroll case of notes, a winter blanket, common clothes and a herbalism kit, and a pouch with 5 gp"
+   ]
+  ],
+  "noble": [
+   "You grew up with servants, tutors and a family name that opens doors. What you do with that name is up to you.",
+   [
+    "Skill proficiencies:",
+    "History and Persuasion"
+   ],
+   [
+    "Tool proficiencies:",
+    "One type of gaming set"
+   ],
+   [
+    "Languages:",
+    "One of your choice"
+   ],
+   [
+    "Equipment:",
+    "Fine clothes, a signet ring and a scroll of pedigree, and a pouch with 25 gp"
+   ]
+  ],
+  "outlander": [
+   "Your home was a forest, a steppe or a mountainside. Towns still seem loud and crowded to you.",
+   [
+    "Skill proficiencies:",
+    "Athletics and Survival"
+   ],
+   [
+    "Tool proficiencies:",
+    "One type of musical instrument"
+   ],
+   [
+    "Languages:",
+    "One of your choice"
+   ],
+   [
+    "Equipment:",
+    "A staff, a hunting trap, a trophy from an animal you killed and traveler’s clothes, and a pouch with 10 gp"
+   ]
+  ],
+  "sage": [
+   "You followed one question into the library and didn’t come out for years. There’s always another book.",
+   [
+    "Skill proficiencies:",
+    "Arcana and History"
+   ],
+   [
+    "Languages:",
+    "Two of your choice"
+   ],
+   [
+    "Equipment:",
+    "A bottle of black ink, a quill, a small knife, a letter from a dead colleague with an unanswered question and common clothes, and a pouch with 10 gp"
+   ]
+  ],
+  "sailor": [
+   "You know ships, and the work that keeps them afloat. You’ve slept in a hammock more often than in a bed.",
+   [
+    "Skill proficiencies:",
+    "Athletics and Perception"
+   ],
+   [
+    "Tool proficiencies:",
+    "Navigator’s tools and water vehicles"
+   ],
+   [
+    "Equipment:",
+    "A belaying pin (counts as a club), 50 feet of silk rope, a lucky charm and common clothes, and a pouch with 10 gp"
+   ]
+  ],
+  "soldier": [
+   "You followed orders, slept in tents and held the line. Some of those who stood next to you didn’t come home.",
+   [
+    "Skill proficiencies:",
+    "Athletics and Intimidation"
+   ],
+   [
+    "Tool proficiencies:",
+    "Land vehicles and one type of gaming set"
+   ],
+   [
+    "Equipment:",
+    "An insignia of rank, a trophy from a fallen enemy, your gaming set and common clothes, and a pouch with 10 gp"
+   ]
+  ],
+  "urchin": [
+   "The streets raised you. You learned early where to find food, where to sleep and whom to run from.",
+   [
+    "Skill proficiencies:",
+    "Sleight of Hand and Stealth"
+   ],
+   [
+    "Tool proficiencies:",
+    "Disguise kit and thieves’ tools"
+   ],
+   [
+    "Equipment:",
+    "A small knife, a map of your home city, a pet mouse, a token to remember your parents and common clothes, and a pouch with 10 gp"
+   ]
+  ]
  }
 }

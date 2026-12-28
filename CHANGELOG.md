@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.31 — 2026-12-28
+
+### Everything has a full description
+- The rest of what the System Reference Document doesn't cover is now described in our own words: 28 subclasses with their 136 features and spell lists, 33 options (maneuvers, totems, elemental disciplines, the Underdark circle spells), 6 subraces with their traits, and the 13 backgrounds.
+- They follow the 2014 rules with the errata and were written from memory. `docs/` has a review file for each kind, with the doubtful points marked.
+- The builder and the play sheet both show them. Where one entry mixes the SRD's text and ours, each part names its source.
+- "Full description coming later" is gone.
+
+### Corrected
+- The summaries of 20 spells, such as who can end Feign Death. Cordon of Arrows takes 1 action to cast.
+- Visions of the Past and The Third Eye have a use to tick off, back after a short or long rest.
+- The short descriptions of Wrath of the Storm, Commander's Strike, Alter Memories, Wanderer, Ranger's Companion and Exceptional Training.
+- SRD subraces showed each trait twice in the builder.
+- A wood elf's Elf Weapon Training has its full text on the play sheet too.
+
 ## v1.30 — 2026-12-27
 
 ### Every spell has a full description

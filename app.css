@@ -7321,12 +7321,6 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-full:hover {
   color: var(--ink);
 }
-.cf-full-later {
-  margin: 0;
-  padding: 0.35rem 0.3rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
 .cf-full-box {
   min-width: 0;
   overflow-wrap: anywhere;
@@ -7385,8 +7379,7 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-cell-li > .cf-full-box {
   grid-column: 1 / -1;
 }
-.spell-pick li > .cf-full,
-.spell-pick li > .cf-full-later {
+.spell-pick li > .cf-full {
   grid-column: 2 / -1;
   margin: -0.6rem 0 -0.4rem;
 }
