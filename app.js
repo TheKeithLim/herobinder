@@ -23096,26 +23096,66 @@ function v0() {
     return (cfKeep(tv, n, "Your saved characters couldn\u2019t be read"), []);
   }
 }
+// The hero being made, until the Player keeps it: one per device, apart from the heroes,
+// so it's never synced, exported or shown to a table. { hero, touched: the Player changed something }
+const cfDraftKey = "cfpublic.draft.v1",
+  // Thrown away since the app was opened: browser Back to one of these goes home.
+  cfGone = new Set();
+function cfLoadDraft(heroes) {
+  try {
+    const { hero, touched } = JSON.parse(localStorage.getItem(cfDraftKey));
+    return heroes.some((x) => x.id === hero.id) ? null : { hero: $y(hero), touched };
+  } catch {
+    return null;
+  }
+}
+const cfNoRoom = "Could not save to this browser (storage is full). Try a smaller portrait, or export your characters as JSON.";
 function b0() {
   const [n, o] = Z.useState(v0),
+    [draft, setDraft] = Z.useState(() => cfLoadDraft(n)),
     [u, c] = Z.useState(() => cfLoadMsgs.join(" ") || null),
-    nr = Z.useRef(n);
+    nr = Z.useRef(n),
+    dr = Z.useRef(draft),
+    saved = Z.useRef(!1),
+    kept = Z.useRef(!1);
   nr.current = n;
+  dr.current = draft;
   Z.useEffect(() => cfCloud.bind(() => nr.current, o), []);
   Z.useEffect(() => {
     cfCloud.changed();
+    saved.current = !1;
     if (!cfHold[tv])
       try {
         (localStorage.setItem(tv, JSON.stringify(n)),
+          (saved.current = !0),
           cfCloud.wrote(),
           c(cfLoadMsgs.join(" ") || null));
       } catch {
-        c(
-          "Could not save to this browser (storage is full). Try a smaller portrait, or export your characters as JSON.",
-        );
+        c(cfNoRoom);
       }
   }, [n]);
-  const d = Z.useCallback(() => {
+  Z.useEffect(() => {
+    try {
+      // A kept hero leaves the slot only once it's safely among the heroes.
+      if (draft) localStorage.setItem(cfDraftKey, JSON.stringify(draft));
+      else if (kept.current && saved.current) (localStorage.removeItem(cfDraftKey), (kept.current = !1));
+    } catch {
+      c(cfNoRoom);
+    }
+  }, [draft, n]);
+  const discard = Z.useCallback(() => {
+      const x = dr.current;
+      if (!x) return;
+      (cfGone.add(x.hero.id), cfSetReached(x.hero.id, null), localStorage.removeItem(cfDraftKey), (dr.current = null), setDraft(null));
+    }, []),
+    keep = Z.useCallback(() => {
+      const x = dr.current;
+      if (!x) return;
+      ((dr.current = null), (kept.current = !0), o((y) => [x.hero, ...y]), setDraft(null));
+    }, []),
+    // `starter`: what a ready-made hero has; without it the builder asks its questions.
+    d = Z.useCallback((starter) => {
+      discard();
       const y = ia(),
         N = {
           ...Uy(),
@@ -23129,20 +23169,20 @@ function b0() {
       return (
         N.abilityMethod === "pointbuy" &&
           (N.base = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }),
-        cfSetReached(N.id, []),
-        o((x) => [N, ...x]),
+        starter ? Object.assign(N, starter(N)) : cfSetReached(N.id, []),
+        setDraft({ hero: N, touched: !1 }),
         N.id
       );
     }, []),
-    h = Z.useCallback((y, N) => {
-      o((x) =>
-        x.map((j) => {
-          if (j.id !== y) return j;
-          const C = typeof N == "function" ? N(j) : N;
-          const r = { ...j, ...C, updatedAt: new Date().toISOString() };
-          return ((C && "cfStarter" in C) || delete r.cfStarter, r);
-        }),
-      );
+    // `ours`: a suggestion of ours, not something the Player did.
+    h = Z.useCallback((y, N, ours) => {
+      const f = (j) => {
+        if (j.id !== y) return j;
+        const C = typeof N == "function" ? N(j) : N,
+          r = { ...j, ...C, updatedAt: new Date().toISOString() };
+        return (delete r.cfStarter, r);
+      };
+      dr.current?.hero.id === y ? setDraft((x) => x && { hero: f(x.hero), touched: x.touched || !ours }) : o((x) => x.map(f));
     }, []),
     m = Z.useCallback((y) => {
       cfSetReached(y, null);
@@ -23180,6 +23220,9 @@ function b0() {
     }, []);
   return {
     characters: n,
+    draft,
+    keep,
+    discard,
     create: d,
     update: h,
     remove: m,
@@ -32910,7 +32953,7 @@ const CF_ASK = {
   details: [(k) => `What is your ${k} called?`, "A name is all you need. The rest can wait, or never happen."],
 };
 const CF_PAGE = { class: CfQClass, race: CfQRace, background: CfQBg, abilities: CfQStats, skills: CfQTrain, equipment: CfQGear, details: CfQName };
-function nw({ c, update: save, mode, step, setStep, openSheet }) {
+function nw({ c, update: save, mode, step, setStep, openSheet, onFinish }) {
   const quick = mode === "quick",
     wide = useWide() && !quick,
     m = Z.useMemo(() => hl(c), [c]),
@@ -32930,7 +32973,7 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
     keep = (qs) => (cfSetReached(c.id, qs), setReached(qs)),
     diff = (h) => Object.fromEntries(Object.entries(h).filter(([k, v]) => c[k] !== v)),
     // In Quick mode the Player fills everything in: no suggestions for this hero later on.
-    update = (p) => (quick && reached && keep(null), save(p)),
+    update = (p, ours) => (quick && reached && keep(null), save(p, ours)),
     change = (patch) => {
       const now = quick ? null : reached,
         qs = now ?? CF_Q,
@@ -32962,7 +33005,7 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
     if (page !== asked) return location.replace(`#/build/${c.id}/${page}`);
     if (page === "review") return keep(null);
     const now = CF_Q.slice(0, at + 1).filter((q) => !reached.includes(q));
-    now.length && (update(diff(cfSuggest(c, now))), keep([...reached, ...now]));
+    now.length && (update(diff(cfSuggest(c, now)), !reached.length), keep([...reached, ...now]));
   }, [page, quick]);
   // What was open when this page was opened: anything new belongs to a choice made here.
   before.current?.page !== page && (before.current = { page, had: new Set(issues.map(cfPickKey)) });
@@ -33012,6 +33055,7 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
       const mine = document.querySelector(".cf-mine");
       if (mine && [...mine.querySelectorAll("input")].some((x) => x.value)) return mine.requestSubmit();
       if (page === "details" && !c.name.trim()) return (setMsg("Give your hero a name first."), document.getElementById("cf-name")?.focus());
+      page === "details" && onFinish();
       goto({ step: reached && page !== "details" ? CF_Q[at + 1] : "review" });
     },
     main = cfH(
@@ -37518,7 +37562,8 @@ function CfSeg({ value, opts, onPick, label }) {
   });
 }
 // The Menu: this hero, the app's pages, and settings.
-function CfMenu({ go, rules, mode, setMode, c, page }) {
+const CF_GUILD = "https://guildbinder.github.io/";
+function CfMenu({ go, rules, mode, setMode, c, fresh, page }) {
   const cloud = useCloud();
   const [th, setTh] = Z.useState(() => {
       try {
@@ -37536,10 +37581,12 @@ function CfMenu({ go, rules, mode, setMode, c, page }) {
     children: (close) =>
       l.jsxs(l.Fragment, {
         children: [
+          l.jsx("a", { role: "menuitem", href: CF_GUILD, children: "Guildbinder" }),
+          l.jsx("span", { className: "cf-drop-sep" }),
           ...cfItems(close, [
             c && page === "sheet" && ["Edit This Hero", () => go(`build/${c.id}/review`)],
             c && page !== "sheet" && ["Play This Hero", () => go(`sheet/${c.id}`)],
-            c && page !== "print" && ["Print or Save as PDF", () => go(`print/${c.id}`)],
+            c && page !== "print" && !fresh && ["Print or Save as PDF", () => go(`print/${c.id}`)],
             c && page === "sheet" && ["Save a Copy (Export JSON)", () => cfAct("export")],
           ]),
           c && l.jsx("span", { className: "cf-drop-sep" }),
@@ -39877,8 +39924,12 @@ function CfSyncNotes() {
       })
     : null;
 }
+const cfDraftName = (c) => (Dt[c.classId] ? `a ${Dt[c.classId].name}` : "a hero");
 function bj({
   characters: n,
+  draft,
+  onCarryOn,
+  onToss,
   onNew: o,
   onOpen: u,
   onEdit: c,
@@ -39905,6 +39956,13 @@ function bj({
       l.jsx("h1", { children: n.length ? "My Heroes" : "Who will you play tonight?" }),
       !n.length && l.jsx("p", { className: "cf-lede", children: "Pick one and you’re ready in a minute. You can change anything later." }),
       x && l.jsx("p", { className: "notice", role: "status", children: x }),
+      draft &&
+        cfH(
+          "div",
+          { className: "cf-slip" },
+          l.jsx("strong", { children: `You were making ${cfDraftName(draft)}` }),
+          cfH("span", null, l.jsx("button", { type: "button", className: "btn", onClick: onToss, children: "Throw Away" }), l.jsx("button", { type: "button", className: "btn primary", onClick: onCarryOn, children: "Carry On" })),
+        ),
       n.length > 0 && cfCloud.view().profile && l.jsx(CfSyncBar, {}),
       n.length === 0 && l.jsx(CfStarters, { onPick: st }),
       n.length > 0 &&
@@ -40073,8 +40131,8 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.40 · part of ",
-          l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
+          "Herobinder v1.41 · part of ",
+          l.jsx("a", { href: CF_GUILD, children: "Guildbinder" }),
         ],
       }),
     ],
@@ -43879,8 +43937,18 @@ function Hw() {
     [h, m] = S0(),
     [b, p] = A0(),
     [y, N, x] = b,
-    j = N ? d.characters.find((k) => k.id === N) : void 0,
-    C = x || "class";
+    draft = d.draft,
+    // A hero that isn't kept yet is only in the builder.
+    fresh = y === "build" && draft?.hero.id === N,
+    j = N ? (fresh ? draft.hero : d.characters.find((k) => k.id === N)) : void 0,
+    C = x || "class",
+    [toss, setToss] = Z.useState(null), // asking to throw the draft away; `then`: what starts next
+    carryOn = () => p(`build/${draft.hero.id}/${cfEditStep(draft.hero)}`),
+    start = (then) => (draft?.touched ? setToss({ then }) : then());
+  Z.useEffect(() => {
+    setToss(null);
+    y === "build" && !j && cfGone.has(N) && window.location.replace("#/");
+  }, [y, N, j?.id]);
   Z.useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [y, N]);
@@ -43932,6 +44000,8 @@ function Hw() {
             setRules: o,
             onBack: () => (window.cfInApp ? window.history.back() : p("")),
           }))
+        : y === "build" && !j && cfGone.has(N)
+          ? (D = null)
         : (y === "build" || y === "sheet" || y === "print") && !j
           ? (D = l.jsxs("div", {
               className: "empty",
@@ -43950,11 +44020,12 @@ function Hw() {
             ? (D = l.jsx(nw, {
                 key: j.id,
                 c: j,
-                update: (k) => d.update(j.id, k),
+                update: (k, ours) => d.update(j.id, k, ours),
                 mode: h,
                 step: C,
                 setStep: (k) => p(`build/${j.id}/${k}`),
-                openSheet: () => p(`sheet/${j.id}`),
+                onFinish: d.keep,
+                openSheet: () => (d.keep(), p(`sheet/${j.id}`)),
               }))
             : y === "print" && j
               ? (D = l.jsx(fj, { c: j, onBack: () => p(`sheet/${j.id}`) }))
@@ -43969,7 +44040,10 @@ function Hw() {
                   }))
                 : (D = l.jsx(bj, {
                     characters: d.characters,
-                    onNew: () => p(`build/${d.create()}/class`),
+                    draft: draft?.touched ? draft.hero : null,
+                    onCarryOn: carryOn,
+                    onToss: () => setToss({}),
+                    onNew: () => start(() => p(`build/${d.create()}/class`)),
                     onOpen: (k) => p(`sheet/${k}`),
                     onEdit: (k) =>
                       p(
@@ -43984,13 +44058,7 @@ function Hw() {
                         (c2) => c2.cfStarter === y2.id && !c2.name,
                       );
                       if (ex) return p(`build/${ex.id}/details`);
-                      const id = d.create();
-                      cfSetReached(id, null);
-                      (d.update(id, (c2) => ({
-                        ...jj(c2, y2),
-                        cfStarter: y2.id,
-                      })),
-                        p(`build/${id}/details`));
+                      start(() => p(`build/${d.create((c2) => ({ ...jj(c2, y2), cfStarter: y2.id }))}/details`));
                     },
                     onExportAll: () =>
                       lc(
@@ -44000,7 +44068,7 @@ function Hw() {
                     onImport: B,
                   })),
     l.jsxs("div", {
-      className: `app cf-at-${j ? y : y || "home"}`,
+      className: `app cf-at-${j ? y : y || "home"} ${fresh ? "cf-fresh" : ""}`,
       children: [
         l.jsx("a", {
           className: "skip",
@@ -44041,10 +44109,12 @@ function Hw() {
             l.jsxs("div", {
               className: "topbar-right",
               children: [
-                y !== "" && y !== "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p(""), children: "My Heroes" }),
+                l.jsx("a", { className: "cf-topbtn cf-wideonly", href: CF_GUILD, children: "Guildbinder" }),
+                y && y !== "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p(""), children: "My Heroes" }),
                 l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p("rules"), children: "Rules" }),
-                // The hero is saved all the time: this only leaves the builder.
-                j && y === "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-save", onClick: () => p(cfReached(j.id) ? "" : `sheet/${j.id}`), children: "Save and Close" }),
+                fresh && l.jsx("button", { type: "button", className: "cf-topbtn cf-cancel", onClick: () => (draft.touched ? setToss({}) : d.discard()), children: "Cancel" }),
+                // A kept hero is saved all the time: for that one this only leaves the builder.
+                j && y === "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-save", onClick: () => (fresh && d.keep(), p(cfReached(j.id) ? "" : `sheet/${j.id}`)), children: "Save and Close" }),
                 j &&
                   y === "print" &&
                   l.jsxs("div", {
@@ -44086,8 +44156,9 @@ function Hw() {
                 l.jsx(CfPartyToasts, {}),
                 l.jsx(CfMenu, {
                   c: j,
+                  fresh,
                   page: y || "home",
-                  go: p,
+                  go: (k) => (fresh && k === `sheet/${N}` && d.keep(), p(k)),
                   rules: n,
                   mode: y === "build" ? h : null,
                   setMode: m,
@@ -44102,6 +44173,19 @@ function Hw() {
             role: "alert",
             children: d.saveError,
           }),
+        toss &&
+          draft &&
+          cfH(
+            im,
+            { title: "Throw this hero away?", onClose: () => setToss(null) },
+            l.jsx("p", { children: toss.then ? `You’re still making ${cfDraftName(draft.hero)}. Starting another hero throws it away.` : "You can’t get it back." }),
+            cfH(
+              "div",
+              { className: "actions" },
+              l.jsx("button", { type: "button", className: "btn", autoFocus: !0, onClick: () => (setToss(null), fresh || carryOn()), children: "Keep Making It" }),
+              l.jsx("button", { type: "button", className: "btn danger", onClick: () => (setToss(null), d.discard(), toss.then?.()), children: "Throw Away" }),
+            ),
+          ),
         l.jsx(CfSrdHost, {}),
         l.jsx(CfHistHost, {}),
         l.jsx(CfSyncNotes, {}),

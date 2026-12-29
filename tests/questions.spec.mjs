@@ -1,11 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { CHARS, HOMEBREW, PHONE, trackErrors, storage, go, seed, contrastFailures } from "./helpers.mjs";
+import { CHARS, DRAFT, HOMEBREW, PHONE, trackErrors, storage, go, seed, contrastFailures, keepHero } from "./helpers.mjs";
 
 // The builder: seven questions, each with a sensible answer already picked.
 const CLASSES = ["Barbarian", "Bard", "Cleric", "Druid", "Fighter", "Monk", "Paladin", "Ranger", "Rogue", "Sorcerer", "Warlock", "Wizard"];
 const next = (page) => page.getByRole("button", { name: /^Looks Good/ }).click();
 const title = (page, re) => expect(page.getByRole("heading", { level: 1 })).toHaveText(re);
-const hero = async (page) => (await storage(page, CHARS))[0];
+// The hero in the builder: still a draft, or kept.
+const hero = async (page) => (await storage(page, DRAFT))?.hero ?? (await storage(page, CHARS))[0];
 
 // The input is hidden behind its row, and a row can lie under the button bar: focus scrolls it clear first.
 async function pick(page, name) {
@@ -65,6 +66,7 @@ test.describe("a hero that already exists", () => {
         await page.goto("./");
         await page.locator(".cf-starter", { hasText: "The Wizard" }).click();
         await page.waitForURL(/#\/build\//);
+        await keepHero(page);
         const id = (await hero(page)).id;
         await page.evaluate(([k, p, mode]) => {
           localStorage.setItem("cfpublic.mode", mode);
@@ -167,6 +169,7 @@ test("an existing hero gets suggestions right after a change of race, and only f
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Wizard" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const old = await hero(page);
   await go(page, `#/build/${old.id}/race`);
   await pick(page, "Half-Elf");
@@ -359,6 +362,7 @@ test("old links open the right part of a page", async ({ page }) => {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Wizard" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await hero(page)).id;
   await page.evaluate((k) => {
     const a = JSON.parse(localStorage.getItem(k));
@@ -449,7 +453,7 @@ test.describe("Type My Own Rolls", () => {
     // Opening it again shows what was typed.
     await page.getByRole("button", { name: "Type My Own Rolls" }).click();
     await expect(page.getByLabel("Roll 2", { exact: true })).toHaveValue("17");
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.locator("#main").getByRole("button", { name: "Cancel" }).click();
     await page.getByRole("button", { name: "Use the Usual Numbers" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Change It" }).click();
     expect(await base(page)).toEqual([15, 14, 13, 12, 10, 8]);
@@ -485,7 +489,7 @@ test.describe("Type My Own Rolls", () => {
     for (const bad of [[11, 19, 9, 14, 14, 6], [11, 17, 2, 14, 14, 6], [11, 17, 9, 14, 14, ""]]) {
       await type(page, bad);
       await expect(page.getByRole("alert")).toHaveText("Type six whole numbers from 3 to 18.");
-      await page.getByRole("button", { name: "Cancel" }).click();
+      await page.locator("#main").getByRole("button", { name: "Cancel" }).click();
     }
     expect((await hero(page)).base).toEqual(before);
   });

@@ -1,6 +1,6 @@
 // Saved characters and homebrew are never silently lost.
 import { test, expect } from "@playwright/test";
-import { CHARS, HOMEBREW, storage, startHero, seed, go } from "./helpers.mjs";
+import { CHARS, HOMEBREW, storage, startHero, seed, go, keepHero } from "./helpers.mjs";
 
 async function validCharacter(page) {
   await startHero(page);
@@ -43,6 +43,7 @@ test("when there's no room for a backup, saving pauses instead of overwriting", 
   });
   await seed(page, { [CHARS]: '[{"broken' });
   await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
+  await keepHero(page);
   await expect(page.locator(".save-error")).toContainText("saving is paused");
   expect(await page.evaluate((k) => localStorage.getItem(k), CHARS)).toBe('[{"broken');
 });
@@ -97,7 +98,7 @@ test("deleting a character also removes its builder progress", async ({ page }) 
   await page.goto("./");
   await page.getByRole("button", { name: /Build My Own Hero/ }).click();
   await page.waitForURL(/#\/build\//);
-  const id = (await storage(page, CHARS))[0].id;
+  const id = await keepHero(page);
   await page.getByRole("button", { name: "Looks Good, Next" }).click();
   const left = () => page.evaluate((k) => localStorage.getItem(k), `cfp.new.${id}`);
   await expect.poll(left).toBe('["class","race"]');

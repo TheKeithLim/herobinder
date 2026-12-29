@@ -2,7 +2,7 @@
 // The DM's side is played with plain calls, as in tables.spec.mjs.
 // Runs against the local Supabase stand-in, like cloud.spec.mjs.
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, storage, contrastFailures } from "./helpers.mjs";
+import { CHARS, PHONE, storage, contrastFailures, keepHero } from "./helpers.mjs";
 import { PGRST, DB, device, rpc, sql, uniq, cleanup, offline, useProfile, profileId, heroesOf } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -59,6 +59,7 @@ async function heroOn(browser, opts = PC) {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const h = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${h}/details`);
   await page.getByRole("textbox", { name: "Name", exact: true }).fill("Bors");

@@ -3,7 +3,7 @@
 // Runs against the local Supabase stand-in, like cloud.spec.mjs.
 import { test, expect } from "@playwright/test";
 import { execFile } from "node:child_process";
-import { CHARS, PHONE, storage, view, contrastFailures } from "./helpers.mjs";
+import { CHARS, PHONE, storage, view, contrastFailures, keepHero } from "./helpers.mjs";
 import { PGRST, DB, CLOUD, device, rpc, sql, uniq, cleanup, useProfile, profileId, heroesOf, rtPump, rtListening, join } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -49,6 +49,7 @@ async function heroOn(browser, base, heroName, opts = PC) {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(heroName);

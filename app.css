@@ -3702,7 +3702,7 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-drop-left {
   left: 0;
 }
-.cf-drop-menu button[role="menuitem"] {
+.cf-drop-menu :is(a, button)[role="menuitem"] {
   display: block;
   width: 100%;
   text-align: left;
@@ -3716,8 +3716,8 @@ html[data-theme="light"] body:has(.sheet) {
   cursor: pointer;
   min-height: 40px;
 }
-.cf-drop-menu button[role="menuitem"]:hover,
-.cf-drop-menu button[role="menuitem"]:focus-visible {
+.cf-drop-menu :is(a, button)[role="menuitem"]:hover,
+.cf-drop-menu :is(a, button)[role="menuitem"]:focus-visible {
   background: var(--accent-soft);
 }
 .cf-drop-menu .cf-danger {
@@ -6608,7 +6608,8 @@ html:root .topbar .mode-switch button.on { background: #f3ead6; color: #1b2130; 
 .cf-drop { position: relative; display: inline-flex; }
 .cf-drop-menu { font-size: 1.0625rem; }
 html:root .cf-drop-menu { background: var(--argent); border: 1px solid var(--edge); border-radius: 5px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55); color: var(--ink); text-shadow: none; }
-html:root .cf-drop-menu > button { min-height: 44px; }
+html:root .cf-drop-menu > :is(a, button) { min-height: 44px; }
+.cf-drop-menu > a { box-sizing: border-box; text-decoration: none; } a.cf-topbtn { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* ---- Buttons: bevelled, with a thickness that goes down when pressed ---- */
 @media screen {
@@ -7097,3 +7098,8 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
 @media screen and (prefers-color-scheme: dark) { html:root:not([data-theme]) .cf-build { --chev: #d9ab58; --hole: #0f0c0a; --soft1: #6d614f; } }
 /* Narrow phones: the mark alone, so "Save and Close" and Menu fit. */
 @media (max-width: 389px) { .cf-at-build .cf-brand-txt { display: none; } }
+/* A hero that isn't kept yet has "Cancel" too. */
+@media (max-width: 479px) { .cf-fresh .cf-brand-txt { display: none; } .cf-fresh .brand { min-width: 44px; } }
+.home .cf-slip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 18px 0 0; padding: 14px 20px; border-radius: 3px; background: var(--page) var(--page-img) 0 0/300px; box-shadow: var(--stack); color: var(--ink); }
+.cf-slip strong { font: 600 1.35rem/1.2 var(--serif); } .cf-slip span { display: flex; gap: 10px; } html:root .cf-slip .btn { min-height: 44px; }
+@media (max-width: 479px) { .cf-slip span { width: 100%; } .cf-slip .btn { flex: 1; } }

@@ -108,6 +108,12 @@ in the saved hero. Without that entry a hero counts as finished, and opening the
 builder never changes it. Quick mode shows the same questions on one page and
 suggests nothing.
 
+A new hero is a draft until the Player keeps it with "Save and Close", "Finish"
+or "Play". There is one draft per device, under `cfpublic.draft.v1` as `hero` and
+`touched` (whether the Player changed anything). It's apart from the saved
+heroes, so it's never synced, exported or shown to a table. Keeping it moves the
+hero to the saved ones unchanged, with the same id.
+
 ## XP and milestone levelling
 
 Each hero levels by **XP** or by **milestone**, chosen in the builder next to

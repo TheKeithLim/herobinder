@@ -3,7 +3,7 @@
 // Supabase stand-in as cloud.spec.mjs (skipped without it).
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { CHARS, storage, view } from "./helpers.mjs";
+import { CHARS, storage, view, keepHero } from "./helpers.mjs";
 import { PGRST, DB, device, rpc, sql, offline, uniq, cleanup, useProfile, profileId, heroesOf, join } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -25,6 +25,7 @@ async function heroOn(browser, base, heroName) {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(heroName);
@@ -128,6 +129,7 @@ test("without a profile the panel says how to start; only the creator invites or
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   await page.goto(`./#/sheet/${id}`);
   await view(page, "About");

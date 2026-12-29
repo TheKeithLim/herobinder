@@ -1,12 +1,13 @@
 // Starter heroes, the name prompt, Quick start cards and navigation.
 import { test, expect } from "@playwright/test";
-import { CHARS, storage, startHero, go, nameField, option } from "./helpers.mjs";
+import { CHARS, storage, startHero, go, nameField, option, keepHero } from "./helpers.mjs";
 
 test("picking the same untouched starter twice reuses it", async ({ page }) => {
   await startHero(page);
-  await page.goBack();
+  await page.goto("./#/");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   expect(await storage(page, CHARS)).toHaveLength(1);
 });
 
@@ -16,6 +17,7 @@ test("once a starter is named, picking it again makes a new hero", async ({ page
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   expect(await storage(page, CHARS)).toHaveLength(2);
 });
 
@@ -88,6 +90,7 @@ test("paper sheet page 2: features grouped in one column, Notes under them, and 
     await page.reload();
     await page.locator(".cf-starter", { hasText: who }).first().click();
     await page.waitForURL(/#\/build\//);
+    await keepHero(page);
     const id = (await storage(page, CHARS))[0].id;
     await page.evaluate(([k, level]) => {
       const cs = JSON.parse(localStorage.getItem(k));
@@ -116,6 +119,7 @@ test("paper sheet: Full text replaces the spell summaries on the spell page; Sho
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "Wizard" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   // An old saved choice of "no spell page" no longer hides it.
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spells: false, spellText: true })));
@@ -164,6 +168,7 @@ test("paper sheet: the portrait is on page 1, in the header, and page 1 still fi
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "Wizard" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   await page.evaluate((k) => {
     const c = document.createElement("canvas");
@@ -184,6 +189,7 @@ test("paper sheet: a Cleric's spell page counts prepared spells, has no prep box
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spellText: false })));
   await page.goto(`./#/print/${id}`);
@@ -208,6 +214,7 @@ test("paper sheet page 1 matches the play sheet: skills by ability, save and ski
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spellText: true })));
   await page.goto(`./#/print/${id}`);
@@ -231,6 +238,7 @@ test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still f
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
   for (const [classId, level, n] of [["paladin", 1, 0], ["paladin", 2, 1], ["paladin", 20, 1], ["fighter", 20, 0]]) {
@@ -254,6 +262,7 @@ test("paper sheet: on-a-hit abilities are under Attacks, and page 1 still fits o
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
   const maneuvers = ["trip-attack", "precision-attack", "menacing-attack", "sweeping-attack", "evasive-footwork", "riposte", "parry", "rally", "commanders-strike"];
@@ -290,6 +299,7 @@ test("paper sheet: white pages, A4 by default, no Save ink, Notes under Equipmen
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS))[0].id;
   // An old saved setting with Letter (saved before A4 was the default) gives way to A4.
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ paper: "letter", inkSave: true })));

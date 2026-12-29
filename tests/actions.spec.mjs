@@ -2,7 +2,7 @@
 // or that you choose to use on a hit.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, storage, openFolds } from "./helpers.mjs";
+import { CHARS, storage, openFolds, keepHero } from "./helpers.mjs";
 
 const USES = JSON.parse(readFileSync(new URL("./fixtures/ability-uses.json", import.meta.url), "utf8"));
 
@@ -16,6 +16,7 @@ async function openApp(page) {
   await openFolds(page);
   await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
 }
 
 /** The lists of the saved hero with these changes: names by list, notes by name. */
