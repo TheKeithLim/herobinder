@@ -42771,6 +42771,7 @@ function cfShowAt(x) {
 // Phone: the bar at the bottom. It jumps to a part of the page and lights the one you're at.
 const cfDockTabs = [
   ["turn", "Actions", "turn"],
+  ["spells", "Spells", "spells"],
   ["skills", "Skills / Saves", "checks"],
   ["gear", "Gear", "gear"],
   ["about", "About", "features"],
@@ -42785,7 +42786,7 @@ function CfDiceBtn({ cls = "" }) {
     l.jsx("span", { children: md || (cls ? "Roll Dice" : "Dice") }),
   );
 }
-function CfDock() {
+function CfDock({ tabs }) {
   const [on, setOn] = Z.useState("turn");
   Z.useEffect(() => {
     let raf = 0;
@@ -42793,7 +42794,7 @@ function CfDock() {
         raf = 0;
         const line = (document.querySelector(".cf-pin")?.getBoundingClientRect().bottom ?? 0) + 60;
         let n = "turn";
-        for (const [k] of cfDockTabs) {
+        for (const [k] of tabs) {
           const e = document.getElementById(`pg-${k}`);
           e && e.getBoundingClientRect().top <= line && (n = k);
         }
@@ -42816,7 +42817,7 @@ function CfDock() {
       l.jsx(CfIcon, { k: ic }),
       l.jsx("span", { children: t }),
     );
-  return cfH("nav", { className: "cf-dock no-print", "aria-label": "Parts of the sheet" }, ...cfDockTabs.slice(0, 2).map(tab), cfH("span", { className: "mid" }, l.jsx(CfDiceBtn, {})), ...cfDockTabs.slice(2).map(tab));
+  return cfH("nav", { className: "cf-dock no-print", "aria-label": "Parts of the sheet" }, ...tabs.slice(0, 2).map(tab), cfH("span", { className: "mid" }, l.jsx(CfDiceBtn, {})), ...tabs.slice(2).map(tab));
 }
 // Every spell: how casting works for this hero, the slots, and the full list.
 function CfAllSpells({ m, c: n, setPlay: j, casters: x, onEdit: d }) {
@@ -43555,12 +43556,6 @@ function CfActs({ m, c, setPlay, update, casters, onEdit, wide }) {
       { id: "sec-rest", cls: "cf-restcard", title: "Rest and Level Up", hint: "between fights" },
       cfH("div", { className: "cf-pcbd" }, l.jsx(CfPlayActs, { c }), l.jsx(CfXp, { c, update })),
     ),
-    (m.spellcastings.length > 0 || m.cantrips.length > 0) &&
-      cfH(
-        "section",
-        { className: "cf-pc cf-allspells" },
-        cfH(CfFold, { id: "spells", ic: "features", title: "All Your Spells", sub: "Read them, or change which are ready" }, l.jsx(CfAllSpells, { m, c, setPlay, casters, onEdit })),
-      ),
     (ia().notes || In().length > 0) &&
       cfH(
         CfSheetCard,
@@ -43796,7 +43791,7 @@ function Ow({
         return "turn";
       }
     }),
-    pg = ["turn", "gear", "about"].includes(pg0) ? pg0 : "turn",
+    pg = ["turn", "spells", "gear", "about"].includes(pg0) ? pg0 : "turn",
     right = Z.useRef(null),
     setPg = (k) => {
       setPg0(k);
@@ -43864,6 +43859,8 @@ function Ow({
     skills = l.jsx(CfSheetCard, { id: "sec-skills", cls: "cf-skillsc", title: "Skills", hint: trained, children: l.jsx(CfSkills, { m, c: n }) }),
     gear = cfH("div", { className: "cf-vgear" }, l.jsx(CfInventory, { c: n, d: m, update: o })),
     about = l.jsx(CfAbout, { m, c: n, update: o, sub, weapons: D, wide }),
+    hasSp = m.spellcastings.length > 0 || m.cantrips.length > 0,
+    spells = hasSp && l.jsx(CfAllSpells, { m, c: n, setPlay: j, casters: x, onEdit: d }),
     foot = l.jsxs("footer", {
       className: "sheet-foot muted small",
       children: [l.jsx(CfSrdCredit, {}), Object.keys(n.overrides).length > 0 && " ⚑ marks a manually overridden value."],
@@ -43887,6 +43884,7 @@ function Ow({
           { className: "cf-vbar no-print", "aria-label": "Pages" },
           ...[
             ["turn", "Actions", "turn"],
+            ...(hasSp ? [["spells", "Spells", "spells"]] : []),
             ["gear", "Gear", "gear"],
             ["about", "About", "features"],
           ].map(([k, t, ic]) =>
@@ -43907,7 +43905,7 @@ function Ow({
           skills,
         ),
         cfH("div", { className: "cf-spine", "aria-hidden": !0 }, l.jsx("i", {}), l.jsx("b", {}), l.jsx("b", {}), l.jsx("b", {})),
-        cfH("div", { className: "cf-page r" }, cfH("div", { className: "cf-scroll", ref: right, tabIndex: 0, role: "region", "aria-label": { turn: "Actions", gear: "Gear", about: "About" }[pg] }, pg === "turn" ? actions : pg === "gear" ? gear : about)),
+        cfH("div", { className: "cf-page r" }, cfH("div", { className: "cf-scroll", ref: right, tabIndex: 0, role: "region", "aria-label": { turn: "Actions", gear: "Gear", about: "About" }[pg] }, pg === "turn" ? actions : pg === "spells" ? spells : pg === "gear" ? gear : about)),
       ),
       foot,
     );
@@ -43923,11 +43921,12 @@ function Ow({
       l.jsx(CfTableBar, { c: n }),
       find,
       cfH("div", { id: "pg-turn", className: "cf-part" }, actions),
+      hasSp && cfH("div", { id: "pg-spells", className: "cf-part" }, spells),
       cfH("div", { id: "pg-skills", className: "cf-part" }, stats, saves, skills),
       cfH("div", { id: "pg-gear", className: "cf-part" }, gear),
       cfH("div", { id: "pg-about", className: "cf-part cf-last" }, about, foot),
     ),
-    l.jsx(CfDock, {}),
+    l.jsx(CfDock, { tabs: cfDockTabs.filter(([k]) => k !== "spells" || hasSp) }),
   );
 }
 function Hw() {
