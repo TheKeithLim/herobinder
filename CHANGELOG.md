@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.40 — 2026-12-29
+
+- Hero pictures on My Heroes are larger, square and in a gold frame, like the ready-made heroes. A hero without a picture shows their class painting.
+
 ## v1.39 — 2026-12-29
 
 - "Type My Own Rolls" on the stats question, for groups that roll real dice. Type your six totals without your race's bonus; the app places them best first for your class, and you can swap them after that.

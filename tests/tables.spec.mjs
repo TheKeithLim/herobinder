@@ -201,7 +201,8 @@ test("invites end after 12 hours, when the room closes, or after 5 minutes witho
   const t = await dm(),
     a = await prof("ea", "Bors");
   const ended = async () => {
-    expect(await tinv(a)).toEqual([]);
+    // A row another test's clean-up holds is skipped until the next read.
+    await expect.poll(() => tinv(a)).toEqual([]);
     expect((await t.read()).invites[0].status).toBe("expired");
     const id = sql(`select id from cf_table_invites where hero_id = '${a.h}'`);
     expect((await answer(a, Number(id))).body.message).toBe("cf:no-invite");
@@ -1137,7 +1138,7 @@ test("undo at the same moment as a claim, a save, another undo or leaving: one s
     a = await prof("uf", "Bors");
   await sit(t, a);
   for (let i = 0; i < 12; i++) {
-    sql("delete from cf_rate");
+    sql(`delete from cf_rate where key like '%${t.id}' or key like '%${a.id}'`); // only its own: other tests rely on theirs
     const k = ek(),
       { id } = await t.hp(a.h, "damage", 1, k);
     // Against a device claiming it.

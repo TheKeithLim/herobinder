@@ -211,7 +211,7 @@ test("a deleted hero can be brought back from its profile", async ({ browser }) 
   await useProfile(a, ana);
   await starter(a, "The Wizard");
   await rename(a, "Quill");
-  await poll(() => heroesOf(ana).length).toBe(1);
+  await poll(() => heroesOf(ana)[0]?.name).toBe("Quill"); // the name too, or the server never learns it
   await a.goto("./");
   a.once("dialog", (d) => (expect(d.message()).toContain(`from the profile ${ana}`), d.accept()));
   await a.getByRole("button", { name: /More for/ }).click();

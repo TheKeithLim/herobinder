@@ -39927,14 +39927,8 @@ function bj({
                     children: [
                       C.details.portrait
                         ? l.jsx("img", { src: C.details.portrait, alt: "" })
-                        : cfAvList.find((x) => x[2] === C.classId)
-                          ? l.jsx("img", {
-                              className: "char-classic",
-                              src: ((x) => cfAvUrl(x[0], x[1]))(
-                                cfAvList.find((x) => x[2] === C.classId),
-                              ),
-                              alt: "",
-                            })
+                        : CF_CLASS[C.classId]
+                          ? l.jsx("img", { src: `img/${C.classId}.webp`, alt: "" })
                           : l.jsx("span", {
                               className: "char-initial",
                               "aria-hidden": !0,
@@ -40079,7 +40073,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.39 · part of ",
+          "Herobinder v1.40 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),

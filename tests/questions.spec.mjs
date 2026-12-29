@@ -480,6 +480,7 @@ test.describe("Type My Own Rolls", () => {
 
   test("only takes six totals from 3 to 18", async ({ page }) => {
     await toStats(page, "Fighter");
+    await expect.poll(async () => (await hero(page)).base.str).toBe(15); // our suggestion is saved
     const before = (await hero(page)).base;
     for (const bad of [[11, 19, 9, 14, 14, 6], [11, 17, 2, 14, 14, 6], [11, 17, 9, 14, 14, ""]]) {
       await type(page, bad);
