@@ -5,7 +5,7 @@ import { CHARS, startHero, go, view, contrastFailures } from "./helpers.mjs";
 test.use({ serviceWorkers: "block" });
 
 /** A level 8 fighter with these feats; `calc` and the stored hero come from the app itself. */
-async function hero(page, { feats = {}, choices = {}, items = {}, off = [], starter = "Champion Fighter", extra = {} }) {
+async function hero(page, { feats = {}, choices = {}, items = {}, off = [], starter = "The Fighter", extra = {} }) {
   await page.route("**/app.js", async (route) => {
     const r = await route.fetch();
     await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { calc: hl, items: wy };" });
@@ -50,7 +50,7 @@ test("Medium Armor Master: no Stealth disadvantage in medium armor, still in hea
   ]) {
     const id = await hero(page, { feats, items: { [armor]: 1 } });
     await go(page, `#/sheet/${id}`);
-    await view(page, "Turn");
+    await view(page, "Actions");
     await expect(page.locator(".cf-sk", { hasText: "Stealth" }).first()).toBeVisible();
     expect(/disadvantage/i.test(await page.locator(".cf-sk", { hasText: "Stealth" }).first().innerText())).toBe(bad);
     await go(page, `#/print/${id}`);
@@ -83,7 +83,7 @@ test("Skilled: three skills or tools in any mix, and earlier picks stay", async 
 
 test("Elemental Adept taken twice can't have the same damage type", async ({ page }) => {
   const id = await hero(page, {
-    starter: "Evocation Wizard", extra: { subclassId: "evocation" },
+    starter: "The Wizard", extra: { subclassId: "evocation" },
     feats: { 4: "elemental-adept", 8: "elemental-adept" }, choices: { "feat-4-element": ["fire"], "feat-8-element": ["fire"] },
   });
   await go(page, `#/build/${id}/feats`);
@@ -97,7 +97,7 @@ test("Elemental Adept taken twice can't have the same damage type", async ({ pag
 });
 
 test("the chosen feat button and the note on a chosen race card are readable", async ({ page }) => {
-  const id = await hero(page, { starter: "Evocation Wizard", extra: { subclassId: "evocation" } });
+  const id = await hero(page, { starter: "The Wizard", extra: { subclassId: "evocation" } });
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
     await go(page, `#/build/${id}/feats`);
@@ -121,9 +121,9 @@ test("the page has a browser tab icon that exists", async ({ page, request, base
 
 test("the play sheet and the paper sheet show our texts, with their own credit", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await hero(page, { feats: { 4: "alert" }, starter: "Life Cleric", extra: { subclassId: "life" } });
+  const id = await hero(page, { feats: { 4: "alert" }, starter: "The Cleric", extra: { subclassId: "life" } });
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
+  await view(page, "About");
   const li = page.locator("#sec-features ul.features > li", { hasText: "Alert (feat)" });
   await li.locator("details.cf-srd summary").click();
   await expect(li.locator(".cf-srd-body")).toContainText("5 to your initiative");
@@ -133,10 +133,10 @@ test("the play sheet and the paper sheet show our texts, with their own credit",
 
 test("a spell outside the SRD has our text on the play sheet and the paper sheet", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await hero(page, { starter: "Evocation Wizard", extra: { subclassId: "evocation" }, choices: { "high-elf-cantrip": ["Friends"] } });
+  const id = await hero(page, { starter: "The Wizard", extra: { subclassId: "evocation" }, choices: { "high-elf-cantrip": ["Friends"] } });
   const ours = "In our own words · Player’s Handbook";
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /^Utility.*Friends/ }).click();
+  await page.getByRole("button", { name: /^Everything Else.*Friends/ }).click();
   await page.getByRole("button", { name: "Full rules text of Friends" }).locator("visible=true").first().click();
   const dlg = page.getByRole("dialog", { name: "Friends" });
   await expect(dlg).toContainText("sway its mood");

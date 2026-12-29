@@ -5,8 +5,8 @@ import { PHONE, startHero, go } from "./helpers.mjs";
 for (const [device, opts] of [["desktop", { viewport: { width: 1100, height: 800 } }], ["phone", { ...PHONE, viewport: { width: 360, height: 740 } }]]) {
   test(`hero card ⋯ menu is fully visible and clickable: ${device}`, async ({ browser }) => {
     const page = await (await browser.newContext(opts)).newPage();
-    await startHero(page, "Thief Rogue");
-    await startHero(page, "Life Cleric");
+    await startHero(page, "The Rogue");
+    await startHero(page, "The Cleric");
     await go(page, "#/");
     await page.locator(".char-actions .cf-drop button").first().click();
     const menu = page.locator(".cf-drop-menu");

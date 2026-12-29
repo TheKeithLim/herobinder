@@ -44,7 +44,7 @@ test("the title, header, version line and credits say Herobinder", async ({ page
   await page.locator(".cf-starter").first().click();
   await page.waitForURL(/#\/build\//);
   await page.goto("./#/");
-  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.36 · part of Guildbinder");
+  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.37 · part of Guildbinder");
   const link = page.locator(".cf-ver").getByRole("link", { name: "Guildbinder" });
   for (const [k, v] of [["href", "https://guildbinder.github.io/"], ["target", "_blank"], ["rel", "noopener"]]) await expect(link).toHaveAttribute(k, v);
   expect(await read("app.js")).toContain("Herobinder · summaries are the app’s own; full rules text comes from the SRD 5.1 (CC-BY-4.0)");
@@ -137,8 +137,8 @@ test("a backup made by v1.21 restores, and a new one has the new name and the sa
   await expect(page.locator(".notice")).toHaveText("Imported 2 characters and 1 homebrew entry.");
   expect((await storage(page, CHARS)).map((c) => c.name).sort()).toEqual(was.characters.map((c) => c.name).sort());
   expect((await storage(page, HOMEBREW)).feats.map((f) => f.name)).toEqual(["Lucky Break"]);
-  await page.getByText("⋯ Backup").click();
-  const [d] = await Promise.all([page.waitForEvent("download"), page.getByText("Download a backup of all").click()]);
+  await page.getByRole("button", { name: "Back Up or Bring In Heroes" }).click();
+  const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: "Download a Backup of All" }).click()]);
   expect(d.suggestedFilename()).toMatch(/^herobinder-backup-\d{4}-\d\d-\d\d\.json$/);
   const now = JSON.parse(await readFile(await d.path(), "utf8"));
   expect(Object.keys(now)).toEqual(Object.keys(was));
@@ -155,7 +155,7 @@ async function site() {
   const put = async (from, folder) => {
     const dir = path.join(root, folder);
     await mkdir(dir, { recursive: true });
-    for (const f of (await readdir(from)).filter((f) => /\.(html|js|css|json|webmanifest|png)$/.test(f) && !/^package/.test(f)).concat("fonts")) await cp(path.join(from, f), path.join(dir, f), { recursive: true });
+    for (const f of (await readdir(from)).filter((f) => /\.(html|js|css|json|webmanifest|png)$/.test(f) && !/^package/.test(f)).concat("fonts", "img")) await cp(path.join(from, f), path.join(dir, f), { recursive: true });
     await writeFile(path.join(dir, "cloud-config.js"), NOWHERE);
     return dir;
   };

@@ -11,7 +11,7 @@ const own = () => JSON.parse(file("own-text.json")).feat;
 
 /** The feats step of a level 4 wizard, with the feat list open. */
 async function feats(page) {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await page.evaluate((k) => {
     const a = JSON.parse(localStorage.getItem(k));
     Object.assign(a[0], { level: 4, subclassId: "evocation" });
@@ -294,7 +294,7 @@ test("the review files of the other kinds hold the same texts", () => {
 
 const sheetRow = (page, name) => page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: new RegExp(`^${name}$`) }) });
 async function hero(page, change) {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await page.evaluate(([k, c]) => {
     const a = JSON.parse(localStorage.getItem(k));
     Object.assign(a[0], c);
@@ -312,7 +312,7 @@ test("the play sheet shows ours for features, options, traits and backgrounds, a
     choices: { "totem-spirit": ["bear"], "aspect-of-the-beast": ["bear"], "totemic-attunement": ["bear"] },
   });
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
+  await view(page, "About");
   const open = async (name) => {
     const li = sheetRow(page, name);
     await li.locator("summary").click();

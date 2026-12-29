@@ -76,8 +76,8 @@ async function setHp(x, hp) {
 }
 
 test("a heal cast at an ally reaches their device in about 2 seconds and applies once, with two of their devices open", async ({ browser }) => {
-  const a = await heroOn(browser, "h-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "h-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "h-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "h-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 2);
   const b2 = await sameProfile(browser, b);
@@ -136,8 +136,8 @@ const hpOf = async (x) => {
 const events = (to) => JSON.parse(sql(`select coalesce(json_agg(json_build_object('kind', kind, 'status', status, 'settled', settled_at is not null) order by id), '[]') from cf_events where to_hero = '${to}' and kind in ('heal','temp_hp','give')`));
 
 test("the sender's Undo reverses a heal once; it never takes the target below 0 HP", async ({ browser }) => {
-  const a = await heroOn(browser, "u-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "u-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "u-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "u-b", "The Fighter", "Bors");
   await party(a, b);
   const max = (await rpc("cf_party_members", { p_profile: profileId(b.prof), p_hero: b.id })).body.members.find((m) => m.hero === b.id).max;
   await setHp(b, max - 3);
@@ -163,8 +163,8 @@ test("the sender's Undo reverses a heal once; it never takes the target below 0 
 });
 
 test("Undo racing the target's apply: a heal undone before it lands never applies; one undone after applies and reverses exactly once", async ({ browser }) => {
-  const a = await heroOn(browser, "r-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "r-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "r-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "r-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 4);
   // Bors's phone is off the network: Mira's heal waits, and she undoes it.
@@ -195,8 +195,8 @@ test("Undo racing the target's apply: a heal undone before it lands never applie
 });
 
 test("the target can undo healing from its toast; temporary HP keeps the higher of old and new", async ({ browser }) => {
-  const a = await heroOn(browser, "t-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "t-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "t-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "t-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 5);
   await a.page.reload();
@@ -220,7 +220,7 @@ test("the target can undo healing from its toast; temporary HP keeps the higher 
 // (read from the Give list, which lists the hero's inventory rows with counts).
 async function qtyOf(x, name) {
   const p = x.page;
-  await view(p, "Turn");
+  await view(p, "Actions");
   const card = p.getByRole("list", { name: "Allies (most hurt first)" }).getByRole("button").first();
   (await card.getAttribute("aria-pressed")) === "true" || (await card.click());
   const btn = p.getByRole("button", { name: "Give…" });
@@ -239,8 +239,8 @@ const gear = (x) =>
   }, [CHARS, x.id]);
 
 test("Give: part of a stack goes on its way; Accept moves it once; Decline and the 24-hour expiry bring it back", async ({ browser }) => {
-  const a = await heroOn(browser, "g-a", "Champion Fighter", "Bors");
-  const b = await heroOn(browser, "g-b", "Life Cleric", "Mira");
+  const a = await heroOn(browser, "g-a", "The Fighter", "Bors");
+  const b = await heroOn(browser, "g-b", "The Cleric", "Mira");
   await party(a, b);
   // Bors carries a stack of torches (as the Gear list's + would give him).
   await a.page.evaluate(
@@ -310,8 +310,8 @@ test("Give: part of a stack goes on its way; Accept moves it once; Decline and t
 });
 
 test("Give a custom item: it moves whole, arrives unequipped, and never duplicates", async ({ browser }) => {
-  const a = await heroOn(browser, "c-a", "Champion Fighter", "Bors");
-  const b = await heroOn(browser, "c-b", "Life Cleric", "Mira");
+  const a = await heroOn(browser, "c-a", "The Fighter", "Bors");
+  const b = await heroOn(browser, "c-b", "The Cleric", "Mira");
   await party(a, b);
   await a.page.evaluate(
     ([k, id]) => {
@@ -342,8 +342,8 @@ test("Give a custom item: it moves whole, arrives unequipped, and never duplicat
 });
 
 test("a send made while another is on its way goes too; Undo during its own send leaves nothing doubled", async ({ browser }) => {
-  const a = await heroOn(browser, "f-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "f-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "f-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "f-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 3);
   await a.page.reload();
@@ -375,8 +375,8 @@ test("a send made while another is on its way goes too; Undo during its own send
 });
 
 test("offline, a send waits in the queue and goes once, even if the server's answer is lost", async ({ browser }) => {
-  const a = await heroOn(browser, "o-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "o-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "o-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "o-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 3);
   await a.page.reload();
@@ -409,9 +409,9 @@ test("offline, a send waits in the queue and goes once, even if the server's ans
 });
 
 test("slash commands: / opens them, /help lists this hero's commands, Tab completes names, buttons hint at them", async ({ browser }) => {
-  const a = await heroOn(browser, "s-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "s-b", "Champion Fighter", "Bors");
-  const f = await heroOn(browser, "s-c", "Champion Fighter", "Borin Ash");
+  const a = await heroOn(browser, "s-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "s-b", "The Fighter", "Bors");
+  const f = await heroOn(browser, "s-c", "The Fighter", "Borin Ash");
   await party(a, b, f);
   await a.page.reload();
   const out = await cmd(a.page, "/help");
@@ -453,16 +453,16 @@ test("slash commands: / opens them, /help lists this hero's commands, Tab comple
 });
 
 test("phase 1 gaps: when the creator leaves the oldest member runs the party; a deleted hero leaves its party", async ({ browser }) => {
-  const a = await heroOn(browser, "l-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "l-b", "Champion Fighter", "Bors");
-  const c = await heroOn(browser, "l-c", "Champion Fighter", "Cato");
+  const a = await heroOn(browser, "l-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "l-b", "The Fighter", "Bors");
+  const c = await heroOn(browser, "l-c", "The Fighter", "Cato");
   const p = await party(a, b, c);
-  await view(a.page, "Story");
+  await view(a.page, "About");
   a.page.once("dialog", (d) => d.accept());
   await a.page.getByRole("button", { name: "Leave party" }).click();
   await poll(() => sql(`select h.data->>'name' from cf_parties p join cf_heroes h on h.id = p.created_by_hero where p.id = '${p.id}'`)).toBe("Bors");
   await b.page.reload();
-  await view(b.page, "Story");
+  await view(b.page, "About");
   await expect(b.page.getByLabel("Invite a hero")).toBeVisible();
   await expect(b.page.getByRole("list", { name: "Party log" })).toContainText("Bors now runs the party.");
   // Cato's player deletes Cato: he leaves the party.
@@ -479,7 +479,7 @@ test("phase 1 gaps: when the creator leaves the oldest member runs the party; a 
 // What a hero has, in copper, as its own device shows it ("You have 12 gp 5 sp").
 async function purse(x) {
   const p = x.page;
-  await view(p, "Turn");
+  await view(p, "Actions");
   const card = p.getByRole("list", { name: "Allies (most hurt first)" }).getByRole("button").first();
   (await card.getAttribute("aria-pressed")) === "true" || (await card.click());
   const btn = p.getByRole("button", { name: "Give coins…" });
@@ -507,8 +507,8 @@ const setCoins = (x, cpAdj) =>
 const gifts = (to) => JSON.parse(sql(`select coalesce(json_agg(json_build_object('status', status, 'settled', settled_at is not null, 'coins', payload->'coins') order by id), '[]') from cf_events where to_hero = '${to}' and kind = 'give'`));
 
 test("Give coins: they leave at once, show on their way, and arrive once even when two of the target's devices accept together", async ({ browser }) => {
-  const a = await heroOn(browser, "k-a", "Champion Fighter", "Bors");
-  const b = await heroOn(browser, "k-b", "Life Cleric", "Mira");
+  const a = await heroOn(browser, "k-a", "The Fighter", "Bors");
+  const b = await heroOn(browser, "k-b", "The Cleric", "Mira");
   await setCoins(a, 2000); // + 20 gp on top of his starting coins
   await a.page.reload();
   await party(a, b);
@@ -539,13 +539,13 @@ test("Give coins: they leave at once, show on their way, and arrive once even wh
   expect(await purse(a)).toBe(aHad - 500);
   await expect(toasts(a.page)).toContainText("Mira accepted 5 gp from Bors.");
   expect(gifts(b.id)).toEqual([{ status: "applied", settled: true, coins: 500 }]);
-  await view(b.page, "Story");
+  await view(b.page, "About");
   await expect(b.page.getByRole("list", { name: "Party log" })).toContainText("Bors gave Mira 5 gp.");
 });
 
 test("Give coins: Decline and the 24 hours bring them back; no more than you have; the server checks the amount", async ({ browser }) => {
-  const a = await heroOn(browser, "kd-a", "Champion Fighter", "Bors");
-  const b = await heroOn(browser, "kd-b", "Life Cleric", "Mira");
+  const a = await heroOn(browser, "kd-a", "The Fighter", "Bors");
+  const b = await heroOn(browser, "kd-b", "The Cleric", "Mira");
   await party(a, b);
   const aHad = await purse(a);
   expect(aHad).toBeGreaterThan(30);
@@ -599,8 +599,8 @@ test("Give coins: Decline and the 24 hours bring them back; no more than you hav
 });
 
 test("Give coins offline: they leave the purse, wait in the queue, and go once", async ({ browser }) => {
-  const a = await heroOn(browser, "ko-a", "Champion Fighter", "Bors");
-  const b = await heroOn(browser, "ko-b", "Life Cleric", "Mira");
+  const a = await heroOn(browser, "ko-a", "The Fighter", "Bors");
+  const b = await heroOn(browser, "ko-b", "The Cleric", "Mira");
   await party(a, b);
   const aHad = await purse(a),
     bHad = await purse(b);
@@ -626,8 +626,8 @@ test("Give coins offline: they leave the purse, wait in the queue, and go once",
 });
 
 test("a heal lost to another device's save at the same moment is applied again, once", async ({ browser }) => {
-  const a = await heroOn(browser, "hl-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "hl-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "hl-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "hl-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 2);
   const b2 = await sameProfile(browser, b);
@@ -653,8 +653,8 @@ test("a heal lost to another device's save at the same moment is applied again, 
 });
 
 test("a buff doesn't push a recent heal out of the hero's records, so it isn't applied again", async ({ browser }) => {
-  const a = await heroOn(browser, "bt-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "bt-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "bt-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "bt-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 2);
   await a.page.reload();
@@ -682,8 +682,8 @@ const healId = (id) => sql(`select id from cf_events where kind = 'heal' and to_
 const saved = (id) => sql(`select saved_at is not null from cf_events where id = ${id}`) === "t";
 
 test("a heal claimed by a device that died is put back by another device, however long after", async ({ browser }) => {
-  const a = await heroOn(browser, "sv-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "sv-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "sv-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "sv-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 2);
   await poll(() => dbHero(b.id).play.hp).toBe(2);
@@ -704,8 +704,8 @@ test("a heal claimed by a device that died is put back by another device, howeve
 });
 
 test("a heal that was saved is never put back again, even once the hero's record of it is gone", async ({ browser }) => {
-  const a = await heroOn(browser, "sr-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "sr-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "sr-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "sr-b", "The Fighter", "Bors");
   await party(a, b);
   await setHp(b, 2);
   await a.page.reload();
@@ -726,8 +726,8 @@ test("a heal that was saved is never put back again, even once the hero's record
 });
 
 test("only a save that wins marks a heal as saved, and only for the hero it was sent to", async ({ browser }) => {
-  const a = await heroOn(browser, "sc-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "sc-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "sc-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "sc-b", "The Fighter", "Bors");
   await party(a, b);
   await b.page.context().close();
   await a.page.context().close();

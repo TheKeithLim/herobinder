@@ -62,7 +62,7 @@ for (const [size, viewport] of [["phone", PHONE.viewport], ["desktop", { width: 
     test.setTimeout(90000);
     const errors = trackErrors(page);
     await page.setViewportSize(viewport);
-    const id = await startHero(page, "Evocation Wizard");
+    const id = await startHero(page, "The Wizard");
     await patch(page, { level: 4, subclassId: "evocation", raceId: "elf", subraceId: "high-elf" });
     await go(page, `#/build/${id}/spells`);
     await page.getByRole("tab", { name: "1st" }).click();
@@ -86,7 +86,7 @@ for (const [size, viewport] of [["phone", PHONE.viewport], ["desktop", { width: 
   });
 
 test("options have their own descriptions: styles, invocations, metamagic, pacts, spells", async ({ page }) => {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/build/${id}/class`);
   await opens(page, "Archery", "+2 bonus to attack rolls you make with ranged weapons");
   await patch(page, { classId: "warlock", subclassId: "fiend", level: 3, choices: {}, multiclass: [] });
@@ -100,7 +100,7 @@ test("options have their own descriptions: styles, invocations, metamagic, pacts
 });
 
 test("opening one leaves the others alone, by mouse or keyboard", async ({ page }) => {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/spells`);
   const [a, b] = [pick(page, "Acid Splash"), pick(page, "Fire Bolt")];
   await a.focus();
@@ -123,7 +123,7 @@ test("opening one leaves the others alone, by mouse or keyboard", async ({ page 
 test("the switch opens every step, is remembered, and is off at first", async ({ page }) => {
   test.setTimeout(90000);
   await page.setViewportSize(PHONE.viewport);
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await patch(page, { level: 4, subclassId: "evocation" });
   const before = await picks(page);
   await go(page, `#/build/${id}/spells`);
@@ -167,7 +167,7 @@ test("tables come along, and dark mode stays readable", async ({ page }) => {
   const low = async () => (await contrastFailures(page)).filter((x) => !x.includes("★ Good for"));
   await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize(PHONE.viewport);
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/race`);
   await link(page, "Dragonborn").click();
   await expect(page.locator(".cf-full-box table caption", { hasText: "Draconic Ancestry" })).toBeVisible();
@@ -178,7 +178,7 @@ test("tables come along, and dark mode stays readable", async ({ page }) => {
 });
 
 test("nothing says a description is still coming, and no trait is shown twice", async ({ page }) => {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await patch(page, { raceId: "elf", subraceId: "drow" });
   await go(page, `#/build/${id}/race`);
   await opens(page, "Dark Elf (Drow)", "faerie fire once", ".cf-own-src");
@@ -198,7 +198,7 @@ test("homebrew shows its author's text, and no link that only repeats it", async
     }));
   }, HOMEBREW);
   await page.reload();
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/race`);
   await link(page, "Mothfolk").click();
   const box = page.getByRole("group", { name: "Mothfolk" });
@@ -221,7 +221,7 @@ test.describe("when the text can't be loaded", () => {
   test("the link says so, and works once it can be", async ({ page }) => {
     let up = false;
     await page.route("**/srd.json", (r) => (up ? r.continue() : r.abort()));
-    const id = await startHero(page, "Evocation Wizard");
+    const id = await startHero(page, "The Wizard");
     await go(page, `#/build/${id}/spells`);
     const a = pick(page, "Fire Bolt"), b = pick(page, "Acid Splash");
     await a.click();
@@ -239,7 +239,7 @@ test.describe("when the text can't be loaded", () => {
   test("it tries again by itself when the device is back online", async ({ page }) => {
     let up = false;
     await page.route("**/srd.json", (r) => (up ? r.continue() : r.abort()));
-    const id = await startHero(page, "Evocation Wizard");
+    const id = await startHero(page, "The Wizard");
     await go(page, `#/build/${id}/spells`);
     await pick(page, "Fire Bolt").click();
     await expect(page.locator(".cf-full-box")).toContainText("Couldn’t load");
@@ -251,17 +251,17 @@ test.describe("when the text can't be loaded", () => {
 
 test("the level-up box has descriptions too", async ({ page }) => {
   await page.setViewportSize(PHONE.viewport);
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await patch(page, { classId: "rogue", subclassId: null, level: 1, choices: {}, multiclass: [] });
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /Level up/ }).first().click();
+  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("button", { name: "Full description of Cunning Action" }).click();
   await expect(dlg.getByRole("group", { name: "Cunning Action" })).toContainText("your quick thinking and agility");
   await expect(dlg.getByRole("switch", { name: ALL })).not.toBeChecked();
   await patch(page, { level: 2 });
-  await page.getByRole("button", { name: /Level up/ }).first().click();
-  await dlg.getByRole("button", { name: /^(⬆ )?Level up/ }).click();
+  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
+  await dlg.getByRole("button", { name: /^Level up/ }).click();
   await dlg.getByRole("button", { name: "Full description of Thief" }).click();
   await expect(dlg.getByRole("group", { name: "Thief" })).toContainText("Fast Hands");
   expect(await badLinks(page)).toEqual([]);

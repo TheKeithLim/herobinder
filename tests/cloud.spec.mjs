@@ -25,7 +25,7 @@ test("a profile's heroes follow it to another device, both ways", async ({ brows
   const ana = uniq("ana");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Life Cleric");
+  await starter(a, "The Cleric");
   const id = await rename(a, "Mirela");
   await poll(() => heroesOf(ana).map((h) => h.name)).toEqual(["Mirela"]);
 
@@ -39,7 +39,7 @@ test("a profile's heroes follow it to another device, both ways", async ({ brows
   await expect(b.getByRole("banner").locator(".cf-prof-btn")).toContainText(ana);
   await b.getByRole("banner").getByRole("button", { name: new RegExp(`^Profile: ${ana}\\.`) }).click();
   await expect(b.getByRole("menuitemradio", { name: new RegExp(ana) })).toHaveAttribute("aria-checked", "true");
-  await b.getByRole("menuitem", { name: "⚙ Manage profiles…" }).click();
+  await b.getByRole("menuitem", { name: /Manage profiles/i }).click();
   await expect(b).toHaveURL(/#\/profiles/);
 
   await b.goto(`./#/build/${id}/details`);
@@ -52,7 +52,7 @@ test("a profile's heroes follow it to another device, both ways", async ({ brows
 test("heroes made without a profile are added to it, portraits stored once", async ({ browser }) => {
   const cas = uniq("cas");
   const a = await device(browser);
-  await starter(a, "Thief Rogue");
+  await starter(a, "The Rogue");
   const pic = "data:image/png;base64," + "iVBORw0KGgo".padEnd(4000, "A");
   await a.evaluate(
     ([k, pic]) => {
@@ -78,7 +78,7 @@ test("other profiles' heroes can be viewed but not changed", async ({ browser })
     bo = uniq("bo");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Champion Fighter");
+  await starter(a, "The Fighter");
   const id = await rename(a, "Brann");
   await poll(() => heroesOf(ana).length).toBe(1);
 
@@ -121,7 +121,7 @@ test("a save reaches the profile's other devices in seconds, with one nudge, and
   c.on("request", (r) => r.url().includes("/rpc/") && calls++);
   const names = async () => (await storage(b, CHARS) || []).map((x) => x.name);
   // A new hero, a change to it, and deleting it.
-  await starter(a, "Life Cleric");
+  await starter(a, "The Cleric");
   const id = await rename(a, "Mirela");
   await poll(names).toEqual(["Mirela"]);
   const n = nudges(ana),
@@ -147,7 +147,7 @@ test("a device without live updates still has the change at its next 30-second s
   await useProfile(a, ana);
   await useProfile(b, ana);
   await b.goto("./");
-  await starter(a, "Life Cleric");
+  await starter(a, "The Cleric");
   await rename(a, "Mirela");
   await poll(() => heroesOf(ana).map((h) => h.name)).toEqual(["Mirela"]);
   await expect.poll(async () => (await storage(b, CHARS) || []).map((x) => x.name), { timeout: 40_000 }).toEqual(["Mirela"]);
@@ -158,7 +158,7 @@ test("switching profiles swaps this device's heroes", async ({ browser }) => {
     bo = uniq("bo");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Evocation Wizard");
+  await starter(a, "The Wizard");
   await rename(a, "Quill");
   await poll(() => heroesOf(ana).length).toBe(1);
   await useProfile(a, bo);
@@ -174,7 +174,7 @@ test("edits that clash are kept in the history, and old copies can be restored",
   const ana = uniq("ana");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Champion Fighter");
+  await starter(a, "The Fighter");
   const id = await rename(a, "Brann");
   await poll(() => heroesOf(ana)[0]?.rev).toBe(1);
   const b = await device(browser);
@@ -209,7 +209,7 @@ test("a deleted hero can be brought back from its profile", async ({ browser }) 
   const ana = uniq("ana");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Evocation Wizard");
+  await starter(a, "The Wizard");
   await rename(a, "Quill");
   await poll(() => heroesOf(ana).length).toBe(1);
   await a.goto("./");
@@ -233,7 +233,7 @@ test("a deleted profile can be restored, and its other devices are told", async 
   const ana = uniq("ana");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Life Cleric");
+  await starter(a, "The Cleric");
   await rename(a, "Mirela");
   await poll(() => heroesOf(ana).length).toBe(1);
   const b = await device(browser);
@@ -262,7 +262,7 @@ test("the header profile menu switches profiles and asks before adding this brow
     bo = uniq("bo");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Evocation Wizard");
+  await starter(a, "The Wizard");
   await rename(a, "Quill");
   await poll(() => heroesOf(ana).length).toBe(1);
   await useProfile(a, bo);
@@ -280,32 +280,35 @@ test("the header profile menu switches profiles and asks before adding this brow
 
   // A fresh browser with a hero of its own is asked before it goes into a profile.
   const b = await device(browser);
-  await starter(b, "Life Cleric");
+  await starter(b, "The Cleric");
   await b.goto("./");
   await b.getByRole("banner").locator(".cf-prof-btn").click();
   b.once("dialog", (d) => (expect(d.message()).toContain(`The 1 hero saved in this browser will be added to ${bo}'s profile`), d.dismiss()));
   await b.getByRole("menuitemradio", { name: new RegExp(bo) }).click();
-  await expect(b.locator(".cf-prof-btn")).toContainText("Profiles");
+  await expect(b.locator(".cf-prof-btn")).toContainText("Sign In to a Profile");
   expect(heroesOf(bo)).toEqual([]);
 });
 
-test("phones: the profile button fits the header without squashing Build / Play / Print", async ({ browser }) => {
+test("phones: the header fits, and the Menu names the profile in use", async ({ browser }) => {
   for (const width of [320, 390]) {
     const p = await device(browser, { viewport: { width, height: 700 }, isMobile: true, hasTouch: true });
     const name = uniq("phone-with-a-long-name");
     await useProfile(p, name);
-    await starter(p, "Life Cleric");
+    await starter(p, "The Cleric");
     const id = p.url().match(/build\/([^/]+)/)[1];
     for (const r of ["", `build/${id}/details`, `sheet/${id}`, `print/${id}`]) {
       await p.goto("./#/" + r);
-      await expect(p.locator(".cf-prof-btn")).toBeVisible();
+      await expect(p.locator(".cf-prof-btn")).toBeHidden();
       const bad = await p.evaluate(() =>
         [...document.querySelectorAll(".topbar button, .topbar a")]
-          .filter((b) => b.offsetParent && !b.classList.contains("cf-prof-btn"))
+          .filter((b) => b.offsetParent)
           .filter((b) => b.scrollWidth > b.clientWidth + 1 || b.getBoundingClientRect().right > innerWidth + 0.5)
           .map((b) => b.textContent),
       );
       expect(bad, `${width}px #/${r}`).toEqual([]);
+      await p.getByRole("button", { name: "Menu", exact: true }).click();
+      await expect(p.getByRole("menuitem", { name: `Profile: ${name}` })).toBeInViewport();
+      await p.keyboard.press("Escape");
     }
     await p.goto("./");
     await expect(p.locator(".cf-prof-big")).toHaveText(name);
@@ -375,7 +378,7 @@ test("XP and the levelling choice follow a hero to another device", async ({ bro
   const ana = uniq("xp");
   const a = await device(browser);
   await useProfile(a, ana);
-  await starter(a, "Life Cleric");
+  await starter(a, "The Cleric");
   const id = await rename(a, "Mirela");
   await a.goto(`./#/sheet/${id}`);
   const bar = (p) => p.getByRole("region", { name: "Experience points" });

@@ -2,7 +2,7 @@
 // or that you choose to use on a hit.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, storage } from "./helpers.mjs";
+import { CHARS, storage, openFolds } from "./helpers.mjs";
 
 const USES = JSON.parse(readFileSync(new URL("./fixtures/ability-uses.json", import.meta.url), "utf8"));
 
@@ -13,7 +13,8 @@ async function openApp(page) {
     await route.fulfill({ response: r, body: (await r.text()) + "\nwindow.__cf = { classes: _s, races: Zo, feats: ec, sheet: hl, acts: cfActFeats, wording: Ly };" });
   });
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await openFolds(page);
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
 }
 
@@ -183,7 +184,7 @@ test("the play sheet shows on-a-hit abilities after the weapon attacks, with no 
   }, [CHARS, { classId: "monk", subclassId: "open-hand", level: 20, choices: {} }]);
   await page.goto(`./#/sheet/${id}`);
   await page.reload();
-  const cards = page.locator(".act-action .cf-card");
+  const cards = page.locator(".act-action .cf-card:not(.cf-other .cf-card)");
   await expect(cards.first()).toBeVisible();
   const seen = await cards.evaluateAll((els) => els.map((e) => (e.classList.contains("atk") ? "attack" : e.querySelector(".nm").firstChild.textContent)));
   expect(seen.filter((c, i) => c !== "attack" || seen[i - 1] !== "attack")).toEqual(["attack", "Open Hand Technique", "Stunning Strike", "Quivering Palm", "Wholeness of Body", "Stillness of Mind", "Quivering Palm", "Empty Body"]);

@@ -5,7 +5,7 @@ import { CHARS, storage, startHero, go } from "./helpers.mjs";
 test("picking the same untouched starter twice reuses it", async ({ page }) => {
   await startHero(page);
   await page.goBack();
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
   expect(await storage(page, CHARS)).toHaveLength(1);
 });
@@ -14,7 +14,7 @@ test("once a starter is named, picking it again makes a new hero", async ({ page
   await startHero(page);
   await page.getByLabel(/Character name/).fill("Bramble");
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
   expect(await storage(page, CHARS)).toHaveLength(2);
 });
@@ -43,10 +43,10 @@ test("the sheet treats a missing name as ready to play and links to the name fie
 
 test("Quick start cards show icons and difficulty badges", async ({ page }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: /Build a new hero/ }).click();
+  await page.getByRole("button", { name: /Build My Own Hero/ }).click();
   const cards = page.locator(".preset-card");
   await expect(cards).toHaveCount(4);
-  await expect(cards.locator(".cf-diff")).toHaveText(["Easiest", "Easy", "Medium", "Tricky"]);
+  await expect(cards.locator(".cf-diff")).toHaveText(["Easiest to play", "Easy to play", "A bit more to learn", "The most to learn"]);
   const loaded = await cards.locator("img.opt-ic").evaluateAll((imgs) => imgs.map((i) => i.complete && i.naturalWidth > 0));
   expect(loaded).toEqual([true, true, true, true]);
 });
@@ -77,7 +77,7 @@ test("class cards are at least 250px wide on desktop", async ({ page }) => {
 
 test("the review step shows the character once, in one card, and Play! opens the sheet", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   for (const width of [1280, 390, 320]) {
@@ -104,7 +104,7 @@ test("the review step shows the character once, in one card, and Play! opens the
     for (const n of await rows(".rv-tile")) expect(n, `${width}px combat`).toBeGreaterThan(2);
   }
   await expect(page.getByRole("button", { name: /Open character sheet|Print a paper sheet|Open play sheet/ })).toHaveCount(0);
-  await page.locator(".step-nav").getByRole("button", { name: "▶ Play" }).click();
+  await page.locator(".step-nav").getByRole("button", { name: "Play" }).click();
   await page.waitForURL(/#\/sheet\//);
 });
 
@@ -227,7 +227,7 @@ test("paper sheet: the portrait is on page 1, in the header, and page 1 still fi
 
 test("paper sheet: a Cleric's spell page counts prepared spells, has no prep boxes, and marks always-prepared domain spells", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).first().click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).first().click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spellText: false })));
@@ -251,7 +251,7 @@ test("paper sheet: a Cleric's spell page counts prepared spells, has no prep box
 
 test("paper sheet page 1 matches the play sheet: skills by ability, save and skill notes, bonus actions and reactions", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).first().click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).first().click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   await page.evaluate(() => localStorage.setItem("cfpublic.print.v1", JSON.stringify({ spellText: true })));
@@ -274,7 +274,7 @@ test("paper sheet page 1 matches the play sheet: skills by ability, save and ski
 
 test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still fits one sheet", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
@@ -297,7 +297,7 @@ test("paper sheet: Divine Smite is under a paladin's attacks, and page 1 still f
 
 test("paper sheet: on-a-hit abilities are under Attacks, and page 1 still fits one sheet", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).first().click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).first().click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   const attacks = page.locator('section.pp[aria-label="Page 1"] .pp-panel').filter({ has: page.locator("h3", { hasText: "Attacks" }) });
@@ -333,7 +333,7 @@ test("paper sheet: on-a-hit abilities are under Attacks, and page 1 still fits o
 
 test("paper sheet: white pages, A4 by default, no Save ink, Notes under Equipment", async ({ page }) => {
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Life Cleric" }).click();
+  await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   // An old saved setting with Letter (saved before A4 was the default) gives way to A4.
@@ -369,7 +369,7 @@ const patchHero = (page, patch) =>
   );
 
 test("a pick that's no longer allowed is named, not shown as its internal id", async ({ page }) => {
-  await startHero(page, "Thief Rogue");
+  await startHero(page, "The Rogue");
   const id = await patchHero(page, {
     backgroundId: "criminal",
     choices: { "rogue-skills": ["stealth", "deception", "acrobatics", "perception"] },
@@ -381,7 +381,7 @@ test("a pick that's no longer allowed is named, not shown as its internal id", a
 });
 
 test("review Fix for a second class's spells opens that class's spell list", async ({ page }) => {
-  await startHero(page, "Evocation Wizard");
+  await startHero(page, "The Wizard");
   const id = await patchHero(page, { multiclass: [{ classId: "cleric", subclassId: "life", level: 1, hpRolls: [] }] });
   await page.reload();
   await go(page, `#/build/${id}/review`);
@@ -390,7 +390,7 @@ test("review Fix for a second class's spells opens that class's spell list", asy
 });
 
 test("Magical Secrets: spells from other lists lock once the allowance is used", async ({ page }) => {
-  await startHero(page, "Evocation Wizard");
+  await startHero(page, "The Wizard");
   const id = await patchHero(page, {
     classId: "bard", subclassId: "valor", level: 11, choices: {},
     spells: { cantrips: [], known: ["fireball", "counterspell"], prepared: [] },
@@ -407,7 +407,7 @@ test("Magical Secrets: spells from other lists lock once the allowance is used",
 });
 
 test("Arcane Trickster: other schools lock after the free pick", async ({ page }) => {
-  await startHero(page, "Thief Rogue");
+  await startHero(page, "The Rogue");
   const id = await patchHero(page, { subclassId: "arcane-trickster", level: 3, spells: { cantrips: [], known: ["magic-missile"], prepared: [] } });
   await page.reload();
   await go(page, `#/build/${id}/spells`);
@@ -419,7 +419,7 @@ test("Arcane Trickster: other schools lock after the free pick", async ({ page }
 
 test("phone: a high-level caster's spell level tabs wrap instead of widening the page", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
-  await startHero(page, "Evocation Wizard");
+  await startHero(page, "The Wizard");
   const id = await patchHero(page, { level: 17, choices: {} });
   await page.reload();
   await go(page, `#/build/${id}/spells`);

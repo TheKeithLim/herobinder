@@ -29977,7 +29977,7 @@ const ky = (n) => `${/^[AEIOU]/i.test(n) ? "an" : "a"} ${n}`,
     {
       id: "evocation-wizard",
       title: "Evocation Wizard",
-      blurb: "High elf scholar who throws fire and magic missiles.",
+      blurb: "High elf scholar with a spell for almost any problem.",
       playstyle:
         "Fragile but powerful: stay at the back and cast spells. More to learn; a good second character. Picks Evocation at level 2.",
       patch: {
@@ -30117,12 +30117,8 @@ function wj(n) {
                 }),
               children: [
                 (() => {
-                  const s = cfStarters[y.id] || ["⭐", "#5A4A36"];
-                  return l.jsx("img", {
-                    className: "opt-ic",
-                    src: cfAvUrl(s[0], s[1]),
-                    alt: "",
-                  });
+                  const s = cfStarters[y.id];
+                  return l.jsx("img", { className: "opt-ic", src: `img/${s[0]}.webp`, alt: "", style: { objectFit: "cover", objectPosition: s[1] } });
                 })(),
                 l.jsxs("span", {
                   className: "opt-title",
@@ -30130,14 +30126,7 @@ function wj(n) {
                     y.title,
                     (() => {
                       const s = cfStarters[y.id];
-                      return (
-                        s &&
-                        s[2] &&
-                        l.jsx("span", {
-                          className: `cf-diff cf-diff-${s[2].toLowerCase()}`,
-                          children: s[2],
-                        })
-                      );
+                      return l.jsx("span", { className: "cf-diff", children: s[4] });
                     })(),
                   ],
                 }),
@@ -35433,21 +35422,8 @@ function ow({ children: n }) {
   const [o, u] = Z.useState("normal"),
     [c, d] = Z.useState(!1),
     [h, m] = Z.useState([]),
-    [b, p0] = Z.useState(() => {
-      try {
-        return localStorage.getItem("cfp.diceOpen") === "1";
-      } catch {
-        return !1;
-      }
-    }),
-    p = (v) =>
-      p0((w) => {
-        const z = typeof v == "function" ? v(w) : v;
-        try {
-          localStorage.setItem("cfp.diceOpen", z ? "1" : "0");
-        } catch {}
-        return z;
-      }),
+    [b, p] = Z.useState(!1),
+    [hid, setHid] = Z.useState(0),
     y = Z.useCallback((j, C) => {
       m((A) =>
         [
@@ -35486,10 +35462,25 @@ function ow({ children: n }) {
           const C = Ey(`d${j}`, `1d${j}`);
           return (C && y(Io(C), C), C);
         },
+        mode: o,
+        open: b,
+        tray: () => p((v) => !v),
       }),
-      [o, c, y],
+      [o, c, y, b],
     ),
     x = h[0];
+  // The slip with the last result goes away by itself; the tray keeps the list.
+  Z.useEffect(() => {
+    if (!x || b) return;
+    const tm = setTimeout(() => setHid(x.id), 12e3);
+    return () => clearTimeout(tm);
+  }, [x, b]);
+  Z.useEffect(() => {
+    if (!b) return;
+    const k = (e) => e.key === "Escape" && (p(!1), x && setHid(x.id));
+    addEventListener("keydown", k);
+    return () => removeEventListener("keydown", k);
+  }, [b, x]);
   return l.jsxs(xv.Provider, {
     value: N,
     children: [
@@ -35498,80 +35489,43 @@ function ow({ children: n }) {
         className: `roll-tray no-print ${b ? "open" : ""}`,
         "aria-label": "Dice roller",
         children: [
-          l.jsxs("div", {
-            className: "roll-head",
-            children: [
-              l.jsxs("strong", {
-                className: "roll-title",
+          !b &&
+            x &&
+            x.id !== hid &&
+            l.jsxs(
+              "div",
+              {
+                className: `roll-slip ${x.result?.nat20 ? "nat20" : ""} ${x.result?.nat1 ? "nat1" : ""}`,
                 children: [
-                  l.jsx(Ot, { sides: 20, size: 20 }),
-                  " ",
-                  l.jsx($, { id: "dice", mark: !1, children: "Dice" }),
-                ],
-              }),
-              l.jsx("span", {
-                className: "seg small cf-advseg",
-                role: "radiogroup",
-                "aria-label": "Next d20 roll",
-                children: ["normal", "advantage", "disadvantage"].map((j) =>
-                  l.jsx(
-                    "button",
-                    {
-                      type: "button",
-                      role: "radio",
-                      "aria-checked": o === j,
-                      className: o === j ? "on" : "",
-                      onClick: () => u(j),
-                      title:
-                        j === "normal"
-                          ? "Roll one d20"
-                          : j === "advantage"
-                            ? "Advantage: roll two d20s and keep the higher (next roll only)"
-                            : "Disadvantage: roll two d20s and keep the lower (next roll only)",
-                      children:
-                        j === "normal"
-                          ? "Normal"
-                          : j === "advantage"
-                            ? "Adv"
-                            : "Dis",
-                    },
-                    j,
-                  ),
-                ),
-              }),
-              !b &&
-                x &&
-                l.jsxs(
-                  "button",
-                  {
+                  l.jsxs("button", {
                     type: "button",
                     className: x.result ? "cf-peek" : "cf-peek cf-note",
                     onClick: () => p(!0),
-                    title: x.text,
+                    title: "Show the dice",
                     "aria-live": "polite",
                     children: [
-                      x.result?.label
-                        ? l.jsx("span", {
-                            className: "cf-peek-lbl",
-                            children: x.result.label,
-                          })
-                        : null,
-                      l.jsx("strong", {
-                        children: x.result ? x.result.total : x.text,
+                      x.result && l.jsx("strong", { children: x.result.total }),
+                      l.jsxs("span", {
+                        children: [
+                          x.result?.label ? l.jsx("span", { className: "cf-peek-lbl", children: x.result.label }) : null,
+                          l.jsx("span", { className: "cf-peek-txt", children: x.text }),
+                        ],
                       }),
                     ],
-                  },
-                  x.id,
-                ),
-              l.jsx("button", {
-                type: "button",
-                className: "link",
-                onClick: () => p(!b),
-                "aria-expanded": b,
-                children: b ? "Hide" : "Show",
-              }),
-            ],
-          }),
+                  }),
+                  l.jsx("button", { type: "button", className: "cf-slip-x", "aria-label": "Dismiss the roll", onClick: () => setHid(x.id), children: "×" }),
+                ],
+              },
+              x.id,
+            ),
+          b &&
+            l.jsxs("div", {
+              className: "roll-head",
+              children: [
+                l.jsx("strong", { className: "roll-title", children: l.jsx($, { id: "dice", mark: !1, children: "Roll Any Dice" }) }),
+                l.jsx("button", { type: "button", className: "cf-slip-x", "aria-label": "Close the dice", onClick: () => (p(!1), x && setHid(x.id)), children: "×" }),
+              ],
+            }),
           b &&
             l.jsxs(l.Fragment, {
               children: [
@@ -35592,8 +35546,8 @@ function ow({ children: n }) {
                           j === "normal"
                             ? "Normal"
                             : j === "advantage"
-                              ? "Adv."
-                              : "Disadv.",
+                              ? "Advantage"
+                              : "Disadvantage",
                       },
                       j,
                     ),
@@ -35681,7 +35635,7 @@ function ow({ children: n }) {
                   : l.jsx("p", {
                       className: "muted small",
                       children:
-                        "Click any die button on the sheet to roll it, or pick a die above.",
+                        "Tap a die, or any number on the sheet.",
                     }),
                 h.length > 1 &&
                   l.jsx("ol", {
@@ -36116,204 +36070,6 @@ function CfMaxHpEdit({ c, update, max, long }) {
         ],
       }),
       err && l.jsx("p", { className: "cf-porterr", role: "alert", children: err }),
-    ],
-  });
-}
-function pw({ d: n, play: o, setPlay: u, c: ch, update: up }) {
-  const c = pr(),
-    [d, h] = Z.useState(""),
-    [m, b] = Z.useState(""),
-    p = n.maxHp.value,
-    y = Kn(o, p),
-    N = Number(d),
-    x = (B) => {
-      if (!(N > 0)) {
-        b("Type a number first, then press a button.");
-        return;
-      }
-      const D = B(o);
-      (u(() => D.play), b(D.message), c?.note(D.message), h(""));
-    },
-    j = Math.round((y / p) * 100),
-    C = y === 0,
-    A = o.deathSaves;
-  return l.jsxs("div", {
-    className: `stat wide hp-panel ${C ? "down" : ""}`,
-    children: [
-      l.jsx("span", {
-        className: "box-lbl",
-        children: l.jsx($, { id: "hp", children: "Hit points" }),
-      }),
-      l.jsxs("div", {
-        className: "hp-now",
-        children: [
-          l.jsx("strong", {
-            className: "big-text",
-            "aria-live": "polite",
-            children: y,
-          }),
-          l.jsxs("span", {
-            className: "muted",
-            children: [
-              " / ",
-              l.jsx(ea, { calc: n.maxHp, what: "hp", label: "Max HP" }),
-              " max",
-            ],
-          }),
-          ch && up && l.jsx(CfMaxHpEdit, { c: ch, update: up, max: p }),
-          o.temp > 0 &&
-            l.jsx("span", {
-              className: "temp-badge",
-              children: l.jsxs($, {
-                id: "tempHp",
-                mark: !1,
-                children: ["+", o.temp, " temp"],
-              }),
-            }),
-          o.ward != null &&
-            l.jsx("span", {
-              className: "temp-badge cf-ward-badge",
-              title: "Arcane Ward HP: damage comes off the ward first",
-              children: `Ward ${o.ward}`,
-            }),
-        ],
-      }),
-      // Phones hide the line above (the pinned strip shows HP), so the button sits here too.
-      ch && up && l.jsx("div", { className: "cf-maxhp-ph", children: l.jsx(CfMaxHpEdit, { c: ch, update: up, max: p, long: !0 }) }),
-      l.jsx("div", {
-        className: "hp-bar",
-        "aria-hidden": !0,
-        children: l.jsx("span", {
-          style: { width: `${j}%` },
-          className: j <= 25 ? "low" : j <= 50 ? "mid" : "",
-        }),
-      }),
-      l.jsxs("div", {
-        className: "hp-controls no-print",
-        children: [
-          l.jsx("input", {
-            type: "number",
-            min: 0,
-            inputMode: "numeric",
-            placeholder: "Amount",
-            "aria-label": "Amount of damage or healing",
-            value: d,
-            onChange: (B) => h(B.target.value),
-            onKeyDown: (B) => B.key === "Enter" && x((D) => Ry(D, N, p)),
-          }),
-          l.jsx("button", {
-            type: "button",
-            className: "btn small danger",
-            onClick: () => x((B) => Ry(B, N, p)),
-            children: "Damage",
-          }),
-          l.jsx("button", {
-            type: "button",
-            className: "btn small ok",
-            onClick: () => x((B) => jv(B, N, p)),
-            children: "Heal",
-          }),
-          l.jsx("button", {
-            type: "button",
-            className: "btn small ghost",
-            onClick: () => x((B) => uw(B, N)),
-            children: "Temp HP",
-          }),
-        ],
-      }),
-      l.jsx("div", {
-        className: "cf-hp-steps no-print",
-        role: "group",
-        "aria-label": "Quick damage and healing",
-        children: [-5, -1, 1, 5].map((v) =>
-          l.jsx(
-            "button",
-            {
-              type: "button",
-              className: v < 0 ? "cf-st-dmg" : "cf-st-heal",
-              "aria-label": v < 0 ? `Take ${-v} damage` : `Heal ${v}`,
-              title: v < 0 ? `Take ${-v} damage` : `Heal ${v} hit points`,
-              onClick: () => {
-                const D = (v < 0 ? Ry : jv)(o, Math.abs(v), p);
-                (u(() => D.play), b(D.message), c?.note(D.message));
-              },
-              children: v > 0 ? "+" + v : "−" + -v,
-            },
-            v,
-          ),
-        ),
-      }),
-      m && l.jsx("p", { className: "small hp-msg", children: m }),
-      C &&
-        l.jsxs("div", {
-          className: "death-saves",
-          children: [
-            l.jsx("p", {
-              className: "small",
-              children: l.jsx("strong", {
-                children: l.jsx($, {
-                  id: "deathSaves",
-                  children: "Death saving throws",
-                }),
-              }),
-            }),
-            l.jsxs("div", {
-              className: "ds-row",
-              children: [
-                l.jsx("span", { children: "Successes" }),
-                l.jsx(jm, {
-                  max: 3,
-                  left: A.success,
-                  label: "death save success",
-                  onChange: (B) =>
-                    u((D) => ({
-                      ...D,
-                      deathSaves: { ...D.deathSaves, success: B },
-                    })),
-                }),
-              ],
-            }),
-            l.jsxs("div", {
-              className: "ds-row",
-              children: [
-                l.jsx("span", { children: "Failures" }),
-                l.jsx(jm, {
-                  max: 3,
-                  left: A.fail,
-                  label: "death save failure",
-                  onChange: (B) =>
-                    u((D) => ({
-                      ...D,
-                      deathSaves: { ...D.deathSaves, fail: B },
-                    })),
-                }),
-              ],
-            }),
-            A.success >= 3
-              ? l.jsx("p", {
-                  className: "small ok-text",
-                  children:
-                    "Stable. You stay unconscious at 0 HP but stop rolling.",
-                })
-              : A.fail >= 3
-                ? l.jsx("p", {
-                    className: "small warn-text",
-                    children:
-                      "Three failures. Your character has died; talk to your DM.",
-                  })
-                : l.jsxs("button", {
-                    type: "button",
-                    className: "btn small no-print",
-                    onClick: () => {
-                      const B = c?.d20("Death save", 0),
-                        D = B && B.kind === "d20" ? B.kept : qs(20),
-                        k = dw(o, D, p);
-                      (u(() => k.play), b(k.message), c?.note(k.message));
-                    },
-                    children: [l.jsx(Ot, { sides: 20 }), " Roll death save"],
-                  }),
-          ],
-        }),
     ],
   });
 }
@@ -37840,6 +37596,7 @@ function Cw({ info: n, d: o, play: u, setPlay: c, onEdit: d, turn: cfTurn, heroI
           "li",
           {
             className: `cf-sr ${m === W.id ? "choosing" : ""}`,
+            "data-find": `s:${W.name}`,
             children: [
               l.jsxs("div", {
                 className: "txt",
@@ -37859,7 +37616,7 @@ function Cw({ info: n, d: o, play: u, setPlay: c, onEdit: d, turn: cfTurn, heroI
                         }),
                     ],
                   }),
-                  l.jsx("div", { className: "meta", children: cfSpellMeta(W) }),
+                  l.jsx("div", { className: "meta", children: cfKey(cfSpellMeta(W)) }),
                 ],
               }),
               l.jsx("div", { className: "do", children: act }),
@@ -38121,6 +37878,7 @@ function Vy({ s: n, source: o, roll: u, children: c }) {
   const [open, setOpen] = Z.useState(!1);
   return l.jsxs("li", {
     className: "spell-row",
+    "data-find": `s:${n.name}`,
     children: [
       l.jsxs("span", {
         className: "spell-line",
@@ -39196,6 +38954,7 @@ function CfInventory({ c: n, d: m, update: o }) {
                     "li",
                     {
                       className: eq && !x.equipped ? "unequipped" : "",
+                      "data-find": `g:${x.name}`,
                       children: [
                         l.jsxs("span", {
                           className: "cf-inv-name",
@@ -39776,175 +39535,6 @@ function CfFeats({ c: n, update: o }) {
         }),
   });
 }
-// top: shown above the strip, and pinned with it.
-function CfVitals({ d: n, play: o, setPlay: u, top }) {
-  const c = pr(),
-    [v, setV] = Z.useState(""),
-    [msg, setMsg] = Z.useState(""),
-    // Phone: once the strip is pinned to the top, it shrinks to one row and
-    // the Damage/Heal controls open with the ± button.
-    sentinel = Z.useRef(null),
-    [stuck, setStuck] = Z.useState(!1),
-    [open, setOpen] = Z.useState(!1),
-    mx = n.maxHp.value,
-    cur = Kn(o, mx),
-    N = Number(v),
-    go = (f) => {
-      if (!(N > 0)) {
-        setMsg("Type a number first, then tap Damage, Heal or Temp HP.");
-        return;
-      }
-      const D = f(o);
-      (u(() => D.play), setMsg(D.message), c?.note(D.message), setV(""));
-    },
-    pct = mx > 0 ? Math.round((cur / mx) * 100) : 0,
-    sg = (x) => (x >= 0 ? `+${x}` : `${x}`);
-  const vbox = Z.useRef(null);
-  // Tell the page how tall the pinned strip is, so the quick links can pin just below it.
-  Z.useEffect(() => {
-    const el = vbox.current;
-    if (!el || typeof ResizeObserver > "u") return;
-    const root = document.documentElement.style;
-    const ro = new ResizeObserver(() => root.setProperty("--cf-vitals-h", `${el.offsetHeight}px`));
-    ro.observe(el);
-    return () => (ro.disconnect(), root.removeProperty("--cf-vitals-h"));
-  }, []);
-  Z.useEffect(() => {
-    const el = sentinel.current;
-    if (!el || typeof IntersectionObserver > "u") return;
-    const io = new IntersectionObserver(([e]) => {
-      const s = !e.isIntersecting && e.boundingClientRect.top < 0;
-      setStuck(s);
-      s || setOpen(!1);
-    });
-    return (io.observe(el), () => io.disconnect());
-  }, []);
-  return l.jsxs(l.Fragment, {
-    children: [
-      l.jsx("div", {
-        ref: sentinel,
-        className: "cf-vsentinel",
-        "aria-hidden": !0,
-      }),
-      l.jsxs("div", { ref: vbox, className: "cf-pin", children: [top, l.jsxs("div", {
-        className: `cf-vitals no-print ${cur === 0 ? "down" : ""} ${stuck ? "stuck" : ""} ${open ? "open" : ""}`,
-        "aria-label": "Quick combat numbers",
-        children: [
-          l.jsxs("div", {
-            className: "cf-vt",
-            children: [
-              l.jsxs("div", {
-                className: "cf-vtile",
-                children: [
-                  l.jsx("span", { children: "AC" }),
-                  l.jsx("strong", { children: n.ac.value }),
-                ],
-              }),
-              l.jsxs("div", {
-                className: "cf-vtile cf-vhp",
-                children: [
-                  l.jsx("span", { children: "HP" }),
-                  l.jsxs("strong", {
-                    "aria-live": "polite",
-                    children: [
-                      cur,
-                      l.jsxs("small", { children: ["/", mx] }),
-                      o.temp > 0 &&
-                        l.jsxs("small", {
-                          className: "cf-vtemp",
-                          children: [" +", o.temp],
-                        }),
-                      o.ward != null &&
-                        l.jsxs("small", {
-                          className: "cf-vtemp cf-vward",
-                          title: "Arcane Ward HP",
-                          children: [" ◈", o.ward],
-                        }),
-                    ],
-                  }),
-                ],
-              }),
-              l.jsxs("div", {
-                className: "cf-vtile",
-                children: [
-                  l.jsx("span", { children: "Init" }),
-                  l.jsx("strong", { children: sg(n.initiative.value) }),
-                ],
-              }),
-              l.jsxs("div", {
-                className: "cf-vtile",
-                children: [
-                  l.jsx("span", { children: "Speed" }),
-                  l.jsxs("strong", {
-                    children: [
-                      n.speed.value,
-                      l.jsx("small", { children: " ft" }),
-                    ],
-                  }),
-                ],
-              }),
-              l.jsx("button", {
-                type: "button",
-                className: "cf-vtog",
-                "aria-expanded": open,
-                "aria-label": open
-                  ? "Hide damage and healing"
-                  : "Damage or heal",
-                onClick: () => setOpen(!open),
-                children: open ? "×" : "±",
-              }),
-            ],
-          }),
-          l.jsx("div", {
-            className: "hp-bar",
-            "aria-hidden": !0,
-            children: l.jsx("span", {
-              style: { width: `${pct}%` },
-              className: pct <= 25 ? "low" : pct <= 50 ? "mid" : "",
-            }),
-          }),
-          l.jsxs("div", {
-            className: "cf-vctl",
-            children: [
-              l.jsx("input", {
-                type: "number",
-                min: 0,
-                inputMode: "numeric",
-                placeholder: "Amount",
-                "aria-label": "Amount of damage or healing",
-                value: v,
-                onChange: (e) => {
-                  (setV(e.target.value), setMsg(""));
-                },
-                onKeyDown: (e) => e.key === "Enter" && go((D) => Ry(D, N, mx)),
-              }),
-              l.jsx("button", {
-                type: "button",
-                className: "btn small danger",
-                onClick: () => go((D) => Ry(D, N, mx)),
-                children: "Damage",
-              }),
-              l.jsx("button", {
-                type: "button",
-                className: "btn small ok",
-                onClick: () => go((D) => jv(D, N, mx)),
-                children: "Heal",
-              }),
-              l.jsx("button", {
-                type: "button",
-                className: "btn small ghost cf-vtempb",
-                title: "Temporary hit points: they're lost first and don't stack",
-                onClick: () => go((D) => uw(D, N)),
-                children: "Temp HP",
-              }),
-            ],
-          }),
-          msg && l.jsx("p", { className: "small cf-vmsg", children: msg }),
-        ],
-      })] }),
-    ],
-  });
-}
 function cfUseDraft(v, commit) {
   const [d, setD] = Z.useState(v),
     f = Z.useRef(!1),
@@ -40315,7 +39905,9 @@ function CfSeg({ value, opts, onPick, label }) {
     ),
   });
 }
-function CfSettings({ go, rules, mode, setMode }) {
+// The Menu: this hero, the app's pages, and settings.
+function CfMenu({ go, rules, mode, setMode, c, page }) {
+  const cloud = useCloud();
   const [th, setTh] = Z.useState(() => {
       try {
         return localStorage.getItem("cfp.theme") || "auto";
@@ -40325,22 +39917,24 @@ function CfSettings({ go, rules, mode, setMode }) {
     }),
     diff = In(rules).length + (rules.notes ? 1 : 0);
   return l.jsx(CfDrop, {
-    label: l.jsxs(l.Fragment, {
-      children: [
-        "⚙",
-        l.jsx("span", {
-          className: "lbl",
-          children: mode ? " Guided · Rules" : " Rules & Homebrew",
-        }),
-        diff > 0 && l.jsx("span", { className: "cf-dot", "aria-hidden": !0 }),
-      ],
-    }),
-    title: "Settings, table rules and homebrew",
+    label: l.jsxs(l.Fragment, { children: ["Menu", diff > 0 && l.jsx("span", { className: "cf-dot", "aria-hidden": !0 })] }),
+    title: "Menu",
     cls: "cf-settings",
-    btnCls: "btn small ghost",
+    btnCls: "cf-topbtn",
     children: (close) =>
       l.jsxs(l.Fragment, {
         children: [
+          ...cfItems(close, [
+            c && page === "sheet" && ["Edit This Hero", () => go(`build/${c.id}/review`)],
+            c && page !== "sheet" && ["Play This Hero", () => go(`sheet/${c.id}`)],
+            c && page !== "print" && ["Print or Save as PDF", () => go(`print/${c.id}`)],
+            c && page === "sheet" && ["Save a Copy (Export JSON)", () => cfAct("export")],
+          ]),
+          c && l.jsx("span", { className: "cf-drop-sep" }),
+          ...cfItems(close, [
+            page !== "home" && ["My Heroes", () => go("")],
+            cfCloud.configured() && [cloud.profile ? `Profile: ${cloud.profile.name}` : "Sign In to a Profile", () => go("profiles")],
+          ]),
           mode &&
             l.jsxs("span", {
               className: "cf-drop-row",
@@ -40375,7 +39969,7 @@ function CfSettings({ go, rules, mode, setMode }) {
             },
             children: l.jsxs(l.Fragment, {
               children: [
-                "⚙ Table rules",
+                "Table Rules",
                 diff > 0 &&
                   l.jsx("span", {
                     className: "cf-drop-note",
@@ -40390,7 +39984,7 @@ function CfSettings({ go, rules, mode, setMode }) {
             onClick: () => {
               (close(), go("homebrew"));
             },
-            children: "✦ Homebrew",
+            children: "Homebrew",
           }),
           l.jsxs("span", {
             className: "cf-drop-row",
@@ -40416,7 +40010,7 @@ function CfSettings({ go, rules, mode, setMode }) {
 }
 const cfAct = (a) =>
   window.dispatchEvent(new CustomEvent("cf-act", { detail: a }));
-const cfLvlText = (c) => (cfXpReady(c) ? `⬆ Ready for level ${c.level + 1}` : "⬆ Level up");
+const cfLvlText = (c) => (cfXpReady(c) ? `Ready for level ${c.level + 1}` : "Level Up");
 // Play sheet: XP so far, what the next level needs, + XP, and the history.
 function CfXp({ c, update }) {
   const [open, setOpen] = Z.useState(!1),
@@ -40505,95 +40099,12 @@ function CfXp({ c, update }) {
     ],
   });
 }
-function CfSheetBar({ c }) {
-  const lv = !!c.classId && c.level < 20,
-    ins = !!c.play?.inspiration;
-  return l.jsxs("span", {
-    className: "cf-sheetbar",
-    children: [
-      l.jsxs("span", {
-        className: "cf-sb-wide",
-        children: [
-          lv &&
-            l.jsx("button", {
-              type: "button",
-              className: `btn small cf-lvl ${cfXpReady(c) ? "ready" : ""}`,
-              onClick: () => cfAct("level"),
-              children: cfLvlText(c),
-            }),
-          l.jsx(CfDrop, {
-            label: "☾ Rest ▾",
-            title: "Take a short or long rest",
-            cls: "cf-rest",
-            btnCls: "btn small ghost",
-            align: "left",
-            children: (close) =>
-              cfItems(close, [
-                ["☾ Short rest: about an hour", () => cfAct("short")],
-                ["☀ Long rest: a night's sleep", () => cfAct("long")],
-              ]),
-          }),
-          l.jsx("button", {
-            type: "button",
-            className: `btn small ghost cf-insp ${ins ? "on" : ""}`,
-            "aria-pressed": ins,
-            onClick: () => cfAct("insp"),
-            title:
-              "Inspiration: your DM gives it for good roleplay. Spend it for advantage on one roll.",
-            children: ins ? "★ Inspired" : "☆ Inspiration",
-          }),
-        ],
-      }),
-      l.jsx(CfDrop, {
-        label: "⋯",
-        title: "More sheet actions",
-        cls: "cf-sb-more",
-        btnCls: "btn small ghost",
-        children: (close) =>
-          l.jsxs(l.Fragment, {
-            children: [
-              l.jsxs("span", {
-                className: "cf-sb-phone",
-                children: [
-                  cfItems(close, [
-                    lv && [cfLvlText(c), () => cfAct("level")],
-                    ["☾ Short rest", () => cfAct("short")],
-                    ["☀ Long rest", () => cfAct("long")],
-                    [
-                      ins ? "★ Inspired (tap to spend)" : "☆ Give inspiration",
-                      () => cfAct("insp"),
-                    ],
-                  ]),
-                  l.jsx("span", { className: "cf-drop-sep" }),
-                ],
-              }),
-              cfItems(close, [["⤓ Export JSON", () => cfAct("export")]]),
-            ],
-          }),
-      }),
-    ],
-  });
-}
+// The ready-made heroes on the home page: picture, which part of it to show, name, line, how hard to play.
 const cfStarters = {
-  "champion-fighter": [
-    "⚔️",
-    "#7A2E22",
-    "Easiest",
-    "Stand in front and hit hard.",
-  ],
-  "life-cleric": ["✨", "#9A7426", "Easy", "Heal friends, wear heavy armor."],
-  "thief-rogue": [
-    "🗡️",
-    "#2F3A4F",
-    "Medium",
-    "Sneak, pick locks, strike from hiding.",
-  ],
-  "evocation-wizard": [
-    "🔮",
-    "#4B3486",
-    "Tricky",
-    "Powerful spells, fragile body.",
-  ],
+  "champion-fighter": ["fighter", "50% 20%", "The Fighter", "Stands in front and hits hard.", "Easiest to play"],
+  "life-cleric": ["cleric", "50% 0", "The Cleric", "Heals friends and wears heavy armor.", "Easy to play"],
+  "thief-rogue": ["rogue", "50% 10%", "The Rogue", "Sneaks, picks locks, strikes from hiding.", "A bit more to learn"],
+  "evocation-wizard": ["wizard", "50% 22%", "The Wizard", "Has a spell for almost any problem, but is easily hurt.", "The most to learn"],
 };
 // Each ability has a heraldic tincture (see the Heraldry theme in app.css: --t-str … --t-cha)
 const cfAbIcons = {
@@ -40633,66 +40144,18 @@ const cfRaceIc = {
   "half-orc": ["🐗", "#5A4A36"],
   tiefling: ["😈", "#6B2A3E"],
 };
-function CfStarters({ onPick, first }) {
-  return l.jsxs("section", {
-    className: `cf-starters ${first ? "first" : ""}`,
-    children: [
-      l.jsx("h2", {
-        children: first
-          ? "First time playing D&D? Try a starter hero"
-          : "Start from a ready-made hero",
-      }),
-      l.jsx("p", {
-        className: "muted small",
-        children:
-          "A finished level 1 character with sensible choices. Give it a name and play; you can change anything later.",
-      }),
-      l.jsx("div", {
-        className: "cf-starter-grid",
-        children: xj.map((y) => {
-          const s = cfStarters[y.id] || ["⭐", "#5A4A36", "", ""];
-          return l.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "cf-starter",
-              onClick: () => onPick(y),
-              children: [
-                l.jsx("img", {
-                  className: "cf-starter-ic",
-                  src: cfAvUrl(s[0], s[1]),
-                  alt: "",
-                }),
-                l.jsxs("span", {
-                  className: "cf-starter-txt",
-                  children: [
-                    l.jsxs("strong", {
-                      children: [
-                        y.title,
-                        s[2] &&
-                          l.jsx("span", {
-                            className: `cf-diff cf-diff-${s[2].toLowerCase()}`,
-                            children: s[2],
-                          }),
-                      ],
-                    }),
-                    l.jsx("span", {
-                      className: "small",
-                      children: s[3] || y.blurb,
-                    }),
-                    l.jsx("span", {
-                      className: "muted small",
-                      children: y.blurb,
-                    }),
-                  ],
-                }),
-              ],
-            },
-            y.id,
-          );
-        }),
-      }),
-    ],
+function CfStarters({ onPick }) {
+  return l.jsx("div", {
+    className: "cf-starter-grid",
+    children: xj.map((y) => {
+      const [pic, at, name, line, level] = cfStarters[y.id];
+      return cfH(
+        "button",
+        { key: y.id, type: "button", className: "cf-starter", onClick: () => onPick(y), title: y.blurb },
+        l.jsx("img", { src: `img/${pic}.webp`, alt: "", style: { objectPosition: at } }),
+        cfH("span", { className: "cf-starter-txt" }, l.jsx("strong", { children: name }), l.jsx("span", { className: "ln", children: line }), l.jsx("span", { className: "lv", children: level })),
+      );
+    }),
   });
 }
 // ---- Online profiles (Supabase) ----
@@ -42218,7 +41681,7 @@ function CfProfileBtn({ on, go }) {
     label: l.jsxs(l.Fragment, {
       children: [
         l.jsx("span", { className: "cf-prof-ico", "aria-hidden": !0, children: "☁" }),
-        l.jsx("span", { className: "cf-prof-name", children: v.profile ? v.profile.name : "Profiles" }),
+        l.jsx("span", { className: "cf-prof-name", children: v.profile ? v.profile.name : "Sign In to a Profile" }),
         v.profile && l.jsx("span", { className: "cf-prof-dot " + st, "aria-hidden": !0 }),
         l.jsx("span", { className: "cf-prof-chev", "aria-hidden": !0, children: "▾" }),
       ],
@@ -42310,7 +41773,6 @@ function CfProfMenu({ close, go }) {
     ],
   });
 }
-// Home page: which profile this device uses, in large type.
 function CfSyncBar() {
   const v = useCloud();
   if (!cfCloud.configured()) return null;
@@ -42321,7 +41783,7 @@ function CfSyncBar() {
         children: [
           l.jsxs("div", {
             children: [
-              l.jsx("span", { className: "cf-prof-kicker", children: "☁ Profile in use" }),
+              l.jsx("span", { className: "cf-prof-kicker", children: "Your profile" }),
               l.jsx("strong", { className: "cf-prof-big", children: v.profile.name }),
               l.jsx("span", {
                 className: "cf-prof-status muted small",
@@ -42333,25 +41795,10 @@ function CfSyncBar() {
               }),
             ],
           }),
-          l.jsx("a", { className: "btn", href: "#/profiles", children: "Switch or manage profiles" }),
+          l.jsx("a", { className: "btn", href: "#/profiles", children: "Switch or Manage Profiles" }),
         ],
       })
-    : l.jsxs("section", {
-        className: "cf-syncbar cf-prof-card none",
-        "aria-label": "Profile in use",
-        children: [
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", { className: "cf-prof-kicker", children: "☁ No profile in use" }),
-              l.jsx("span", {
-                className: "cf-prof-status",
-                children: "Your heroes are saved in this browser only. Keep your heroes online in a profile, to use them on any device.",
-              }),
-            ],
-          }),
-          l.jsx("a", { className: "btn primary", href: "#/profiles", children: "Pick or make a profile" }),
-        ],
-      });
+    : null;
 }
 function CfProfilesPage({ onBack }) {
   const v = useCloud(),
@@ -42881,54 +42328,11 @@ function bj({
   return l.jsxs("div", {
     className: "home",
     children: [
-      l.jsxs("div", {
-        className: "home-hero",
-        children: [
-          l.jsx("h1", { children: "Your heroes" }),
-          l.jsx("p", {
-            className: "muted",
-            children:
-              cfCloud.view().profile
-                ? "Build a D&D 5e (2014) character step by step, then play from an interactive sheet. Heroes are saved in this browser and in your profile online."
-                : "Build a D&D 5e (2014) character step by step, then play from an interactive sheet. Everything is saved in this browser.",
-          }),
-          l.jsxs("div", {
-            className: "actions",
-            children: [
-              l.jsx("button", {
-                type: "button",
-                className: "btn primary",
-                onClick: o,
-                children: "+ Build a new hero",
-              }),
-              l.jsx(CfDrop, {
-                label: "⋯ Backup",
-                title: "Import or back up characters",
-                align: "left",
-                children: (close) =>
-                  cfItems(close, [
-                    ["⤒ Import from a file", () => N.current?.click()],
-                    n.length > 0 && ["⤓ Download a backup of all", p],
-                  ]),
-              }),
-              l.jsx("input", {
-                ref: N,
-                type: "file",
-                accept: "application/json,.json",
-                className: "sr-only",
-                "aria-label": "Import character JSON",
-                onChange: async (C) => {
-                  const A = C.target.files?.[0];
-                  ((C.target.value = ""), A && j(y(await A.text())));
-                },
-              }),
-            ],
-          }),
-          x && l.jsx("p", { className: "notice", role: "status", children: x }),
-          l.jsx(CfSyncBar, {}),
-        ],
-      }),
-      n.length === 0 && l.jsx(CfStarters, { onPick: st, first: !0 }),
+      l.jsx("h1", { children: n.length ? "My Heroes" : "Who will you play tonight?" }),
+      !n.length && l.jsx("p", { className: "cf-lede", children: "Pick one and you’re ready in a minute. You can change anything later." }),
+      x && l.jsx("p", { className: "notice", role: "status", children: x }),
+      n.length > 0 && cfCloud.view().profile && l.jsx(CfSyncBar, {}),
+      n.length === 0 && l.jsx(CfStarters, { onPick: st }),
       n.length > 0 &&
         l.jsx("ul", {
           className: "char-list",
@@ -42987,13 +42391,13 @@ function bj({
                                 }),
                                 l.jsxs("span", {
                                   children: [
-                                    "AC ",
+                                    "Armor ",
                                     l.jsx("b", { children: dd.ac.value }),
                                   ],
                                 }),
                                 l.jsxs("span", {
                                   children: [
-                                    "HP ",
+                                    "Hit points ",
                                     l.jsx("b", { children: dd.maxHp.value }),
                                   ],
                                 }),
@@ -43011,13 +42415,13 @@ function bj({
                         type: "button",
                         className: "btn primary small",
                         onClick: () => u(C.id),
-                        children: "▶ Play",
+                        children: "Play",
                       }),
                       l.jsx("button", {
                         type: "button",
                         className: "btn small",
                         onClick: () => c(C.id),
-                        children: "✎ Edit",
+                        children: "Edit",
                       }),
                       l.jsx("span", {
                         className: "cf-updated muted tiny",
@@ -43057,11 +42461,51 @@ function bj({
             );
           }),
         }),
+      n.length > 0 && l.jsx("h2", { className: "cf-again", children: "Or start with a ready-made hero" }),
       n.length > 0 && l.jsx(CfStarters, { onPick: st }),
+      cfH(
+        "section",
+        { className: "cf-ownhero" },
+        l.jsx("i", { className: "cf-seal", "aria-hidden": !0 }),
+        cfH("div", null, l.jsx("h2", { children: "Rather Build Your Own?" }), l.jsx("p", { children: "One step at a time. We suggest a good answer to each one." })),
+        l.jsx("button", { type: "button", className: "btn primary", onClick: o, children: "Build My Own Hero" }),
+      ),
+      !n.length && cfCloud.view().profile && l.jsx(CfSyncBar, {}),
+      cfH(
+        "p",
+        { className: "cf-keep" },
+        ...(cfCloud.view().profile
+          ? ["Your heroes are saved in this browser and in your profile. "]
+          : cfCloud.configured()
+            ? ["Your heroes are saved in this browser. ", l.jsx("a", { href: "#/profiles", children: "Keep Them Online Too" }, "a"), ", to use them on any device. "]
+            : ["Your heroes are saved in this browser. "]),
+        l.jsx(CfDrop, {
+          label: "Back Up or Bring In Heroes",
+          title: "Back Up or Bring In Heroes",
+          align: "left",
+          btnCls: "link",
+          children: (close) =>
+            cfItems(close, [
+              ["Bring In a File", () => N.current?.click()],
+              n.length > 0 && ["Download a Backup of All", p],
+            ]),
+        }),
+        l.jsx("input", {
+          ref: N,
+          type: "file",
+          accept: "application/json,.json",
+          className: "sr-only",
+          "aria-label": "Import character JSON",
+          onChange: async (C) => {
+            const A = C.target.files?.[0];
+            ((C.target.value = ""), A && j(y(await A.text())));
+          },
+        }),
+      ),
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.36 · part of ",
+          "Herobinder v1.37 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -44229,7 +43673,11 @@ function CfAllyCards({ c, m, casters, setPlay }) {
                 "aria-pressed": on,
                 "aria-label": `${x.name}, ${h.max ? `${h.hp} of ${h.max} HP` : "HP not known yet"}${h.temp ? `, ${h.temp} temporary` : ""}`,
                 title: on ? "Tap again to stop sending your healing here" : `Send your healing to ${x.name}. Or type /heal ${x.name.split(" ")[0]} 7`,
-                onClick: () => (cfTarget.set(c.id, on ? null : x.hero), setMode(null), setErr(null)),
+                onClick: () => {
+                  (cfTarget.set(c.id, on ? null : x.hero), setMode(null), setErr(null));
+                  // The healing spells to send are in Cast a Spell: open it.
+                  on || window.dispatchEvent(new CustomEvent("cf-find", { detail: { fold: "cast" } }));
+                },
                 children: [
                   l.jsx("strong", { children: x.name }),
                   l.jsxs("span", {
@@ -44771,17 +44219,6 @@ const cfIcPath = {
   wis: '<path d="M1.8 12S5.5 5 12 5s10.2 7 10.2 7-3.7 7-10.2 7S1.8 12 1.8 12z" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
   cha: '<path d="M3.5 4c5.5 1.8 11.5 1.8 17 0v6.6C20.5 16.6 16.7 21 12 21S3.5 16.6 3.5 10.6z" fill="currentColor"/><path d="M6.6 9.6c.8-.9 2.2-.9 3 0M14.4 9.6c.8-.9 2.2-.9 3 0M8.4 14.2c2 2.2 5.2 2.2 7.2 0" fill="none" stroke="var(--cut,#fff)" stroke-width="1.6" stroke-linecap="round"/>',
 };
-function CfIc({ ab, cls }) {
-  return cfIcPath[ab]
-    ? l.jsx("svg", {
-        className: `cf-ic ${cls || ""}`,
-        viewBox: "0 0 24 24",
-        "aria-hidden": !0,
-        focusable: "false",
-        dangerouslySetInnerHTML: { __html: cfIcPath[ab] },
-      })
-    : null;
-}
 // Spell categories for the Cast a Spell groups. Spells with dice are damage
 // unless they heal; the rest are sorted by hand. Homebrew spells pick one.
 const cfBuffSpells = new Set(
@@ -44795,10 +44232,10 @@ const cfBuffSpells = new Set(
     ),
   ),
   cfSpellCats = [
-    ["dmg", "Damage", "enemies"],
-    ["buff", "Healing and buffs", "you and allies"],
-    ["ctl", "Debuffs and control", "enemies"],
-    ["util", "Utility", ""],
+    ["dmg", "Hurt an Enemy", ""],
+    ["buff", "Help a Friend", "or yourself"],
+    ["ctl", "Weaken or Trap an Enemy", ""],
+    ["util", "Everything Else", ""],
   ];
 function cfSpellCat(s) {
   return s.cat && cfSpellCats.some(([k]) => k === s.cat)
@@ -44847,8 +44284,7 @@ function CfHitBtn({ label, bonus }) {
       "aria-label": `Roll ${label} (d20 ${Pe(bonus)})`,
       title: `Roll d20 ${Pe(bonus)} to hit`,
     },
-    l.jsx(Ot, { sides: 20 }),
-    Pe(bonus),
+    `Hit ${Pe(bonus)}`,
   );
 }
 function CfDmgBtn({ label, expr, heal, text }) {
@@ -44864,356 +44300,15 @@ function CfDmgBtn({ label, expr, heal, text }) {
       })
     : l.jsx("span", { className: "cf-roll cf-flat", children: text ?? expr });
 }
-// The six ability plates. Tap one to roll a check.
-function CfPlates({ m }) {
-  const d = pr(),
-    key = m.L.cls?.primary ?? [];
-  return l.jsx("div", {
-    className: "cf-plates",
-    role: "group",
-    "aria-label": "Abilities: tap one to roll a check",
-    children: Je.map((g) =>
-      cfH(
-        "button",
-        {
-          key: g,
-          type: "button",
-          className: "cf-plate",
-          "data-ab": g,
-          onClick: () => d?.d20(`${je[g]} check`, m.mods[g]),
-          "aria-label": `${je[g]} ${Pe(m.mods[g])}, score ${m.scores[g].value}${key.includes(g) ? ", key ability" : ""}. Roll a ${je[g]} check`,
-          title: `${je[g]}: ${Xn[g].usedBy ? `key ability for ${String(Xn[g].usedBy).replace(/\.$/, "")}. ` : ""}Tap to roll a check (d20 ${Pe(m.mods[g])}).`,
-        },
-        l.jsx("span", { className: "h", children: je[g] }),
-        cfH(
-          "span",
-          { className: "mr" },
-          l.jsx("b", { children: Pe(m.mods[g]) }),
-          l.jsx(CfIc, { ab: g }),
-        ),
-        cfH(
-          "span",
-          { className: "sc" },
-          l.jsxs("span", { children: ["Score ", m.scores[g].value] }),
-          key.includes(g) && l.jsx("em", { children: "Key" }),
-        ),
-      ),
-    ),
-  });
-}
-// Whether armor a gives this hero disadvantage on Stealth
-const cfStealthBad = (a, m) =>
-  !!a?.stealthDisadv &&
-  !(a.type === "medium" && [...m.features, ...m.traits].some((f) => f.srd?.ft === "Medium Armor Master"));
-function cfSkillNote(c, k, m) {
-  if (k === "stealth") {
-    try {
-      const a = wy(c)
-        .items.filter((w) => w.equipped)
-        .map((w) => rr[w.itemId])
-        .find((x) => cfStealthBad(x, m));
-      if (a) return `Disadvantage: ${a.name.replace(/ armor$/i, "").toLowerCase()}`;
-    } catch {}
-  }
-  return "";
-}
-// Passive scores, saving throws and skills grouped by ability.
-function CfChecks({ m, c, heads }) {
-  const dz = pr(),
-    saveNotes = cfSaveNotes(m),
-    mark = (lv) =>
-      lv === "expert" ? "e" : lv === "prof" ? "p" : lv === "half" ? "h" : "";
-  return cfH(
-    "div",
-    { className: "cf-checks" },
-    l.jsx("h3", {
-      className: "cf-sec",
-      children: l.jsx($, { id: "savingThrow", children: "Saving throws" }),
-    }),
-    l.jsx("div", {
-      className: "cf-saves",
-      children: Je.map((g) =>
-        cfH(
-          "button",
-          {
-            key: g,
-            type: "button",
-            className: `cf-svc ${m.saves[g].proficient ? "p" : ""}`,
-            "data-ab": g,
-            onClick: () => dz?.d20(`${je[g]} save`, m.saves[g].value),
-            title: cfTitleOf(`${je[g]} saving throw`, m.saves[g]),
-            "aria-label": `${je[g]} saving throw ${Pe(m.saves[g].value)}${m.saves[g].proficient ? ", proficient" : ""}`,
-          },
-          l.jsx(CfIc, { ab: g }),
-          l.jsx("span", { className: "sab", children: g.toUpperCase() }),
-          l.jsx("span", { className: "rb", children: Pe(m.saves[g].value) }),
-        ),
-      ),
-    }),
-    saveNotes.length > 0 &&
-      l.jsx("p", { className: "cf-note2", children: saveNotes.join(" ") }),
-    cfH(
-      "div",
-      { className: "cf-pas", "aria-label": "Passive scores" },
-      l.jsx("span", {
-        className: "pl2",
-        children: l.jsx($, { id: "passive", mark: !1, children: "Passive" }),
-      }),
-      ...[
-        ["perception", "Perception"],
-        ["investigation", "Investigation"],
-        ["insight", "Insight"],
-      ].map(([k, t]) =>
-        cfH(
-          "span",
-          { key: k, title: cfTitleOf(`Passive ${t}`, m.passives[k]).replace(" Tap to roll.", "") },
-          l.jsx("b", { children: m.passives[k].value }),
-          " ",
-          t,
-        ),
-      ),
-    ),
-    l.jsx("h3", {
-      id: "sec-skills",
-      className: "cf-sec",
-      children: l.jsx($, { id: "skill", children: "Skills" }),
-    }),
-    ...Je.map((g) => {
-      const sk = Ft.filter((s) => Ie[s].ability === g);
-      return cfH(
-        "section",
-        {
-          key: g,
-          className: `cf-grp ${sk.length ? "" : "noskills"}`,
-          "data-ab": g,
-          "aria-label": `${je[g]} skills`,
-        },
-        cfH(
-          "div",
-          { className: "hd" },
-          l.jsx(CfIc, { ab: g }),
-          l.jsx("span", {
-            className: "nm2",
-            children: l.jsx($, { entry: Xn[g], mark: !1, children: je[g] }),
-          }),
-          heads &&
-            cfH(
-              "span",
-              { className: "cf-grpchk" },
-              l.jsx(CfRb, {
-                label: `${je[g]} check`,
-                bonus: m.mods[g],
-                cls: "rb",
-              }),
-              l.jsx("span", { className: "lbl", children: "check" }),
-            ),
-        ),
-        sk.length > 0 &&
-          l.jsx("ul", {
-            className: "rows",
-            children: sk.map((k) => {
-              const T = m.skills[k],
-                note = cfSkillNote(c, k, m);
-              return cfH(
-                "li",
-                { key: k, className: `cf-sk ${mark(T.level)}` },
-                l.jsx("span", {
-                  className: `mk ${mark(T.level)}`,
-                  "aria-label": Tw[T.level],
-                  title: Tw[T.level],
-                }),
-                cfH(
-                  "span",
-                  { className: "n" },
-                  l.jsx($, {
-                    entry: or[k],
-                    mark: !1,
-                    extra: l.jsxs(l.Fragment, {
-                      children: ["Uses ", je[g], ". ", T.from?.length ? `Trained by ${T.from.join(", ")}.` : ""],
-                    }),
-                    children: Ie[k].name,
-                  }),
-                  note && l.jsx("small", { children: note }),
-                ),
-                l.jsx(CfRb, {
-                  label: Ie[k].name,
-                  bonus: T.value,
-                  cls: `rb ${T.level === "prof" || T.level === "expert" ? "p" : ""}`,
-                  title: cfTitleOf(`${Ie[k].name} (${je[g]})`, T),
-                }),
-              );
-            }),
-          }),
-      );
-    }),
-    cfH(
-      "p",
-      { className: "cf-legend3" },
-      cfH("span", null, l.jsx("i", { className: "mk p" }), " proficient"),
-      cfH(
-        "span",
-        null,
-        l.jsx("i", { className: "mk e" }),
-        " ",
-        l.jsx($, { id: "expertise", mark: !1, children: "expertise" }),
-      ),
-      l.jsx("span", { children: "Tap a number to roll" }),
-    ),
-  );
-}
-// The band under the header: AC, HP, initiative, speed, proficiency, conditions.
-function CfBand({ m, play, setPlay, c, update }) {
-  const d = pr(),
-    hd = rc(play, m.level);
-  return cfH(
-    "div",
-    { className: "cf-band", "aria-label": "Combat numbers" },
-    cfH(
-      "div",
-      { className: "vt ac" },
-      l.jsx(ea, {
-        calc: m.ac,
-        what: "ac",
-        label: `Armor Class (${m.ac.label})`,
-        className: "big",
-      }),
-      l.jsx("span", {
-        children: l.jsx($, { id: "ac", mark: !1, children: "Armor Class" }),
-      }),
-    ),
-    cfH(
-      "div",
-      { className: "vt hp" },
-      l.jsx(pw, { d: m, play, setPlay, c, update }),
-      l.jsx("span", {
-        className: "cf-hd",
-        title: "Hit dice: spend them on a short rest to heal",
-        children: l.jsxs($, {
-          id: "hitDice",
-          mark: !1,
-          children: [
-            "Hit dice ",
-            m.hitDiceTypes.length > 1 ? m.hitDice : `d${m.L.cls?.hitDie ?? 8}`,
-            " · ",
-            hd,
-            " left",
-          ],
-        }),
-      }),
-    ),
-    cfH(
-      "div",
-      { className: "vt cf-vtb" },
-      l.jsx("button", {
-        type: "button",
-        className: "cf-initb",
-        // Answers the DM's map if it's asking for a roll.
-        onClick: () => {
-          const i = cfCloud.initOf(c.id);
-          if (d && cfInitAsk(i)) cfInitGo(d, c.id, i, m.initiative.value);
-          else d?.d20("Initiative", m.initiative.value);
-        },
-        title: cfTitleOf("Initiative", m.initiative),
-        "aria-label": `Initiative ${Pe(m.initiative.value)}. Roll initiative`,
-        children: Pe(m.initiative.value),
-      }),
-      l.jsx("span", {
-        children: l.jsx($, { id: "initiative", mark: !1, children: "Initiative" }),
-      }),
-    ),
-    cfH(
-      "div",
-      { className: "vt" },
-      l.jsx(ea, {
-        calc: m.speed,
-        what: "speed",
-        label: "Speed",
-        className: "big",
-      }),
-      l.jsx("span", {
-        children: l.jsx($, { id: "speed", mark: !1, children: "Speed (ft)" }),
-      }),
-    ),
-    cfH(
-      "div",
-      { className: "vt" },
-      l.jsx("b", { children: `+${m.prof}` }),
-      l.jsx("span", {
-        children: l.jsx($, {
-          id: "proficiencyBonus",
-          mark: !1,
-          children: "Proficiency",
-        }),
-      }),
-    ),
-    cfH(
-      "div",
-      { className: "vt cond" },
-      l.jsxs("div", { className: "cf-conds-wrap", children: [l.jsx(CfConditions, { play, setPlay }), l.jsx(CfEffects, { play, setPlay })] }),
-    ),
-  );
-}
-// Play actions: Inspiration, Rest and Level up (tab row on PC, Turn view on phone).
-function CfPlayActs({ c, onEdit, onPrint, onExport, more }) {
-  const lv = !!c.classId && c.level < 20,
-    ins = !!c.play?.inspiration;
-  return cfH(
-    "span",
-    { className: "cf-pacts no-print" },
-    l.jsx("button", {
-      type: "button",
-      className: `btn small cf-insp ${ins ? "on" : ""}`,
-      "aria-pressed": ins,
-      onClick: () => cfAct("insp"),
-      title:
-        "Inspiration: your DM gives it for good roleplay. Spend it for advantage on one roll.",
-      children: ins ? "★ Inspired" : "☆ Inspiration",
-    }),
-    l.jsx(CfDrop, {
-      label: "☾ Rest ▾",
-      title: "Take a short or long rest",
-      cls: "cf-rest",
-      btnCls: "btn small",
-      children: (close) =>
-        cfItems(close, [
-          ["☾ Short rest: about an hour", () => cfAct("short")],
-          ["☀ Long rest: a night's sleep", () => cfAct("long")],
-        ]),
-    }),
-    lv &&
-      l.jsx("button", {
-        type: "button",
-        className: `btn small cf-lvl ${cfXpReady(c) ? "ready" : ""}`,
-        onClick: () => cfAct("level"),
-        children: cfLvlText(c),
-      }),
-    more &&
-      l.jsx(CfDrop, {
-        label: "⋯",
-        title: "More sheet actions",
-        cls: "cf-pmore",
-        btnCls: "btn small",
-        children: (close) =>
-          cfItems(close, [
-            ["✎ Edit in builder", onEdit],
-            ["🖨 Print / PDF", onPrint],
-            ["⤓ Export JSON", onExport],
-          ]),
-      }),
-  );
-}
-const cfViews = [
-  ["turn", "Turn", "⚔"],
-  ["checks", "Checks", "◆"],
-  ["spells", "Spells", "✦"],
-  ["gear", "Gear", "🎒"],
-  ["features", "Features", "📜"],
-  ["story", "Story", "✎"],
-];
 // Simple line icons for the views, drawn in one style so every device shows the same thing.
 const cfIconPaths = {
+  find: "M10.5 4a6.5 6.5 0 100 13 6.500 6.500 0 000-13zM15.500 15.500l5 5",
+  dice: "M12 2l9 5v10l-9 5-9-5V7zM12 7l5 8H7zM12 2v5M3 7l4 8M21 7l-4 8M12 22v-7",
+  other: "M6 4h12v3c0 3-6 4-6 5s6 2 6 5v3H6v-3c0-3 6-4 6-5S6 10 6 7z",
+  star: "M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z",
+  down: "M5 9l7 7 7-7",
   turn: "M4 4l11.5 11.5M12.5 17.5l5-5M16 16l3.5 3.5M20 4L8.5 15.5M6.5 12.5l5 5M8 16l-3.5 3.5",
-  checks: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v6M4 7.5L12 9l8-1.5M12 9l-5 8h10z",
+  checks: "M4 6l1.500 1.500L8 4.500M4 12l1.500 1.500L8 10.500M4 18l1.500 1.500L8 16.500M11.500 6H20M11.500 12H20M11.500 18H20",
   spells: "M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM18.5 15.5c.2 1.6.8 2.2 2.5 2.5-1.7.3-2.3.9-2.5 2.5-.2-1.6-.8-2.2-2.5-2.5 1.7-.3 2.3-.9 2.5-2.5z",
   gear: "M9 6V4.5h6V6M6 9a3 3 0 013-3h6a3 3 0 013 3v10a2 2 0 01-2 2H8a2 2 0 01-2-2zM6 13h12M10 13v3h4v-3",
   features: "M7 4h11a2 2 0 012 2v1h-4M7 4a2 2 0 00-2 2v12a2 2 0 002 2h9a2 2 0 002-2V7M7 4a2 2 0 012 2v12M12 10h3M12 13h3M12 16h2",
@@ -45233,311 +44328,6 @@ const CfIcon = ({ k }) =>
     focusable: "false",
     children: l.jsx("path", { d: cfIconPaths[k] }),
   });
-// Phones have room for five dock buttons: Features there also shows the story below it.
-// PC: tabs under the header. Phone: the same views in a dock at the bottom.
-function CfViewTabs({ v, setV, sp, dock, children }) {
-  const list = cfViews.filter(
-    ([k]) => (k !== "spells" || sp) && (dock || k !== "checks") && (!dock || k !== "story"),
-  );
-  const on = (k) =>
-    v === k || (!dock && k === "turn" && v === "checks") || (dock && k === "features" && v === "story");
-  return cfH(
-    "nav",
-    { className: `${dock ? "cf-dock" : "cf-vbar"} no-print`, "aria-label": "Sheet views" },
-    cfH(
-      "div",
-      { role: "tablist", className: "cf-tabs", "aria-label": "Sheet views" },
-      ...list.map(([k, t, ic, short]) =>
-        cfH(
-          "button",
-          {
-            key: k,
-            type: "button",
-            role: "tab",
-            className: on(k) ? "on" : "",
-            "aria-selected": on(k),
-            onClick: () => {
-              (setV(k), window.scrollTo({ top: 0 }));
-            },
-          },
-          l.jsx("span", { className: `ic ic-${k}`, "aria-hidden": !0, children: l.jsx(CfIcon, { k }) }),
-          l.jsx("span", { className: "t", children: dock && short ? short : t }),
-        ),
-      ),
-    ),
-    children,
-  );
-}
-// Compact AC and HP, shown in the sticky column once the band scrolls away.
-function CfHpMini({ m, play, setPlay }) {
-  const c = pr(),
-    [v, setV] = Z.useState(""),
-    [msg, setMsg] = Z.useState(""),
-    mx = m.maxHp.value,
-    cur = Kn(play, mx),
-    pct = mx > 0 ? Math.round((cur / mx) * 100) : 0,
-    N = Number(v),
-    go = (f) => {
-      if (!(N > 0)) {
-        setMsg("Type an amount first.");
-        return;
-      }
-      const D = f(play);
-      (setPlay(() => D.play), setMsg(D.message), c?.note(D.message), setV(""));
-    };
-  return cfH(
-    "div",
-    { className: "cf-hpmini cf-panel", "aria-label": "Armor Class and hit points" },
-    cfH(
-      "div",
-      { className: "acm" },
-      l.jsx("b", { children: m.ac.value }),
-      l.jsx("span", { children: "AC" }),
-    ),
-    cfH(
-      "div",
-      { className: "hpm" },
-      cfH(
-        "div",
-        { className: "hpl" },
-        l.jsx("b", { "aria-live": "polite", children: cur }),
-        l.jsxs("span", {
-          children: [
-            " / ", mx, " HP",
-            play.temp > 0 ? ` +${play.temp} temp` : "",
-            play.ward != null ? ` · ward ${play.ward}` : "",
-          ],
-        }),
-      ),
-      l.jsx("div", {
-        className: "hp-bar",
-        "aria-hidden": !0,
-        children: l.jsx("span", {
-          style: { width: `${pct}%` },
-          className: pct <= 25 ? "low" : pct <= 50 ? "mid" : "",
-        }),
-      }),
-      msg && l.jsx("p", { className: "cf-mmsg", children: msg }),
-    ),
-    l.jsx("input", {
-      type: "number",
-      min: 0,
-      inputMode: "numeric",
-      placeholder: "Amt",
-      "aria-label": "Amount of damage or healing",
-      value: v,
-      onChange: (e) => {
-        (setV(e.target.value), setMsg(""));
-      },
-      onKeyDown: (e) => e.key === "Enter" && go((D) => Ry(D, N, mx)),
-    }),
-    l.jsx("button", {
-      type: "button",
-      className: "btn small danger",
-      onClick: () => go((D) => Ry(D, N, mx)),
-      children: "Damage",
-    }),
-    l.jsx("button", {
-      type: "button",
-      className: "btn small ok",
-      onClick: () => go((D) => jv(D, N, mx)),
-      children: "Heal",
-    }),
-  );
-}
-// Right column on PC: resources and spellcasting, stays in view as you scroll.
-function CfSide({ m, c, setPlay, casters, setV }) {
-  const play = c.play,
-    ref = Z.useRef(null),
-    [off, setOff] = Z.useState(!1),
-    hasRes = m.resources.some((r) => !kv(r.name)),
-    hasSlots = m.slots.length > 0 || !!m.pact;
-  Z.useEffect(() => {
-    const el = document.querySelector(".cf-play .cf-band");
-    if (!el || typeof IntersectionObserver > "u") return;
-    const io = new IntersectionObserver(
-      ([e]) => setOff(!e.isIntersecting && e.boundingClientRect.top < 80),
-      { rootMargin: "-64px 0px 0px 0px" },
-    );
-    return (io.observe(el), () => io.disconnect());
-  }, []);
-  // Sticky only in the three-column layout: cap the column to the window and to the
-  // bottom of the Turn view, so it is never pushed up and its panels scroll inside it.
-  Z.useEffect(() => {
-    let raf = 0;
-    const fit = () => {
-      raf = 0;
-      const el = ref.current,
-        turn = el && el.closest(".cf-turn");
-      if (!el || !turn) return;
-      if (!window.matchMedia("(min-width: 1181px)").matches) {
-        el.style.maxHeight = "";
-        return;
-      }
-      const top = parseFloat(getComputedStyle(el).top) || 0,
-        tray = document.querySelector(".roll-tray"),
-        floor = tray
-          ? Math.min(window.innerHeight, tray.getBoundingClientRect().top)
-          : window.innerHeight,
-        h = Math.min(
-          floor - top - 12,
-          turn.getBoundingClientRect().bottom - top,
-        );
-      el.style.maxHeight = `${Math.max(220, Math.floor(h))}px`;
-    };
-    const go = () => {
-      raf || (raf = requestAnimationFrame(fit));
-    };
-    fit();
-    window.addEventListener("scroll", go, { passive: !0 });
-    window.addEventListener("resize", go);
-    return () => {
-      (window.removeEventListener("scroll", go),
-        window.removeEventListener("resize", go),
-        raf && cancelAnimationFrame(raf));
-    };
-  }, []);
-  // Concentration sits with Spellcasting; characters with no spellcasting see it in Resources only while concentrating.
-  const isCaster = m.spellcastings.length > 0,
-    conc = l.jsx("p", {
-          className: `cf-conc ${play.concentration ? "on" : ""}`,
-          children: play.concentration
-            ? l.jsxs(l.Fragment, {
-                children: [
-                  l.jsx($, {
-                    id: "concentration",
-                    mark: !1,
-                    children: "Concentrating",
-                  }),
-                  " on ",
-                  l.jsx("strong", { children: play.concentration }),
-                  ". Taking damage means a CON save. ",
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link",
-                    onClick: () =>
-                      setPlay((q) => ({ ...q, concentration: null })),
-                    children: "End it",
-                  }),
-                ],
-              })
-            : "Concentrating on: nothing",
-        });
-  return cfH(
-    "aside",
-    {
-      ref,
-      className: `cf-colres ${off ? "scrolled" : ""}`,
-      "aria-label": "Resources",
-    },
-    off && l.jsx(CfHpMini, { m, play, setPlay }),
-    cfH(
-      "div",
-      { className: "cf-resscroll" },
-    m.spellcastings.length > 0 &&
-      cfH(
-        "section",
-        { className: "cf-panel cf-sc" },
-        l.jsx("h2", { children: "Spellcasting" }),
-        ...m.spellcastings.map((g) => {
-          const ci = casters.find((x) => x.classId === g.classId);
-          return cfH(
-            "div",
-            { key: g.classId, className: "cf-scone" },
-            m.spellcastings.length > 1 &&
-              l.jsx("h3", { children: `${g.className} ${g.classLevel}` }),
-            cfH(
-              "div",
-              { className: "cf-trio" },
-              cfH(
-                "div",
-                null,
-                l.jsx(ea, {
-                  calc: g.dc,
-                  what: "spellDc",
-                  label: `${g.className} spell save DC`,
-                  className: "big",
-                }),
-                l.jsx("span", { children: "Save DC" }),
-              ),
-              cfH(
-                "div",
-                null,
-                l.jsx(CfRb, {
-                  label: `${g.className} spell attack`,
-                  bonus: g.attack.value,
-                  cls: "cf-big",
-                }),
-                l.jsx("span", { children: "Spell attack" }),
-              ),
-              ci && ci.mode !== "known"
-                ? cfH(
-                    "div",
-                    null,
-                    l.jsx("b", {
-                      children: `${ci.prepared.length}/${ci.preparedLimit ?? 0}`,
-                    }),
-                    l.jsx("span", { children: "Prepared" }),
-                  )
-                : g.spellsKnown !== void 0 &&
-                    cfH(
-                      "div",
-                      null,
-                      l.jsx("b", { children: g.spellsKnown }),
-                      l.jsx("span", { children: "Known" }),
-                    ),
-            ),
-            l.jsxs("p", {
-              className: "cf-scline",
-              children: [
-                je[g.ability] ?? g.ability.toUpperCase(),
-                g.focus ? ` · ${g.focus}` : "",
-                " · ",
-                l.jsx("button", {
-                  type: "button",
-                  className: "link",
-                  onClick: () => {
-                    (setV("spells"), window.scrollTo({ top: 0 }));
-                  },
-                  children: ci?.mode === "book" ? "Spellbook ›" : "All spells ›",
-                }),
-              ],
-            }),
-          );
-        }),
-        conc,
-      ),
-    cfH(
-      "section",
-      { className: "cf-panel cf-res" },
-      l.jsx("h2", {
-        children: l.jsx($, { id: "resources", mark: !1, children: "Resources" }),
-      }),
-      hasSlots && l.jsx(vw, { d: m, play, setPlay }),
-      m.ward && l.jsx(CfWard, { m, play, setPlay }),
-      hasRes &&
-        cfH(
-          "div",
-          { className: "cf-uses" },
-          l.jsx("p", {
-            className: "small slot-head",
-            children: l.jsx("strong", { children: "Limited uses" }),
-          }),
-          l.jsx(bw, { d: m, play, setPlay }),
-        ),
-      !hasSlots &&
-        !hasRes &&
-        !m.ward &&
-        l.jsx("p", {
-          className: "muted small",
-          children:
-            "Nothing to track yet. Spell slots and limited-use features appear here.",
-        }),
-      !isCaster && play.concentration && conc,
-    ),
-    ),
-  );
-}
 // An action card: attack, feature, opportunity attack.
 // Racial spells cast once per long rest without a slot (Drow Magic, Infernal Legacy).
 function cfRaceSpellCards(m, play, setPlay, bucket, note) {
@@ -45617,10 +44407,10 @@ function cfRaceSpellCards(m, play, setPlay, bucket, note) {
       );
     });
 }
-function CfCard({ title, sub, meta, kind = "", children }) {
+function CfCard({ title, sub, meta, kind = "", find, children }) {
   return cfH(
     "li",
-    { className: `cf-card ${kind}` },
+    { className: `cf-card ${kind}`, "data-find": find || `f:${title}` },
     cfH(
       "div",
       { className: "txt" },
@@ -45630,59 +44420,10 @@ function CfCard({ title, sub, meta, kind = "", children }) {
         title,
         sub && l.jsx("small", { children: sub }),
       ),
-      meta && l.jsx("div", { className: "meta", children: meta }),
+      meta && l.jsx("div", { className: "meta", children: cfKey(meta) }),
     ),
     children && l.jsx("div", { className: "do", children }),
   );
-}
-const cfActHelp = {
-  action: "your action",
-  bonus: "one per turn, if you have one",
-  reaction: "one per round, even on someone else's turn",
-};
-function CfSecHd({ id, label, extra }) {
-  const g = Sw.find((s) => s.id === id);
-  return cfH(
-    "div",
-    { className: "cf-sechd" },
-    l.jsx("h3", {
-      children: g
-        ? l.jsx($, {
-            entry: { title: g.label, text: g.tip ?? g.help },
-            mark: !1,
-            children: label,
-          })
-        : label,
-    }),
-    l.jsx("span", { className: "hint", children: cfActHelp[id] ?? "" }),
-    extra,
-  );
-}
-// Small slot boxes for the Cast a Spell heading.
-function CfSlotMini({ m, play }) {
-  const left = wv(play, m),
-    pk = m.pact ? `Pact slots (level ${m.pact.level})` : "",
-    rows = [
-      ...m.slots.map((mx, i) => [Xo[i + 1], mx, left[i]]),
-      ...(m.pact ? [["Pact", m.pact.slots, Rm(play, pk, m.pact.slots)]] : []),
-    ].slice(0, 3);
-  return rows.length
-    ? l.jsx("span", {
-        className: "cf-slotmini",
-        "aria-label": rows.map(([n, mx, lf]) => `${n}: ${lf} of ${mx} left`).join(", "),
-        children: rows.map(([n, mx, lf]) =>
-          cfH(
-            "span",
-            { key: n, className: "grp" },
-            l.jsx("span", { className: "lv", children: n }),
-            ...Array.from({ length: Math.min(mx, 6) }, (_, i) =>
-              l.jsx("i", { className: i >= lf ? "used" : "" }, i),
-            ),
-            l.jsx("span", { className: "lf", children: `${lf} left` }),
-          ),
-        ),
-      })
-    : null;
 }
 // What a hero can do with an action, a bonus action or a reaction, or chooses to use on a
 // hit (Play sheet and paper sheet). `use` on a feature, trait, feat or option says which:
@@ -45786,663 +44527,682 @@ function cfSaveNotes(m) {
     .filter((t) => /advantage on (saving throws|saves)/i.test(t.summary))
     .map((t) => `${t.name}: ${t.summary.split(/(?<=\.)\s/)[0]}`);
 }
-// Actions in combat: Attack, Cast a Spell, Bonus Action, Reaction.
-function CfActs({ m, c, setPlay, casters, onEdit }) {
-  const play = c.play,
-    full = casters.some((x) => {
-      const id = x.classId;
-      return id !== "paladin" && id !== "ranger";
-    }),
-    [castOpen, setCastOpen] = Z.useState(() => {
-      try {
-        const v = localStorage.getItem("cfp.castOpen");
-        return v === null ? full : v === "1";
-      } catch {
-        return full;
-      }
-    }),
-    togCast = () => {
-      const v = !castOpen;
-      setCastOpen(v);
-      try {
-        localStorage.setItem("cfp.castOpen", v ? "1" : "0");
-      } catch {}
+// ---- Play sheet: one long page on phones and tablets, an open binder on wide screens ----
+const cfWideQ = "(min-width: 1000px)";
+function useWide() {
+  const [w, setW] = Z.useState(() => matchMedia(cfWideQ).matches);
+  Z.useEffect(() => {
+    const q = matchMedia(cfWideQ),
+      f = () => setW(q.matches);
+    q.addEventListener("change", f);
+    return () => q.removeEventListener("change", f);
+  }, []);
+  return w;
+}
+// Action, bonus action and reaction in bold, so players learn which is which.
+function cfKey(t) {
+  if (typeof t !== "string") return t;
+  const a = t.split(/\b(bonus actions?|reactions?|actions?)\b/i);
+  return a.length < 2 ? t : a.map((x, i) => (i % 2 ? l.jsx("b", { className: "cf-term", children: x }, i) : x));
+}
+// Hit points: the number, the bar, Hurt and Heal. A button opens the amount under it.
+function CfHp({ m, play, setPlay, c, update }) {
+  const d = pr(),
+    [ask, setAsk] = Z.useState(null),
+    [v, setV] = Z.useState(""),
+    [msg, setMsg] = Z.useState(""),
+    mx = m.maxHp.value,
+    cur = Kn(play, mx),
+    pct = mx > 0 ? Math.min(100, Math.round((cur / mx) * 100)) : 0,
+    n = Number(v),
+    open = (k) => (setAsk(ask === k ? null : k), setMsg("")),
+    go = (f) => {
+      if (!(n > 0)) return setMsg("Type a number first.");
+      const r = f(play);
+      (setPlay(() => r.play), d?.note(r.message), setMsg(""), setV(""), setAsk(null));
     },
-    feats = cfActFeats(m),
-    cfRoller = pr(),
-    cfNote = (t) => cfRoller?.note(t);
-  const fcards = (b) =>
-      feats
-        .filter((f) => f.bucket === b)
-        .map((f) =>
-          l.jsx(
-            CfCard,
-            {
-              title: f.name,
-              sub: f.sub,
-              meta: f.lines
-                ? f.lines.map((t, i) => {
-                    const at = i ? t.indexOf(":") + 1 : 0;
-                    return l.jsxs("div", { children: [at > 0 && l.jsx("b", { children: t.slice(0, at) }), t.slice(at)] }, t);
-                  })
-                : f.meta,
-              kind: "feat",
-            },
-            f.key,
-          ),
-        ),
-    spellsIn = (b) =>
-      casters.filter(
-        (x) =>
-          m.spellcastings.some((s) => s.classId === x.classId) &&
-          cfTurnSpells(x, b).length > 0,
-      ),
-    spellLists = (b) =>
-      spellsIn(b).map((x, i, a) =>
-        cfH(
-          "div",
-          { key: x.classId, className: "cf-castwho" },
-          a.length > 1 &&
-            l.jsx("p", { className: "cf-castcls", children: `${x.className} spells` }),
-          l.jsx(Cw, {
-            info: x,
-            d: m,
-            play,
-            setPlay,
-            onEdit,
-            turn: b,
-            heroId: c.id,
-          }),
-        ),
-      ),
-    meleeOA = m.attacks.find(
-      (a) => a.attack.note !== "save DC" && !a.notes.some((t) => /^Range /.test(t)),
-    ),
-    castAct = spellsIn("action"),
-    bonusN = feats.filter((f) => f.bucket === "bonus").length,
-    bonusSp = spellsIn("bonus").length;
+    hurt = () => go((p) => Ry(p, n, mx)),
+    heal = () => go((p) => jv(p, n, mx));
   return cfH(
     "section",
-    { id: "sec-combat", className: "cf-colact", "aria-label": "Actions in combat" },
-    l.jsx(CfAllyCards, { c, m, casters, setPlay }),
-    m.attacksPerAction > 1 &&
-      l.jsxs("p", {
-        className: "small cf-xatk",
-        children: [
-          l.jsx("strong", { children: "Extra Attack:" }),
-          " the Attack action lets you make ",
-          m.attacksPerAction,
-          " attacks (roll each one).",
-        ],
-      }),
+    { className: `cf-hp ${cur === 0 ? "down" : ""}`, "aria-label": "Hit points" },
     cfH(
-      "section",
-      { className: "cf-actsec act-action" },
-      l.jsx(CfSecHd, { id: "action", label: "Attack" }),
+      "div",
+      { className: "cf-hprow" },
       cfH(
-        "ul",
-        { className: "cf-cards" },
-        ...m.attacks.map((a) => {
-          const dc = a.attack.note === "save DC";
-          return l.jsx(
-            CfCard,
-            {
-              title: a.name,
-              meta: a.notes
-                .map((h) =>
-                  h === "Not proficient"
-                    ? "⚠ not proficient: no proficiency bonus"
-                    : h,
-                )
-                .join(" · "),
-              kind: "atk",
-              children: [
-                dc
-                  ? l.jsx(
-                      "span",
-                      { className: "cf-roll cf-flat", children: `DC ${a.attack.value}` },
-                      "h",
-                    )
-                  : l.jsx(CfHitBtn, { label: `${a.name} attack`, bonus: a.attack.value }, "h"),
-                a.damageParts.length
-                  ? l.jsx(CfDmgBtn, { label: a.name, expr: a.damage }, "d")
-                  : l.jsx("span", { className: "cf-roll cf-flat", children: a.damage }, "d"),
-              ],
-            },
-            `atk-${a.name}`,
-          );
-        }),
-        ...fcards("hit"),
-        ...fcards("action"),
-        ...cfRaceSpellCards(m, play, setPlay, "action", cfNote),
-      ),
-    ),
-    castAct.length > 0 &&
-      cfH(
-        "section",
-        { className: `cf-cs ${castOpen ? "open" : ""}` },
+        "div",
+        { className: "cf-hpnum" },
         cfH(
           "div",
-          { className: "hd" },
-          cfH(
-            "button",
-            {
-              type: "button",
-              className: "cf-cstog",
-              "aria-expanded": castOpen,
-              onClick: togCast,
-            },
-            l.jsx("h3", { children: "Cast a spell" }),
-            l.jsx("span", { className: "chev", "aria-hidden": !0, children: castOpen ? "▾" : "▸" }),
-            l.jsx("span", { className: "hint", children: "your action" }),
-          ),
-          l.jsx(CfSlotMini, { m, play }),
+          { className: "hp-now" },
+          l.jsx("strong", { className: "big-text", "aria-live": "polite", children: cur }),
+          " ",
+          l.jsxs("span", {
+            className: "of",
+            children: ["of ", l.jsx(ea, { calc: m.maxHp, what: "hp", label: "Max HP" }), " hit points"],
+          }),
+          play.temp > 0 &&
+            l.jsx("span", {
+              className: "temp-badge",
+              children: l.jsxs($, { id: "tempHp", mark: !1, children: ["+", play.temp, " temporary"] }),
+            }),
+          play.ward != null &&
+            l.jsx("span", {
+              className: "temp-badge cf-ward-badge",
+              title: "Arcane Ward HP: damage comes off the ward first",
+              children: `Ward ${play.ward}`,
+            }),
         ),
-        castOpen && cfH("div", { className: "cf-csbody" }, ...spellLists("action")),
-      ),
-    cfH(
-      "section",
-      { className: "cf-actsec act-bonus" },
-      l.jsx(CfSecHd, { id: "bonus", label: "Bonus action" }),
-      bonusN > 0 && cfH("ul", { className: "cf-cards" }, ...fcards("bonus")),
-      !bonusN &&
-        !bonusSp &&
-        l.jsx("p", {
-            className: "cf-empty",
-            children:
-              "Nothing yet. Bonus actions come from features and spells, such as Cunning Action, Second Wind or Healing Word.",
+        l.jsx("div", {
+          className: "hp-bar",
+          "aria-hidden": !0,
+          children: l.jsx("span", { style: { width: `${pct}%` }, className: pct <= 25 ? "low" : pct <= 50 ? "mid" : "" }),
         }),
-      spellsIn("bonus").length > 0 &&
-        cfH("div", { className: "cf-cs open flat" }, ...spellLists("bonus")),
-    ),
-    cfH(
-      "section",
-      { className: "cf-actsec act-reaction" },
-      l.jsx(CfSecHd, { id: "reaction", label: "Reaction" }),
-      spellsIn("reaction").length > 0 &&
-        cfH("div", { className: "cf-cs open flat" }, ...spellLists("reaction")),
-      cfH(
-        "ul",
-        { className: "cf-cards" },
-        ...fcards("reaction"),
-        ...cfRaceSpellCards(m, play, setPlay, "reaction", cfNote),
+      ),
+      ...[
+        ["hurt", "Hurt", "danger"],
+        ["heal", "Heal", "ok"],
+      ].map(([k, t, cl]) =>
         l.jsx(
-          CfCard,
+          "button",
           {
-            title: "Opportunity attack",
-            meta: "When an enemy leaves your reach: one melee attack.",
-            kind: "re",
-            children:
-              meleeOA &&
-              meleeOA.attack.note !== "save DC" &&
-              l.jsx(CfHitBtn, {
-                label: `${meleeOA.name} opportunity attack`,
-                bonus: meleeOA.attack.value,
-              }),
+            type: "button",
+            className: `btn ${cl} no-print`,
+            "aria-expanded": ask === k,
+            onClick: () => open(k),
+            children: t,
           },
-          "oa",
+          k,
         ),
       ),
     ),
-    l.jsxs("details", {
-      className: "cf-other small",
-      children: [
-        l.jsxs("summary", {
+    ask &&
+      cfH(
+        "div",
+        { className: "hp-controls no-print", onKeyDown: (e) => e.key === "Escape" && setAsk(null) },
+        cfH(
+          "form",
+          { onSubmit: (e) => (e.preventDefault(), ask === "hurt" ? hurt() : heal()) },
+          l.jsxs("label", {
+            children: [
+              l.jsx("span", { children: ask === "hurt" ? "How much damage?" : "How much healing?" }),
+              l.jsx("input", {
+                type: "number",
+                min: 0,
+                inputMode: "numeric",
+                autoFocus: !0,
+                "aria-label": "Amount of damage or healing",
+                value: v,
+                onChange: (e) => (setV(e.target.value), setMsg("")),
+              }),
+            ],
+          }, ask),
+          l.jsx("button", {
+            type: "submit",
+            className: `btn ${ask === "hurt" ? "danger" : "ok"}`,
+            children: ask === "hurt" ? "Take Damage" : "Add Hit Points",
+          }),
+          ask === "heal" &&
+            l.jsx("button", {
+              type: "button",
+              className: "btn",
+              title: "Temporary hit points: they're lost first and don't stack",
+              onClick: () => go((p) => uw(p, n)),
+              children: "Add as Temporary",
+            }),
+          l.jsx("button", { type: "button", className: "btn", onClick: () => setAsk(null), children: "Cancel" }),
+          msg && l.jsx("p", { className: "hp-msg", role: "alert", children: msg }),
+        ),
+        ask === "heal" && l.jsx(CfMaxHpEdit, { c, update, max: mx, long: !0 }),
+      ),
+  );
+}
+// At 0 hit points: death saving throws.
+function CfDying({ play: o, setPlay: u, max: p }) {
+  const c = pr(),
+    A = o.deathSaves;
+  return l.jsxs("div", {
+          className: "death-saves",
           children: [
-            "Other actions: Dash, Dodge, Disengage, Help, Hide, Ready, Search, Use an Object. ",
-            l.jsx("span", { className: "cf-all-acts-tog", children: "All actions" }),
+            l.jsx("p", {
+              className: "small",
+              children: l.jsx("strong", {
+                children: l.jsx($, {
+                  id: "deathSaves",
+                  children: "Death saving throws",
+                }),
+              }),
+            }),
+            l.jsxs("div", {
+              className: "ds-row",
+              children: [
+                l.jsx("span", { children: "Successes" }),
+                l.jsx(jm, {
+                  max: 3,
+                  left: A.success,
+                  label: "death save success",
+                  onChange: (B) =>
+                    u((D) => ({
+                      ...D,
+                      deathSaves: { ...D.deathSaves, success: B },
+                    })),
+                }),
+              ],
+            }),
+            l.jsxs("div", {
+              className: "ds-row",
+              children: [
+                l.jsx("span", { children: "Failures" }),
+                l.jsx(jm, {
+                  max: 3,
+                  left: A.fail,
+                  label: "death save failure",
+                  onChange: (B) =>
+                    u((D) => ({
+                      ...D,
+                      deathSaves: { ...D.deathSaves, fail: B },
+                    })),
+                }),
+              ],
+            }),
+            A.success >= 3
+              ? l.jsx("p", {
+                  className: "small ok-text",
+                  children:
+                    "Stable. You stay unconscious at 0 HP but stop rolling.",
+                })
+              : A.fail >= 3
+                ? l.jsx("p", {
+                    className: "small warn-text",
+                    children:
+                      "Three failures. Your character has died; talk to your DM.",
+                  })
+                : l.jsxs("button", {
+                    type: "button",
+                    className: "btn small no-print",
+                    onClick: () => {
+                      const B = c?.d20("Death save", 0),
+                        D = B && B.kind === "d20" ? B.kept : qs(20),
+                        k = dw(o, D, p);
+                      (u(() => k.play), c?.note(k.message));
+                    },
+                    children: [l.jsx(Ot, { sides: 20 }), " Roll death save"],
+                  }),
           ],
-        }),
-        l.jsx("dl", {
-          children: cfActions.map(([t, x]) =>
-            cfH("div", { key: t }, l.jsx("dt", { children: t }), l.jsx("dd", { children: x })),
-          ),
-        }),
-      ],
+        });
+}
+// Armor, initiative and speed.
+function CfVit({ m, c }) {
+  const d = pr();
+  return cfH(
+    "div",
+    { className: "cf-vit", "aria-label": "Combat numbers", role: "group" },
+    cfH(
+      "div",
+      { className: "vt ac" },
+      l.jsx("span", { children: l.jsx($, { id: "ac", mark: !1, children: "Armor" }) }),
+      l.jsx(ea, { calc: m.ac, what: "ac", label: `Armor Class (${m.ac.label})`, className: "big" }),
+    ),
+    cfH(
+      "div",
+      { className: "vt init" },
+      l.jsx("span", { children: l.jsx($, { id: "initiative", mark: !1, children: "Initiative" }) }),
+      l.jsx("button", {
+        type: "button",
+        className: "cf-initb",
+        // Answers the DM's map if it's asking for a roll.
+        onClick: () => {
+          const i = cfCloud.initOf(c.id);
+          if (d && cfInitAsk(i)) cfInitGo(d, c.id, i, m.initiative.value);
+          else d?.d20("Initiative", m.initiative.value);
+        },
+        title: cfTitleOf("Initiative", m.initiative),
+        "aria-label": `Initiative ${Pe(m.initiative.value)}. Roll initiative`,
+        children: Pe(m.initiative.value),
+      }),
+    ),
+    cfH(
+      "div",
+      { className: "vt" },
+      l.jsx("span", { children: l.jsx($, { id: "speed", mark: !1, children: "Speed" }) }),
+      cfH("span", { className: "sp" }, l.jsx(ea, { calc: m.speed, what: "speed", label: "Speed", className: "big" }), l.jsx("em", { children: " feet" })),
+    ),
+  );
+}
+// What's going on right now, in one line under the hit points. Tap for the details.
+function CfNow({ c, m, show }) {
+  const p = c.play,
+    act = Array.isArray(p.conditions) ? p.conditions : [],
+    ls = [
+      ...cfConds.filter((x) => act.includes(x[0])).map((x) => x[1]),
+      ...(Array.isArray(p.effects) ? p.effects : []).map((e) => e.name),
+      p.exhaustion > 0 && `Exhaustion ${p.exhaustion}`,
+      p.concentration && `Concentrating on ${p.concentration}`,
+      p.inspiration && "Inspired",
+    ].filter(Boolean),
+    up = !!c.classId && c.level < 20 && cfXpReady(c);
+  return ls.length || up
+    ? cfH(
+        "p",
+        { className: "cf-now no-print" },
+        ls.length > 0 && l.jsx("button", { type: "button", className: "link", onClick: () => show("sec-cond"), children: ls.join(", ") }),
+        up && l.jsx("button", { type: "button", className: "link", onClick: () => show("sec-rest"), children: `Ready for level ${c.level + 1}` }),
+      )
+    : null;
+}
+// Inspiration, Rest and Level Up.
+function CfPlayActs({ c }) {
+  const lv = !!c.classId && c.level < 20,
+    ins = !!c.play?.inspiration;
+  return cfH(
+    "div",
+    { className: "cf-pacts no-print" },
+    l.jsx(CfDrop, {
+      label: "Rest",
+      title: "Take a short or long rest",
+      cls: "cf-rest",
+      btnCls: "btn",
+      align: "left",
+      children: (close) =>
+        cfItems(close, [
+          ["Short Rest: about an hour", () => cfAct("short")],
+          ["Long Rest: a night's sleep", () => cfAct("long")],
+        ]),
     }),
-    l.jsx("p", {
-      className: "muted small no-print cf-atkhelp",
-      children:
-        "To attack: roll a d20 and add the to-hit number. Meet or beat the target’s Armor Class to hit, then roll damage.",
+    lv &&
+      l.jsx("button", {
+        type: "button",
+        className: `btn cf-lvl ${cfXpReady(c) ? "ready" : ""}`,
+        onClick: () => cfAct("level"),
+        children: cfLvlText(c),
+      }),
+    l.jsx("button", {
+      type: "button",
+      className: `btn cf-insp ${ins ? "on" : ""}`,
+      "aria-pressed": ins,
+      onClick: () => cfAct("insp"),
+      title: "Inspiration: your DM gives it for good roleplay. Spend it for advantage on one roll.",
+      children: ins ? "Inspired" : "Inspiration",
     }),
   );
 }
-// One collapsible spell category inside Cast a Spell.
-function CfSg({ id, title, who, list, open0, children }) {
-  const [op, setOp] = Z.useState(open0);
+// The six stats. Tap one to roll a check.
+function CfPlates({ m }) {
+  const d = pr(),
+    key = m.L.cls?.primary ?? [];
+  return l.jsx("div", {
+    className: "cf-plates cf-rows",
+    role: "group",
+    "aria-label": "Stats: tap one to roll a check",
+    children: Je.map((g) =>
+      cfH(
+        "button",
+        {
+          key: g,
+          type: "button",
+          className: "cf-plate cf-row1",
+          "data-ab": g,
+          "data-find": `b:${g}`,
+          onClick: () => d?.d20(`${je[g]} check`, m.mods[g]),
+          "aria-label": `${je[g]} ${Pe(m.mods[g])}, score ${m.scores[g].value}${key.includes(g) ? ", key ability" : ""}. Roll a ${je[g]} check`,
+          title: `${je[g]}: ${Xn[g].usedBy ? `key ability for ${String(Xn[g].usedBy).replace(/\.$/, "")}. ` : ""}Tap to roll a check (d20 ${Pe(m.mods[g])}).`,
+        },
+        cfH("span", { className: "n" }, je[g], key.includes(g) && l.jsx("em", { children: "Key" })),
+        l.jsx("span", { className: "sc", children: m.scores[g].value }),
+        l.jsx("b", { children: Pe(m.mods[g]) }),
+      ),
+    ),
+  });
+}
+// Whether armor a gives this hero disadvantage on Stealth
+const cfStealthBad = (a, m) =>
+  !!a?.stealthDisadv &&
+  !(a.type === "medium" && [...m.features, ...m.traits].some((f) => f.srd?.ft === "Medium Armor Master"));
+function cfSkillNote(c, k, m) {
+  if (k === "stealth") {
+    try {
+      const a = wy(c)
+        .items.filter((w) => w.equipped)
+        .map((w) => rr[w.itemId])
+        .find((x) => cfStealthBad(x, m));
+      if (a) return `Disadvantage: ${a.name.replace(/ armor$/i, "").toLowerCase()}`;
+    } catch {}
+  }
+  return "";
+}
+// Saving throws. Tap one to roll it.
+function CfSaves({ m, wide }) {
+  const d = pr(),
+    notes = cfSaveNotes(m);
+  return cfH(
+    Z.Fragment,
+    null,
+    l.jsx("div", {
+      className: "cf-saves cf-rows",
+      children: Je.map((g) => {
+        const s = m.saves[g];
+        return cfH(
+          "button",
+          {
+            key: g,
+            type: "button",
+            className: `cf-svc cf-row1 ${s.proficient ? "p" : ""}`,
+            "data-ab": g,
+            "data-find": `v:${g}`,
+            onClick: () => d?.d20(`${je[g]} save`, s.value),
+            title: cfTitleOf(`${je[g]} saving throw`, s),
+            "aria-label": `${je[g]} saving throw ${Pe(s.value)}${s.proficient ? ", trained" : ""}`,
+          },
+          l.jsx("i", { className: `mk ${s.proficient ? "p" : ""}` }),
+          l.jsx("span", { className: "n", children: je[g] }),
+          l.jsx("b", { children: Pe(s.value) }),
+        );
+      }),
+    }),
+    !wide && notes.length > 0 && l.jsx("p", { className: "cf-note2", children: notes.join(" ") }),
+  );
+}
+// All the skills, A to Z. Tap a name to read what it's for, a number to roll it.
+function CfSkills({ m, c }) {
+  const mark = (lv) => (lv === "expert" ? "e" : lv === "prof" ? "p" : lv === "half" ? "h" : ""),
+    ks = [...Ft].sort((a, b) => Ie[a].name.localeCompare(Ie[b].name));
+  return cfH(
+    Z.Fragment,
+    null,
+    l.jsx("ul", {
+      className: "cf-skl cf-rows",
+      children: ks.map((k) => {
+        const T = m.skills[k],
+          g = Ie[k].ability,
+          note = cfSkillNote(c, k, m);
+        return cfH(
+          "li",
+          { key: k, className: `cf-sk cf-row1 ${mark(T.level)}`, "data-find": `k:${k}` },
+          l.jsx("span", { className: `mk ${mark(T.level)}`, "aria-label": Tw[T.level], title: Tw[T.level] }),
+          cfH(
+            "span",
+            { className: "n" },
+            l.jsx($, {
+              entry: or[k],
+              mark: !1,
+              extra: l.jsxs(l.Fragment, { children: ["Uses ", je[g], ". ", T.from?.length ? `Trained by ${T.from.join(", ")}.` : ""] }),
+              children: Ie[k].name,
+            }),
+            note && l.jsx("small", { children: note }),
+          ),
+          l.jsx(CfRb, { label: Ie[k].name, bonus: T.value, cls: "rb", title: cfTitleOf(`${Ie[k].name} (${je[g]})`, T) }),
+        );
+      }),
+    }),
+    cfH(
+      "p",
+      { className: "cf-pas", "aria-label": "Passive scores" },
+      l.jsx($, { id: "passive", mark: !1, children: "Without rolling:" }),
+      ...["perception", "investigation", "insight"].map((k) =>
+        cfH(
+          "span",
+          { key: k, title: cfTitleOf(`Passive ${Ie[k].name}`, m.passives[k]).replace(" Tap to roll.", "") },
+          `${Ie[k].name} `,
+          l.jsx("b", { children: m.passives[k].value }),
+        ),
+      ),
+    ),
+  );
+}
+// Tells the page how tall the pinned hit point strip is, so a jump lands just below it.
+let cfPinRo = null;
+const cfPinRef = (el) => {
+  const root = document.documentElement.style;
+  (cfPinRo?.disconnect(), (cfPinRo = null));
+  if (!el || matchMedia(cfWideQ).matches) return void root.removeProperty("--cf-pin-h");
+  cfPinRo = new ResizeObserver(() => root.setProperty("--cf-pin-h", `${el.offsetHeight}px`));
+  cfPinRo.observe(el);
+};
+// A row that folds open. It remembers whether it was open.
+function CfFold({ id, ic, title, sub, open0, children }) {
+  const key = `cfp.fold.${id}`,
+    [op, setOp] = Z.useState(() => {
+      try {
+        const v = localStorage.getItem(key);
+        return v === null ? !!open0 : v === "1";
+      } catch {
+        return !!open0;
+      }
+    }),
+    set = (v) => {
+      setOp(v);
+      try {
+        localStorage.setItem(key, v ? "1" : "0");
+      } catch {}
+    };
+  Z.useEffect(() => {
+    const f = (e) => e.detail?.fold === id && set(!0);
+    // Asked for before this row was on the page.
+    cfWant?.fold === id && set(!0);
+    addEventListener("cf-find", f);
+    return () => removeEventListener("cf-find", f);
+  }, []);
   return cfH(
     "div",
-    { className: `cf-sg ${op ? "" : "shut"}`, "data-cat": id },
+    { className: `cf-fold ${op ? "open" : ""}`, "data-fold": id },
+    cfH(
+      "button",
+      { type: "button", className: "cf-foldhd", "aria-expanded": op, onClick: () => set(!op) },
+      l.jsx("span", { className: "cf-stud", "aria-hidden": !0, children: l.jsx(CfIcon, { k: ic }) }),
+      cfH("span", { className: "tx" }, l.jsx("strong", { children: title }), l.jsx("small", { children: sub })),
+      l.jsx("span", { className: "cf-chev", "aria-hidden": !0, children: l.jsx(CfIcon, { k: "down" }) }),
+    ),
+    op && l.jsx("div", { className: "cf-foldbd", children }),
+  );
+}
+// A paper card with a heading and a few words beside it.
+function CfSheetCard({ id, cls = "", title, hint, children }) {
+  return cfH(
+    "section",
+    { id, className: `cf-pc ${cls}` },
+    cfH("div", { className: "cf-sechd" }, l.jsx("h3", { children: title }), hint && l.jsx("span", { className: "hint", children: hint })),
+    children,
+  );
+}
+// ---- Search: everything on the hero's own sheet, by name or in plain words ----
+let cfWant = null;
+const cfPlain = {
+    acrobatics: "balance tumble flip land fall",
+    "animal-handling": "horse dog beast calm ride tame",
+    arcana: "magic spell rune",
+    athletics: "climb jump swim push grab wrestle",
+    deception: "lie bluff trick disguise",
+    history: "past war king legend remember",
+    insight: "lying truth read people trust feelings",
+    intimidation: "scare threaten",
+    investigation: "search clue look examine trap",
+    medicine: "heal wound sick stabilize dying",
+    nature: "plant animal weather",
+    perception: "notice spot look listen hear see",
+    performance: "sing dance act play music",
+    persuasion: "talk convince ask charm negotiate",
+    religion: "god temple prayer undead",
+    "sleight-of-hand": "steal pickpocket hide palm",
+    stealth: "sneak hide quiet",
+    survival: "track hunt camp food navigate",
+    str: "strong lift break",
+    dex: "agile quick aim dodge",
+    con: "tough healthy endure",
+    int: "smart know reason",
+    wis: "sense notice aware",
+    cha: "charm talk presence",
+    Grapple: "grab hold wrestle",
+    Shove: "push knock down prone",
+    Dash: "run move fast",
+    Disengage: "escape leave run away retreat",
+    Dodge: "defend avoid",
+    Help: "friend aid advantage",
+    Hide: "sneak stealth",
+    Ready: "wait trigger later",
+    Search: "look find",
+    "Use an Object": "drink potion door item",
+  },
+  cfHurtWords = "hurt damage hit fight",
+  cfHealWords = "heal healing hit points hp cure";
+function cfFindList({ m, c, casters }) {
+  const out = [],
+    seen = new Set(),
+    add = (n, where, id, words, at = {}) => {
+      if (seen.has(id)) return;
+      seen.add(id);
+      out.push({ n, where, id, w: ` ${where} ${words || ""} `.toLowerCase(), pg: "turn", ...at });
+    },
+    spellWords = (s) => `${s.summary} ${s.school} spell magic ${s.rollKind === "heal" ? cfHealWords : s.roll ? cfHurtWords : ""}`;
+  for (const a of m.attacks) add(a.name, "Action, Attack", `a:${a.name}`, `weapon ${cfHurtWords} ${a.notes.join(" ")} ${a.damage}`, { fold: "attack" });
+  for (const x of casters)
+    for (const [b, wh, fold] of [
+      ["action", "Action, Cast a Spell", "cast"],
+      ["bonus", "Bonus Action"],
+      ["reaction", "Reaction"],
+    ])
+      for (const s of m.spellcastings.some((q) => q.classId === x.classId) ? cfTurnSpells(x, b) : []) add(s.name, wh, `s:${s.name}`, spellWords(s), { fold });
+  for (const x of casters) for (const s of [...x.cantrips, ...x.castable, ...(x.known ?? [])]) s?.name && add(s.name, "All Your Spells", `s:${s.name}`, spellWords(s), { fold: "spells" });
+  for (const r of m.raceSpells ?? []) add(r.spell.name, "Action, Use a Feature", `f:${r.spell.name}`, spellWords(r.spell), { fold: "feature" });
+  for (const f of cfActFeats(m)) {
+    const [wh, fold] = { hit: ["Action, Attack", "attack"], action: ["Action, Use a Feature", "feature"], bonus: ["Bonus Action"], reaction: ["Reaction"] }[f.bucket];
+    add(f.name, wh, `f:${f.name}`, `${f.meta ?? ""} ${(f.lines ?? []).join(" ")}`, { fold });
+  }
+  for (const [t, x] of cfActions) t !== "Attack" && t !== "Cast a Spell" && add(t, "Action, Something Else", `o:${t}`, `${x} ${cfPlain[t] ?? ""}`, { fold: "other" });
+  add("Opportunity Attack", "Reaction", "f:Opportunity Attack", "enemy leaves walks away hit");
+  for (const k of Ft) add(Ie[k].name, "Skills", `k:${k}`, `skill check ${cfPlain[k] ?? ""}`, { pg: "me" });
+  for (const g of Je) add(je[g], "Stats", `b:${g}`, `stat ability check ${cfPlain[g]}`, { pg: "me" });
+  for (const g of Je) add(je[g], "Saving Throws", `v:${g}`, "save resist", { pg: "me" });
+  for (const r of m.resources) !kv(r.name) && add(r.name, "Uses Left Today", `u:${r.name}`, "limited uses", { sec: "sec-uses" });
+  add("Rest", "Rest and Level Up", "sec-rest", "short long sleep recover level xp inspiration");
+  add("Conditions", "Actions", "sec-cond", `${cfConds.map((x) => x[1]).join(" ")} exhaustion concentration buff`);
+  let inv = [];
+  try {
+    inv = wy(c).items;
+  } catch {}
+  for (const x of inv) add(x.name, "Gear", `g:${x.name}`, `item equipment ${x.equipped ? "worn" : ""} ${/healing/i.test(x.name) ? `drink ${cfHealWords}` : ""}`, { pg: "gear" });
+  for (const f of [...m.features, ...m.traits]) add(f.name, "About", `t:${f.name}`, `${f.summary} ${f.source}`, { pg: "about" });
+  add("Languages", "About", "sec-prof", [...m.profs.languages].join(" ") + " speak read", { pg: "about" });
+  add("Notes", "About", "sec-notes", "write", { pg: "about" });
+  add("Backstory", "About", "sec-back", "story past", { pg: "about" });
+  add("Personality", "About", "sec-story", "traits ideals bonds flaws", { pg: "about" });
+  return out;
+}
+function CfSearch({ m, c, casters, go }) {
+  const [q, setQ] = Z.useState(""),
+    who = c.name || "your hero",
+    w = q.trim().toLowerCase(),
+    list = Z.useMemo(() => (w ? cfFindList({ m, c, casters }) : []), [!w, m, c]),
+    hits = !w
+      ? []
+      : list
+          .map((x) => {
+            const n = x.n.toLowerCase();
+            return { x, s: n.startsWith(w) ? 0 : ` ${n}`.includes(` ${w}`) ? 1 : n.includes(w) ? 2 : x.w.includes(` ${w}`) ? 3 : 9 };
+          })
+          .filter((h) => h.s < 9)
+          .sort((a, b) => a.s - b.s)
+          .slice(0, 6)
+          .map((h) => h.x),
+    pick = (x) => (setQ(""), go(x));
+  return cfH(
+    "div",
+    { className: "cf-find no-print", role: "search" },
+    cfH(
+      "label",
+      null,
+      l.jsx(CfIcon, { k: "find" }),
+      l.jsx("input", {
+        type: "search",
+        id: "cf-find",
+        value: q,
+        placeholder: `Search ${who}’s sheet`,
+        "aria-label": `Search ${who}’s sheet`,
+        autoComplete: "off",
+        enterKeyHint: "go",
+        onChange: (e) => setQ(e.target.value),
+        onKeyDown: (e) => {
+          e.key === "Escape" && setQ("");
+          if (e.key === "Enter" && hits[0]) (e.preventDefault(), e.currentTarget.blur(), pick(hits[0]));
+        },
+      }),
+    ),
+    w &&
+      cfH(
+        "div",
+        { className: "cf-hits", role: "status" },
+        ...hits.map((x) => cfH("button", { key: x.id, type: "button", onClick: () => pick(x) }, l.jsx("strong", { children: x.n }), l.jsx("span", { children: x.where }))),
+        !hits.length && l.jsxs("p", { children: ["Nothing on ", who, "’s sheet matches that. Try another word."] }),
+      ),
+  );
+}
+// Scrolls to a row or a section and lights it up for a moment.
+function cfShowAt(x) {
+  cfWant = x;
+  window.dispatchEvent(new CustomEvent("cf-find", { detail: x }));
+  const t0 = Date.now(),
+    look = () => {
+      const all = [...document.querySelectorAll(`[data-find="${CSS.escape(x.id)}"]`)],
+        el = (x.fold && document.querySelector(`[data-fold="${x.fold}"]`) && all.find((e) => e.closest(`[data-fold="${x.fold}"]`))) || (!x.fold && all[0]) || document.getElementById(x.sec || x.id);
+      if (!el) return Date.now() - t0 < 1500 ? setTimeout(look, 40) : (cfWant = null);
+      cfWant = null;
+      el.scrollIntoView({ block: el.dataset.find ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      el.animate([{ boxShadow: "inset 0 0 0 60px rgba(226,184,102,.7)" }, { boxShadow: "inset 0 0 0 60px rgba(226,184,102,0)" }], { duration: 1600, delay: 350, fill: "backwards" });
+    };
+  setTimeout(look, 30);
+}
+// Phone: the bar at the bottom. It jumps to a part of the page and lights the one you're at.
+const cfDockTabs = [
+  ["turn", "Actions", "turn"],
+  ["skills", "Skills / Saves", "checks"],
+  ["gear", "Gear", "gear"],
+  ["about", "About", "features"],
+];
+function CfDiceBtn({ cls = "" }) {
+  const d = pr(),
+    md = d?.mode === "advantage" ? "Adv" : d?.mode === "disadvantage" ? "Dis" : null;
+  return cfH(
+    "button",
+    { type: "button", className: `cf-dicebtn ${cls} ${d?.open ? "on" : ""}`, "aria-expanded": !!d?.open, "aria-label": "Roll dice", onClick: () => d?.tray() },
+    l.jsx(CfIcon, { k: "dice" }),
+    l.jsx("span", { children: md || (cls ? "Roll Dice" : "Dice") }),
+  );
+}
+function CfDock() {
+  const [on, setOn] = Z.useState("turn");
+  Z.useEffect(() => {
+    let raf = 0;
+    const f = () => {
+        raf = 0;
+        const line = (document.querySelector(".cf-pin")?.getBoundingClientRect().bottom ?? 0) + 60;
+        let n = "turn";
+        for (const [k] of cfDockTabs) {
+          const e = document.getElementById(`pg-${k}`);
+          e && e.getBoundingClientRect().top <= line && (n = k);
+        }
+        setOn(n);
+      },
+      go = () => raf || (raf = requestAnimationFrame(f));
+    (addEventListener("scroll", go, { passive: !0 }), addEventListener("resize", go), f());
+    return () => (removeEventListener("scroll", go), removeEventListener("resize", go), cancelAnimationFrame(raf));
+  }, []);
+  const tab = ([k, t, ic]) =>
     cfH(
       "button",
       {
+        key: k,
         type: "button",
-        className: "sh",
-        "aria-expanded": op,
-        onClick: () => setOp(!op),
+        className: `cf-dk ${k} ${on === k ? "on" : ""}`,
+        "aria-current": on === k ? "true" : void 0,
+        onClick: () => document.getElementById(`pg-${k}`)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
       },
-      l.jsx("span", { className: "t", children: title }),
-      l.jsx("span", { className: "n", children: list.length }),
-      l.jsx("span", { className: "chev", "aria-hidden": !0, children: op ? "▾" : "▸" }),
-      l.jsx("span", {
-        className: "who",
-        children: op ? who : list.map((s) => s.name).join(", "),
-      }),
-    ),
-    op && l.jsx("ul", { className: "rows", children }),
-  );
-}
-// Short line under a spell in the Turn view.
-function cfSpellMeta(s) {
-  const first = (s.summary || "").split(/(?<=\.)\s/)[0];
-  return [
-    !s.level && "No slot needed",
-    s.upcast && `+${s.upcast} per higher slot`,
-    !s.upcast && !(!s.level && s.roll) && first.length <= 90 && first,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-// The character's name: shrinks to fit one line, then wraps.
-function CfName({ text }) {
-  const r = Z.useRef(null);
-  Z.useLayoutEffect(() => {
-    const el = r.current;
-    if (!el) return;
-    const fit = () => {
-      el.style.fontSize = "";
-      el.classList.remove("wrap");
-      const max = parseFloat(getComputedStyle(el).fontSize) || 46;
-      let f = max;
-      while (el.scrollWidth > el.clientWidth + 1 && f > 26) {
-        f -= 2;
-        el.style.fontSize = f + "px";
-      }
-      el.scrollWidth > el.clientWidth + 1 && el.classList.add("wrap");
-    };
-    fit();
-    addEventListener("resize", fit);
-    return () => removeEventListener("resize", fit);
-  }, [text]);
-  return l.jsx("h1", { ref: r, className: "cf-name", children: text });
-}
-// Play sheet portrait: tap it to upload a new one (stored and synced like the builder's).
-// Quick links to the sections of the Features / Story views.
-// Features, grouped by where they come from.
-function cfFeatGroups(m) {
-  const isFeat = (g) => g.cfId || / \(feat\)$/.test(g.name);
-  const groups = [
-    ["class", "Class features", m.features.filter((g) => !isFeat(g))],
-    ["race", "Racial traits", m.traits.filter((g) => !isFeat(g) && !/ background$/.test(g.source ?? ""))],
-    ["bg", "Background", m.traits.filter((g) => / background$/.test(g.source ?? ""))],
-    ["feats", "Feats", [...m.features, ...m.traits].filter(isFeat)],
-  ];
-  return groups.filter(([, , items]) => items.length);
-}
-function CfJump({ v, groups = [] }) {
-  const links = [
-    ...(v === "features" ? groups.map(([id, t]) => [`sec-f-${id}`, t, "f"]) : []),
-    ["sec-notes", "Notes", "s"],
-    ...(cfCloud.configured() ? [["sec-party", "Party", "s"]] : []),
-    ["sec-story", "Personality", "s"],
-    ["sec-appear", "Appearance", "s"],
-    ["sec-back", "Backstory", "s"],
-  ];
-  return l.jsx("nav", {
-    className: `cf-jump no-print cf-jumpv-${v}`,
-    "aria-label": "Jump to section",
-    children: links.map(([id, t, kind]) =>
-      l.jsx(
-        "button",
-        {
-          type: "button",
-          className: `cf-jumpbtn cf-jump-${kind}`,
-          onClick: () => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" }),
-          children: t,
-        },
-        id,
-      ),
-    ),
-  });
-}
-// The portrait, large, beside the features (PC) or at the top of them (phone).
-function CfHeroCard({ c, update, sub }) {
-  return l.jsxs("aside", {
-    className: "cf-herocard no-print",
-    "aria-label": "Portrait",
-    children: [
-      l.jsx(CfPortrait, { c, update, big: !0 }),
-      l.jsxs("div", {
-        className: "cf-hc-txt",
-        children: [
-          l.jsx("p", { className: "cf-hc-name", children: c.name || "Unnamed hero" }),
-          l.jsx("p", { className: "cf-hc-sub", children: sub.slice(0, 3).join(" · ") }),
-        ],
-      }),
-    ],
-  });
-}
-function CfPortrait({ c, update, big }) {
-  const [err, setErr] = Z.useState(""),
-    has = !!c.details.portrait,
-    pick = async (e) => {
-      const f = e.target.files?.[0];
-      e.target.value = "";
-      if (!f) return;
-      if (!/^image\//.test(f.type)) {
-        setErr("That file isn't a picture.");
-        return;
-      }
-      try {
-        const data = await Zj(f);
-        (update((T) => ({ details: { ...T.details, portrait: data } })), setErr(""));
-      } catch {
-        setErr("Couldn't read that picture. Try another one.");
-      }
-    };
-  return l.jsxs("label", {
-    className: `cf-portbtn no-print-hint ${has ? "" : "empty"} ${big ? "cf-portbig" : ""}`,
-    title: has ? "Tap to change the portrait" : "Tap to add a portrait",
-    children: [
-      has
-        ? l.jsx("img", {
-            className: big ? "cf-bigport" : "sheet-portrait",
-            src: c.details.portrait,
-            alt: `Portrait of ${c.name || "your hero"}`,
-          })
-        : l.jsx("span", {
-            className: big ? "cf-bigport cf-noport" : "sheet-portrait cf-noport",
-            "aria-hidden": !0,
-            children: (c.name || "?").trim().charAt(0).toUpperCase(),
-          }),
-      !has && l.jsx("span", { className: "cf-porthint", "aria-hidden": !0, children: "Add photo" }),
-      l.jsx("input", {
-        type: "file",
-        accept: "image/*",
-        className: "cf-portin",
-        "aria-label": has ? "Change portrait" : "Add a portrait",
-        onChange: pick,
-      }),
-      err && l.jsx("span", { className: "cf-porterr", role: "alert", children: err }),
-    ],
-  });
-}
-function Rw(n) {
-  return l.jsx(ow, { children: l.jsx(Ow, { ...n }) });
-}
-function Ow({
-  c: n,
-  update: o,
-  onEdit: u,
-  onExport: c,
-  onSpells: d,
-  onPrint: h,
-}) {
-  const m = Z.useMemo(() => hl(n), [n]),
-    [b, p] = Z.useState(null),
-    [y, N] = Z.useState(!1),
-    x = Z.useMemo(() => ai(n, m), [n, m]),
-    j = (g) => o((T) => ({ play: g(T.play) })),
-    C = Z.useMemo(() => Dm(n, m).filter((g) => g.severity === "error"), [n, m]),
-    { cls: A, bg: B } = m.L,
-    D = [...m.profs.weapons].map((g) =>
-      g === "simple"
-        ? "Simple weapons"
-        : g === "martial"
-          ? "Martial weapons"
-          : g.replace(/-/g, " "),
+      l.jsx(CfIcon, { k: ic }),
+      l.jsx("span", { children: t }),
     );
-  Z.useEffect(() => {
-    const f = (e) => {
-      const a = e.detail;
-      a === "short" || a === "long"
-        ? p(a)
-        : a === "level"
-          ? N(!0)
-          : a && a.xp
-            ? o((T) => cfXpAdd(T, a.xp, a.note))
-            : a === "export"
-            ? c()
-            : a === "insp" && j((T) => ({ ...T, inspiration: !T.inspiration }));
-    };
-    addEventListener("cf-act", f);
-    return () => removeEventListener("cf-act", f);
-  });
-  const sp = m.spellcastings.length > 0 || m.cantrips.length > 0,
-    [v0, setV0] = Z.useState(() => {
-      try {
-        return localStorage.getItem("cfp.playView") || "turn";
-      } catch {
-        return "turn";
-      }
-    }),
-    v =
-      v0 === "spells" && !sp
-        ? "turn"
-        : cfViews.some(([k]) => k === v0)
-          ? v0
-          : "turn",
-    setV = (k) => {
-      setV0(k);
-      try {
-        localStorage.setItem("cfp.playView", k);
-      } catch {}
-    },
-    sub = [
-      fr(m.L) || "No race",
-      A ? Us(m.L, !0) + (m.L.classes.length > 1 ? ` · level ${n.level}` : "") : "No class",
-      B?.name,
-      n.details.alignment,
-      n.player && `Player: ${n.player}`,
-    ].filter(Boolean);
-  cfSetCtx(m, n);
-  return l.jsxs("article", {
-    className: `sheet cf-play cf-v-${v}`,
-    "aria-label": `Character sheet for ${n.name || "unnamed character"}`,
-    children: [
-      y && l.jsx(ww, { c: n, update: o, onClose: () => N(!1) }),
-      b &&
-        l.jsx(xw, {
-          kind: b,
-          d: m,
-          play: n.play,
-          setPlay: j,
-          onClose: () => p(null),
-        }),
-      (() => {
-        const q = C.filter((g) => g.message !== "Give your character a name.");
-        return q.length > 0
-          ? l.jsxs("p", {
-              className: "todo-banner no-print",
-              children: [
-                "This character has ",
-                q.length,
-                " unfinished choice",
-                q.length > 1 ? "s" : "",
-                ". ",
-                l.jsx("button", {
-                  type: "button",
-                  className: "link",
-                  onClick: u,
-                  children: "Finish in builder",
-                }),
-              ],
-            })
-          : !n.name &&
-              l.jsxs("p", {
-                className: "todo-banner no-print",
-                children: [
-                  "Ready to play. This hero has no name yet. ",
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link",
-                    onClick: () => {
-                      location.hash = `#/build/${n.id}/details`;
-                    },
-                    children: "Give them a name",
-                  }),
-                ],
-              });
-      })(),
-      (ia().notes || In().length > 0) &&
-        l.jsxs("div", {
-          className: "table-rules no-print",
-          children: [
-            l.jsx("strong", { children: "⚙ Table rules" }),
-            ia().notes &&
-              l.jsx("p", { className: "prewrap", children: ia().notes }),
-            In().length > 0 &&
-              l.jsxs("p", {
-                className: "small muted",
-                children: ["House rules in use: ", In().join("; "), "."],
-              }),
-          ],
-        }),
-      l.jsxs("details", {
-        className: "explainer first-time no-print",
-        children: [
-          l.jsx("summary", {
-            children: "First time playing? How to use this sheet",
-          }),
-          l.jsxs("ul", {
-            children: [
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", { children: "Most rolls are a d20." }),
-                  " Roll the twenty-sided die, add the number on the sheet, and tell the DM the total. Higher is better. No dice? Click any little die button and the sheet rolls for you.",
-                ],
-              }),
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", {
-                    children: "Doing something risky or hard",
-                  }),
-                  " (sneaking, climbing, persuading)? The DM asks for a ",
-                  l.jsx("em", { children: "skill check" }),
-                  ": use the number next to that skill.",
-                ],
-              }),
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", {
-                    children: "Something bad is happening to you",
-                  }),
-                  " (a trap, poison, a spell)? The DM asks for a ",
-                  l.jsx("em", { children: "saving throw" }),
-                  " with an ability: use that save’s number.",
-                ],
-              }),
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", { children: "Attacking?" }),
-                  " Roll a d20 + the attack bonus. If you meet or beat the target’s ",
-                  l.jsx("em", { children: "Armor Class" }),
-                  ", you hit; then roll the damage.",
-                ],
-              }),
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", { children: "Getting hit?" }),
-                  " Subtract the damage from your hit points. At 0 you fall unconscious.",
-                ],
-              }),
-              l.jsxs("li", {
-                children: [
-                  l.jsx("strong", { children: "Resting" }),
-                  " brings back hit points and used-up features: a short rest is about an hour, a long rest is a night’s sleep.",
-                ],
-              }),
-            ],
-          }),
-          l.jsxs("p", {
-            className: "muted small",
-            children: [
-              "Not sure what to roll? Just describe what your character does; the DM will tell you. ",
-              l.jsx(va, { page: 7 }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("header", {
-        className: "sheet-head cf-head",
-        children: [
-          l.jsx(CfPortrait, { c: n, update: o }),
-          l.jsxs("div", {
-            className: "sheet-title",
-            children: [
-              l.jsx(CfName, { text: n.name || "Unnamed hero" }),
-              l.jsxs("p", {
-                className: "cf-sub",
-                children: [
-                  sub.join(" · "),
-                  " · ",
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link cf-storylink no-print",
-                    onClick: () => {
-                      (setV("story"), window.scrollTo({ top: 0 }));
-                    },
-                    children: "Story ›",
-                  }),
-                ],
-              }),
-            ],
-          }),
-          l.jsx(CfPlates, { m }),
-        ],
-      }),
-      l.jsx(CfTableBar, { c: n }),
-      l.jsx(CfXp, { c: n, update: o }),
-      l.jsx(CfVitals, { d: m, play: n.play, setPlay: j, top: l.jsx(CfInitiative, { c: n, m }) }),
-      l.jsx(CfViewTabs, {
-        v,
-        setV,
-        sp,
-        children: l.jsx(CfPlayActs, {
-          c: n,
-          more: !0,
-          onEdit: u,
-          onPrint: h,
-          onExport: c,
-        }),
-      }),
-      (v === "turn" || v === "checks") &&
-        l.jsxs("div", {
-          className: "cf-turn",
-          children: [
-            l.jsx("div", {
-              className: "cf-pacts-ph",
-              children: l.jsx(CfPlayActs, { c: n }),
-            }),
-            l.jsx(CfBand, { m, play: n.play, setPlay: j, c: n, update: o }),
-            l.jsxs("div", {
-              id: "sec-stats",
-              className: "cf-colchecks",
-              children: [
-                l.jsxs("h2", {
-                  className: "cf-h2 cf-abh",
-                  children: [
-                    "Abilities ",
-                    l.jsx("small", { children: "tap to roll a check" }),
-                  ],
-                }),
-                l.jsx(CfPlates, { m }),
-                l.jsx(CfChecks, { m, c: n, heads: !0 }),
-                l.jsx("div", {
-                  className: "no-print cf-skhelp",
-                  children: l.jsx(yv, { d: m }),
-                }),
-              ],
-            }),
-            l.jsx(CfActs, { m, c: n, setPlay: j, casters: x, onEdit: d }),
-            l.jsx(CfSide, { m, c: n, setPlay: j, casters: x, setV }),
-          ],
-        }),
-      v === "spells" &&
-        sp &&
-        l.jsx("div", {
-          className: "cf-view cf-vspells",
-          children: l.jsxs("div", {
+  return cfH("nav", { className: "cf-dock no-print", "aria-label": "Parts of the sheet" }, ...cfDockTabs.slice(0, 2).map(tab), cfH("span", { className: "mid" }, l.jsx(CfDiceBtn, {})), ...cfDockTabs.slice(2).map(tab));
+}
+// Every spell: how casting works for this hero, the slots, and the full list.
+function CfAllSpells({ m, c: n, setPlay: j, casters: x, onEdit: d }) {
+  return l.jsxs("div", {
                   id: "sec-spells",
                   className: "box",
                   children: [
@@ -46693,17 +45453,106 @@ function Ow({
                         ],
                       }),
                   ],
-                }),
-        }),
-      v === "gear" &&
-        l.jsxs("div", {
-          className: "cf-view cf-vgear",
-          children: [
-            l.jsx(CfInventory, { c: n, d: m, update: o }),
-              l.jsxs("div", {
+                });
+}
+// The About page: features, training, notes, the party and the hero's story.
+function CfAbout({ m, c: n, update: o, sub, weapons: D, wide }) {
+  return l.jsxs("div", {
+    className: "cf-vstory",
+    children: [
+      l.jsx("div", { className: "cf-pghd", children: l.jsx("h2", { children: "About" }) }),
+      l.jsx("p", { className: "cf-aboutline", children: sub.join(", ") }),
+      l.jsx(CfJump, { groups: cfFeatGroups(m) }),
+      l.jsxs("div", {
+                id: "sec-features",
                 className: "box cf-t-features",
                 children: [
-                  l.jsx("h3", { children: "Proficiencies and languages" }),
+                  l.jsx("h3", {
+                    children: l.jsx($, {
+                      id: "features",
+                      children: "Features and traits",
+                    }),
+                  }),
+                  ...cfFeatGroups(m).map(([gid, gt, items]) =>
+                    l.jsxs(
+                      "div",
+                      {
+                        id: `sec-f-${gid}`,
+                        className: "cf-fgroup",
+                        children: [
+                          l.jsx("h4", { children: gt }),
+                  l.jsx("ul", {
+                    className: "features",
+                    children: items.map((g, T) =>
+                      l.jsxs(
+                        "li",
+                        {
+                          "data-find": `t:${g.name}`,
+                          children: [
+                            l.jsx("strong", { children: g.name }),
+                            g.detail &&
+                              l.jsxs("em", { children: [" (", g.detail, ")"] }),
+                            " ",
+                            l.jsxs("span", {
+                              className: "muted small",
+                              children: ["— ", g.source],
+                            }),
+                            " ",
+                            l.jsx(va, { page: g.page }),
+                            l.jsx("div", {
+                              className: "small",
+                              children: cfKey(g.summary),
+                            }),
+                            g.selections &&
+                              g.selections.length > 0 &&
+                              l.jsxs("div", {
+                                className: "small sel",
+                                children: ["Chosen: ", g.selections.join(", ")],
+                              }),
+                            g.srd &&
+                              l.jsx(CfSrdFeat, { k: g.srd, sel: g.selections }),
+                            g.cfId &&
+                              l.jsxs("div", {
+                                className: "cf-feat-btns no-print",
+                                children: [
+                                  l.jsx("button", {
+                                    type: "button",
+                                    className: "btn small",
+                                    onClick: () =>
+                                      window.dispatchEvent(
+                                        new CustomEvent("cf-feat-edit", {
+                                          detail: g.cfId,
+                                        }),
+                                      ),
+                                    children: "Edit",
+                                  }),
+                                  l.jsx("button", {
+                                    type: "button",
+                                    className: "btn small",
+                                    onClick: () => cfDelFeat(o, g.cfId, g.name),
+                                    children: "Remove",
+                                  }),
+                                ],
+                              }),
+                          ],
+                        },
+                        T,
+                      ),
+                    ),
+                  }),
+                        ],
+                      },
+                      gid,
+                    ),
+                  ),
+                  l.jsx(CfFeats, { c: n, update: o }),
+                ],
+              }),
+      l.jsxs("div", {
+                id: "sec-prof",
+                className: "box cf-t-features",
+                children: [
+                  l.jsx("h3", { children: "Training and Languages" }),
                   l.jsxs("p", {
                     className: "small",
                     children: [
@@ -46780,100 +45629,8 @@ function Ow({
                   }),
                 ],
               }),
-          ],
-        }),
-      (v === "story" || v === "features") &&
-        l.jsxs("div", {
-          className: `cf-view cf-vstory cf-vv-${v}`,
-          children: [
-              v === "features" && l.jsx(CfHeroCard, { c: n, update: o, sub }),
-              l.jsx(CfJump, { v, groups: cfFeatGroups(m) }),
-              v === "features" && l.jsxs("div", {
-                id: "sec-features",
-                className: "box cf-t-features",
-                children: [
-                  l.jsx("h3", {
-                    children: l.jsx($, {
-                      id: "features",
-                      children: "Features and traits",
-                    }),
-                  }),
-                  ...cfFeatGroups(m).map(([gid, gt, items]) =>
-                    l.jsxs(
-                      "div",
-                      {
-                        id: `sec-f-${gid}`,
-                        className: "cf-fgroup",
-                        children: [
-                          l.jsx("h4", { children: gt }),
-                  l.jsx("ul", {
-                    className: "features",
-                    children: items.map((g, T) =>
-                      l.jsxs(
-                        "li",
-                        {
-                          children: [
-                            l.jsx("strong", { children: g.name }),
-                            g.detail &&
-                              l.jsxs("em", { children: [" (", g.detail, ")"] }),
-                            " ",
-                            l.jsxs("span", {
-                              className: "muted small",
-                              children: ["— ", g.source],
-                            }),
-                            " ",
-                            l.jsx(va, { page: g.page }),
-                            l.jsx("div", {
-                              className: "small",
-                              children: g.summary,
-                            }),
-                            g.selections &&
-                              g.selections.length > 0 &&
-                              l.jsxs("div", {
-                                className: "small sel",
-                                children: ["Chosen: ", g.selections.join(", ")],
-                              }),
-                            g.srd &&
-                              l.jsx(CfSrdFeat, { k: g.srd, sel: g.selections }),
-                            g.cfId &&
-                              l.jsxs("div", {
-                                className: "cf-feat-btns no-print",
-                                children: [
-                                  l.jsx("button", {
-                                    type: "button",
-                                    className: "btn small",
-                                    onClick: () =>
-                                      window.dispatchEvent(
-                                        new CustomEvent("cf-feat-edit", {
-                                          detail: g.cfId,
-                                        }),
-                                      ),
-                                    children: "Edit",
-                                  }),
-                                  l.jsx("button", {
-                                    type: "button",
-                                    className: "btn small",
-                                    onClick: () => cfDelFeat(o, g.cfId, g.name),
-                                    children: "Remove",
-                                  }),
-                                ],
-                              }),
-                          ],
-                        },
-                        T,
-                      ),
-                    ),
-                  }),
-                        ],
-                      },
-                      gid,
-                    ),
-                  ),
-                  l.jsx(CfFeats, { c: n, update: o }),
-                ],
-              }),
-              l.jsxs("div", {
-                className: `sheet-story ${v === "features" ? "cf-story-tail" : ""}`,
+      l.jsxs("div", {
+                className: "sheet-story",
                 children: [
                   l.jsx(CfNotes, { c: n, update: o }),
                   l.jsx(CfParty, { c: n }),
@@ -46946,19 +45703,614 @@ function Ow({
                   }),
                 ],
               }),
-          ],
-        }),
-      l.jsx(CfViewTabs, { v, setV, sp, dock: !0 }),
-      l.jsxs("footer", {
-        className: "sheet-foot muted small",
-        children: [
-          l.jsx(CfSrdCredit, {}),
-          Object.keys(n.overrides).length > 0 &&
-            " ⚑ marks a manually overridden value.",
-        ],
-      }),
     ],
   });
+}
+// "Range 80/320" and the weapon's other notes, in words.
+function cfAtkMeta(a) {
+  const far = a.notes.map((t) => /^(?:Range|Thrown) (\d+)(?:\/(\d+))?/.exec(t)).find(Boolean),
+    reach = a.notes.some((t) => /reach/i.test(t)),
+    thrown = a.notes.some((t) => /^Thrown/i.test(t)),
+    where = far
+      ? `${thrown ? "Someone next to you, or thrown up" : "Up"} to ${far[1]} feet away${far[2] ? ` (${far[2]} with disadvantage)` : ""}`
+      : a.attack.note === "save DC"
+        ? ""
+        : reach
+          ? "Up to 10 feet away"
+          : "Someone next to you",
+    kind = (a.damage || "").replace(/^[\s\d+\-d]+/i, "").trim(),
+    rest = a.notes.filter((t) => !/^(Range|Thrown) \d/.test(t)).map((t) => (t === "Not proficient" ? "not trained: no proficiency bonus" : t.toLowerCase()));
+  return [where, [kind && `${kind} damage`, ...rest].filter(Boolean).join(", ")]
+    .filter(Boolean)
+    .map((t) => t.charAt(0).toUpperCase() + t.slice(1))
+    .join(". ");
+}
+// The skill to roll for an action that needs one.
+const cfActSkill = { Grapple: "athletics", Shove: "athletics", Hide: "stealth", Search: "perception" };
+// The Actions page: Move, Action, Bonus Action, Reaction, then what's left today.
+function CfActs({ m, c, setPlay, update, casters, onEdit, wide }) {
+  const play = c.play,
+    feats = cfActFeats(m),
+    roller = pr(),
+    [help, setHelp] = Z.useState(!1),
+    note = (t) => roller?.note(t),
+    fcards = (b) =>
+      feats
+        .filter((f) => f.bucket === b)
+        .map((f) =>
+          l.jsx(
+            CfCard,
+            {
+              title: f.name,
+              sub: f.sub,
+              meta: f.lines
+                ? f.lines.map((t, i) => {
+                    const at = i ? t.indexOf(":") + 1 : 0;
+                    return l.jsxs("div", { children: [at > 0 && l.jsx("b", { children: t.slice(0, at) }), cfKey(t.slice(at))] }, t);
+                  })
+                : f.meta,
+              kind: "feat",
+            },
+            f.key,
+          ),
+        ),
+    can = casters.filter((x) => m.spellcastings.some((s) => s.classId === x.classId)),
+    spellsIn = (b) => can.filter((x) => cfTurnSpells(x, b).length > 0),
+    spellLists = (b) =>
+      spellsIn(b).map((x, i, a) =>
+        cfH(
+          "div",
+          { key: x.classId, className: "cf-castwho" },
+          a.length > 1 && l.jsx("p", { className: "cf-castcls", children: `${x.className} spells` }),
+          l.jsx(Cw, { info: x, d: m, play, setPlay, onEdit, turn: b, heroId: c.id }),
+        ),
+      ),
+    meleeOA = m.attacks.find((a) => a.attack.note !== "save DC" && !a.notes.some((t) => /^Range /.test(t))),
+    dmgText = (a) => zy(a.damage.replace(/\s*[a-z][a-z ,]*$/i, "")) || a.damage,
+    nSpells = spellsIn("action").reduce((t, x) => t + cfTurnSpells(x, "action").length, 0),
+    pk = m.pact ? `Pact slots (level ${m.pact.level})` : "",
+    slotsAll = m.slots.reduce((a, b) => a + b, 0) + (m.pact?.slots ?? 0),
+    slotsLeft = wv(play, m).reduce((a, b) => a + b, 0) + (m.pact ? Rm(play, pk, m.pact.slots) : 0),
+    actFeats = [...fcards("action"), ...cfRaceSpellCards(m, play, setPlay, "action", note)],
+    actNames = [...feats.filter((f) => f.bucket === "action").map((f) => f.name), ...(m.raceSpells ?? []).filter((r) => kw(r.spell) === "action").map((r) => r.spell.name)],
+    onHit = fcards("hit"),
+    bonus = [...fcards("bonus"), ...cfRaceSpellCards(m, play, setPlay, "bonus", note)],
+    hasRes = m.resources.some((r) => !kv(r.name)),
+    hd = rc(play, m.level);
+  return cfH(
+    "div",
+    { id: "sec-combat", className: "cf-colact" },
+    cfH(
+      "div",
+      { className: "cf-pghd" },
+      l.jsx("h2", { children: "Actions" }),
+      l.jsx("button", { type: "button", className: "link no-print", "aria-expanded": help, onClick: () => setHelp(!help), children: "What Can I Do?" }),
+    ),
+    help && l.jsx(CfHowTo, { m, close: () => setHelp(!1) }),
+    l.jsx(CfAllyCards, { c, m, casters, setPlay }),
+    l.jsx(CfSheetCard, { cls: "act-move", title: "Move", hint: `up to ${m.speed.value} feet` }),
+    cfH(
+      CfSheetCard,
+      { cls: "act-action", title: "Action", hint: "pick one each turn" },
+      cfH(
+        CfFold,
+        { id: "attack", ic: "turn", title: "Attack", sub: `${m.attacks.length} way${m.attacks.length === 1 ? "" : "s"} to attack`, open0: wide },
+        m.attacksPerAction > 1 &&
+          l.jsxs("p", { className: "cf-xatk", children: [l.jsx("strong", { children: "Extra Attack:" }), " attack ", m.attacksPerAction, " times. Roll each one."] }),
+        cfH(
+          "ul",
+          { className: "cf-cards" },
+          ...m.attacks.map((a) =>
+            l.jsx(
+              CfCard,
+              {
+                title: a.name,
+                find: `a:${a.name}`,
+                meta: cfAtkMeta(a),
+                kind: "atk",
+                children: [
+                  a.attack.note === "save DC"
+                    ? l.jsx("span", { className: "cf-roll cf-flat", children: `DC ${a.attack.value}` }, "h")
+                    : l.jsx(CfHitBtn, { label: `${a.name} attack`, bonus: a.attack.value }, "h"),
+                  a.damageParts.length
+                    ? l.jsx(CfDmgBtn, { label: a.name, expr: a.damage, text: dmgText(a) }, "d")
+                    : l.jsx("span", { className: "cf-roll cf-flat", children: a.damage }, "d"),
+                ],
+              },
+              `atk-${a.name}`,
+            ),
+          ),
+        ),
+        onHit.length > 0 && l.jsx("p", { className: "cf-grphd", children: l.jsx("strong", { children: "When You Attack" }) }),
+        onHit.length > 0 && cfH("ul", { className: "cf-cards" }, ...onHit),
+        l.jsx("p", { className: "cf-atkhelp no-print", children: "Tap Hit to roll. If the total is at least the enemy’s Armor Class, tap the damage." }),
+      ),
+      nSpells > 0 &&
+        cfH(
+          CfFold,
+          {
+            id: "cast",
+            ic: "spells",
+            title: "Cast a Spell",
+            sub: `${nSpells} spell${nSpells === 1 ? "" : "s"}.${slotsAll ? ` ${slotsLeft} slot${slotsLeft === 1 ? "" : "s"} left today` : ""}`,
+          },
+          cfH("div", { className: "cf-cs" }, ...spellLists("action")),
+        ),
+      actFeats.length > 0 &&
+        cfH(CfFold, { id: "feature", ic: "star", title: "Use a Feature", sub: actNames.slice(0, 3).join(", ") + (actNames.length > 3 ? " and more" : "") }, cfH("ul", { className: "cf-cards" }, ...actFeats)),
+      cfH(
+        CfFold,
+        { id: "other", ic: "other", title: "Something Else", sub: "Dash, Dodge, Help and more" },
+        cfH(
+          "ul",
+          { className: "cf-cards cf-other" },
+          ...cfActions
+            .filter(([t]) => t !== "Attack" && t !== "Cast a Spell")
+            .map(([t, x]) => {
+              const k = cfActSkill[t];
+              return l.jsx(
+                CfCard,
+                { title: t, find: `o:${t}`, meta: x, children: k && l.jsx(CfRb, { label: `${t} (${Ie[k].name})`, bonus: m.skills[k].value, cls: "cf-roll", children: `${Ie[k].name} ${Pe(m.skills[k].value)}` }) },
+                t,
+              );
+            }),
+        ),
+      ),
+    ),
+    cfH(
+      CfSheetCard,
+      { cls: "act-bonus", title: "Bonus Action", hint: cfKey("as well as your Action") },
+      bonus.length > 0 && cfH("ul", { className: "cf-cards" }, ...bonus),
+      spellsIn("bonus").length > 0 && cfH("div", { className: "cf-cs flat" }, ...spellLists("bonus")),
+      !bonus.length &&
+        !spellsIn("bonus").length &&
+        l.jsx("p", { className: "cf-empty", children: `Nothing yet. ${c.name || "Your hero"} may learn one at a higher level.` }),
+    ),
+    cfH(
+      CfSheetCard,
+      { cls: "act-reaction", title: "Reaction", hint: "once a round, on anyone’s turn" },
+      cfH(
+        "ul",
+        { className: "cf-cards" },
+        l.jsx(
+          CfCard,
+          {
+            title: "Opportunity Attack",
+            meta: "If an enemy walks away from you: one melee attack",
+            kind: "re",
+            children: meleeOA && [
+              l.jsx(CfHitBtn, { label: `${meleeOA.name} opportunity attack`, bonus: meleeOA.attack.value }, "h"),
+              meleeOA.damageParts.length > 0 && l.jsx(CfDmgBtn, { label: meleeOA.name, expr: meleeOA.damage, text: dmgText(meleeOA) }, "d"),
+            ],
+          },
+          "oa",
+        ),
+        ...fcards("reaction"),
+        ...cfRaceSpellCards(m, play, setPlay, "reaction", note),
+      ),
+      spellsIn("reaction").length > 0 && cfH("div", { className: "cf-cs flat" }, ...spellLists("reaction")),
+    ),
+    cfH(
+      CfSheetCard,
+      { id: "sec-uses", cls: "cf-res", title: "Uses Left Today", hint: "tap one when you use it" },
+      cfH(
+        "div",
+        { className: "cf-pcbd" },
+        (m.slots.length > 0 || m.pact) && l.jsx(vw, { d: m, play, setPlay }),
+        m.ward && l.jsx(CfWard, { m, play, setPlay }),
+        hasRes && cfH("div", { className: "cf-uses" }, l.jsx(bw, { d: m, play, setPlay })),
+        cfH(
+          "p",
+          { className: "cf-hd", title: "Hit dice: spend them on a short rest to heal" },
+          l.jsx($, { id: "hitDice", mark: !1, children: "Hit Dice" }),
+          l.jsxs("span", { children: [m.hitDiceTypes.length > 1 ? m.hitDice : `d${m.L.cls?.hitDie ?? 8}`, ", ", hd, " left. They heal you on a short rest."] }),
+        ),
+      ),
+    ),
+    cfH(
+      CfSheetCard,
+      { id: "sec-cond", cls: "cf-condcard", title: "Conditions", hint: "your DM tells you when one starts or ends" },
+      cfH(
+        "div",
+        { className: "cf-pcbd" },
+        (m.spellcastings.length > 0 || play.concentration) &&
+          l.jsx("p", {
+            className: `cf-conc ${play.concentration ? "on" : ""}`,
+            children: play.concentration
+              ? l.jsxs(l.Fragment, {
+                  children: [
+                    l.jsx($, { id: "concentration", mark: !1, children: "Concentrating" }),
+                    " on ",
+                    l.jsx("strong", { children: play.concentration }),
+                    ". Taking damage means a CON save. ",
+                    l.jsx("button", { type: "button", className: "link", onClick: () => setPlay((q) => ({ ...q, concentration: null })), children: "End it" }),
+                  ],
+                })
+              : "Concentrating on: nothing",
+          }),
+        l.jsx(CfConditions, { play, setPlay }),
+        l.jsx(CfEffects, { play, setPlay }),
+      ),
+    ),
+    cfH(
+      CfSheetCard,
+      { id: "sec-rest", cls: "cf-restcard", title: "Rest and Level Up", hint: "between fights" },
+      cfH("div", { className: "cf-pcbd" }, l.jsx(CfPlayActs, { c }), l.jsx(CfXp, { c, update })),
+    ),
+    (m.spellcastings.length > 0 || m.cantrips.length > 0) &&
+      cfH(
+        "section",
+        { className: "cf-pc cf-allspells" },
+        cfH(CfFold, { id: "spells", ic: "features", title: "All Your Spells", sub: "Read them, or change which are ready" }, l.jsx(CfAllSpells, { m, c, setPlay, casters, onEdit })),
+      ),
+    (ia().notes || In().length > 0) &&
+      cfH(
+        CfSheetCard,
+        { cls: "table-rules no-print", title: "Your Table’s Rules" },
+        cfH(
+          "div",
+          { className: "cf-pcbd" },
+          ia().notes && l.jsx("p", { className: "prewrap", children: ia().notes }),
+          In().length > 0 && l.jsxs("p", { className: "small muted", children: ["House rules in use: ", In().join("; "), "."] }),
+        ),
+      ),
+  );
+}
+// "What Can I Do?": a turn and a roll, for someone who has never played.
+function CfHowTo({ m, close }) {
+  const li = (t, x) => cfH("li", { key: t }, l.jsx("strong", { children: t }), " ", cfKey(x));
+  return cfH(
+    CfSheetCard,
+    { cls: "cf-howto no-print", title: "What Can I Do?" },
+    cfH(
+      "div",
+      { className: "cf-pcbd" },
+      cfH(
+        "ul",
+        null,
+        li("On your turn,", "you can move and take one action. If you have a bonus action, you can use that too."),
+        li("Most rolls are a d20.", "Tap a number on this sheet and it rolls for you. Tell the DM the total. Higher is better."),
+        li("Trying something hard,", "like sneaking, climbing or persuading? The DM asks for a skill check: tap that skill’s number."),
+        li("Something bad coming at you,", "like a trap, poison or a spell? The DM asks for a saving throw: tap that one."),
+        li("Attacking?", "Tap Hit. If the total is at least the enemy’s Armor Class, you hit. Then tap the damage."),
+        li("Got hit?", "Tap Hurt and type the damage. At 0 hit points you fall unconscious."),
+        li("Resting", "brings back hit points and used-up features. A short rest is about an hour, a long rest is a night’s sleep."),
+      ),
+      l.jsxs("p", { className: "muted", children: ["Not sure what to roll? Say what your hero does, and the DM will tell you. ", l.jsx(va, { page: 7 })] }),
+      l.jsx(yv, { d: m }),
+      l.jsx("button", { type: "button", className: "btn", onClick: close, children: "Got It" }),
+    ),
+  );
+}
+// One collapsible spell category inside Cast a Spell.
+function CfSg({ id, title, who, list, open0, children }) {
+  const [op, setOp] = Z.useState(open0);
+  Z.useEffect(() => {
+    const f = (e) => list.some((s) => `s:${s.name}` === e.detail?.id) && setOp(!0);
+    cfWant && f({ detail: cfWant });
+    addEventListener("cf-find", f);
+    return () => removeEventListener("cf-find", f);
+  }, [list]);
+  return cfH(
+    "div",
+    { className: `cf-sg ${op ? "" : "shut"}`, "data-cat": id },
+    cfH(
+      "button",
+      {
+        type: "button",
+        className: "sh",
+        "aria-expanded": op,
+        onClick: () => setOp(!op),
+      },
+      l.jsx("span", { className: "t", children: title }),
+      l.jsx("span", { className: "n", children: list.length }),
+      l.jsx("span", {
+        className: "who",
+        children: op ? who : list.map((s) => s.name).join(", "),
+      }),
+      l.jsx("span", { className: "cf-chev", "aria-hidden": !0, children: l.jsx(CfIcon, { k: "down" }) }),
+    ),
+    op && l.jsx("ul", { className: "rows", children }),
+  );
+}
+// Short line under a spell in the Turn view.
+function cfSpellMeta(s) {
+  const first = (s.summary || "").split(/(?<=\.)\s/)[0];
+  return [
+    !s.level && "No slot needed",
+    s.upcast && `+${s.upcast} per higher slot`,
+    !s.upcast && !(!s.level && s.roll) && first.length <= 90 && first,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+// The character's name: shrinks to fit one line, then wraps.
+function CfName({ text }) {
+  const r = Z.useRef(null);
+  Z.useLayoutEffect(() => {
+    const el = r.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      el.classList.remove("wrap");
+      const max = parseFloat(getComputedStyle(el).fontSize) || 46;
+      let f = max;
+      while (el.scrollWidth > el.clientWidth + 1 && f > 26) {
+        f -= 2;
+        el.style.fontSize = f + "px";
+      }
+      el.scrollWidth > el.clientWidth + 1 && el.classList.add("wrap");
+    };
+    fit();
+    addEventListener("resize", fit);
+    return () => removeEventListener("resize", fit);
+  }, [text]);
+  return l.jsx("h1", { ref: r, className: "cf-name", children: text });
+}
+// Features, grouped by where they come from.
+function cfFeatGroups(m) {
+  const isFeat = (g) => g.cfId || / \(feat\)$/.test(g.name);
+  const groups = [
+    ["class", "Class Features", m.features.filter((g) => !isFeat(g))],
+    ["race", "Racial Traits", m.traits.filter((g) => !isFeat(g) && !/ background$/.test(g.source ?? ""))],
+    ["bg", "Background", m.traits.filter((g) => / background$/.test(g.source ?? ""))],
+    ["feats", "Feats", [...m.features, ...m.traits].filter(isFeat)],
+  ];
+  return groups.filter(([, , items]) => items.length);
+}
+function CfJump({ groups = [] }) {
+  const links = [
+    ...groups.map(([id, t]) => [`sec-f-${id}`, t, "f"]),
+    ["sec-notes", "Notes", "s"],
+    ...(cfCloud.configured() ? [["sec-party", "Party", "s"]] : []),
+    ["sec-story", "Personality", "s"],
+    ["sec-appear", "Appearance", "s"],
+    ["sec-back", "Backstory", "s"],
+  ];
+  return l.jsx("nav", {
+    className: "cf-jump no-print",
+    "aria-label": "Jump to section",
+    children: links.map(([id, t, kind]) =>
+      l.jsx(
+        "button",
+        {
+          type: "button",
+          className: `cf-jumpbtn cf-jump-${kind}`,
+          onClick: () => document.getElementById(id)?.scrollIntoView({ block: "start", behavior: "smooth" }),
+          children: t,
+        },
+        id,
+      ),
+    ),
+  });
+}
+// Play sheet portrait: tap it to upload a new one (stored and synced like the builder's).
+function CfPortrait({ c, update }) {
+  const [err, setErr] = Z.useState(""),
+    has = !!c.details.portrait,
+    pick = async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = "";
+      if (!f) return;
+      if (!/^image\//.test(f.type)) {
+        setErr("That file isn't a picture.");
+        return;
+      }
+      try {
+        const data = await Zj(f);
+        (update((T) => ({ details: { ...T.details, portrait: data } })), setErr(""));
+      } catch {
+        setErr("Couldn't read that picture. Try another one.");
+      }
+    };
+  return l.jsxs("label", {
+    className: `cf-portbtn no-print-hint ${has ? "" : "empty"}`,
+    title: has ? "Tap to change the portrait" : "Tap to add a portrait",
+    children: [
+      has
+        ? l.jsx("img", {
+            className: "sheet-portrait",
+            src: c.details.portrait,
+            alt: `Portrait of ${c.name || "your hero"}`,
+          })
+        : l.jsx("span", {
+            className: "sheet-portrait cf-noport",
+            "aria-hidden": !0,
+            children: (c.name || "?").trim().charAt(0).toUpperCase(),
+          }),
+      !has && l.jsx("span", { className: "cf-porthint", "aria-hidden": !0, children: "Add photo" }),
+      l.jsx("input", {
+        type: "file",
+        accept: "image/*",
+        className: "cf-portin",
+        "aria-label": has ? "Change portrait" : "Add a portrait",
+        onChange: pick,
+      }),
+      err && l.jsx("span", { className: "cf-porterr", role: "alert", children: err }),
+    ],
+  });
+}
+function Rw(n) {
+  return l.jsx(ow, { children: l.jsx(Ow, { ...n }) });
+}
+function Ow({
+  c: n,
+  update: o,
+  onEdit: u,
+  onExport: c,
+  onSpells: d,
+}) {
+  const m = Z.useMemo(() => hl(n), [n]),
+    [b, p] = Z.useState(null),
+    [y, N] = Z.useState(!1),
+    x = Z.useMemo(() => ai(n, m), [n, m]),
+    j = (g) => o((T) => ({ play: g(T.play) })),
+    C = Z.useMemo(() => Dm(n, m).filter((g) => g.severity === "error"), [n, m]),
+    { cls: A, bg: B } = m.L,
+    D = [...m.profs.weapons].map((g) =>
+      g === "simple"
+        ? "Simple weapons"
+        : g === "martial"
+          ? "Martial weapons"
+          : g.replace(/-/g, " "),
+    );
+  Z.useEffect(() => {
+    const f = (e) => {
+      const a = e.detail;
+      a === "short" || a === "long"
+        ? p(a)
+        : a === "level"
+          ? N(!0)
+          : a && a.xp
+            ? o((T) => cfXpAdd(T, a.xp, a.note))
+            : a === "export"
+            ? c()
+            : a === "insp" && j((T) => ({ ...T, inspiration: !T.inspiration }));
+    };
+    addEventListener("cf-act", f);
+    return () => removeEventListener("cf-act", f);
+  });
+  const wide = useWide(),
+    [pg0, setPg0] = Z.useState(() => {
+      try {
+        return localStorage.getItem("cfp.page") || "turn";
+      } catch {
+        return "turn";
+      }
+    }),
+    pg = ["turn", "gear", "about"].includes(pg0) ? pg0 : "turn",
+    right = Z.useRef(null),
+    setPg = (k) => {
+      setPg0(k);
+      right.current && (right.current.scrollTop = 0);
+      try {
+        localStorage.setItem("cfp.page", k);
+      } catch {}
+    },
+    show = (x) => {
+      const t = typeof x === "string" ? { id: x, pg: "turn" } : x;
+      (t.pg === "turn" || t.pg === "gear" || t.pg === "about") && setPg(t.pg);
+      cfShowAt(t);
+    },
+    cls = A ? `Level ${n.level} ${m.L.classes.length > 1 ? Us(m.L, !0) : A.name}` : "No class yet",
+    sub = [fr(m.L) || "No race", A ? Us(m.L, !0) + (m.L.classes.length > 1 ? ` · level ${n.level}` : "") : "No class", B?.name, n.details.alignment, n.player && `Player: ${n.player}`].filter(Boolean);
+  cfSetCtx(m, n);
+  const banner = (() => {
+      const q = C.filter((g) => g.message !== "Give your character a name.");
+      return q.length > 0
+        ? l.jsxs("p", {
+            className: "todo-banner no-print",
+            children: [
+              "This hero has ",
+              q.length,
+              " unfinished choice",
+              q.length > 1 ? "s" : "",
+              ". ",
+              l.jsx("button", { type: "button", className: "link", onClick: u, children: "Finish in the Builder" }),
+            ],
+          })
+        : !n.name &&
+            l.jsxs("p", {
+              className: "todo-banner no-print",
+              children: [
+                "Ready to play. This hero has no name yet. ",
+                l.jsx("button", {
+                  type: "button",
+                  className: "link",
+                  onClick: () => {
+                    location.hash = `#/build/${n.id}/details`;
+                  },
+                  children: "Give Them a Name",
+                }),
+              ],
+            });
+    })(),
+    ident = cfH(
+      "header",
+      { className: "cf-head" },
+      l.jsx(CfPortrait, { c: n, update: o }),
+      cfH(
+        "div",
+        { className: "sheet-title" },
+        l.jsx(CfName, { text: n.name || "Unnamed hero" }),
+        l.jsx("p", { className: "cf-sub", children: wide ? `${fr(m.L) || "No race yet"}, ${cls}` : cls }),
+      ),
+    ),
+    hp = cfH("div", { className: "cf-pin", ref: cfPinRef }, l.jsx(CfInitiative, { c: n, m }), l.jsx(CfHp, { m, play: n.play, setPlay: j, c: n, update: o })),
+    dying = Kn(n.play, m.maxHp.value) === 0 && l.jsx(CfDying, { play: n.play, setPlay: j, max: m.maxHp.value }),
+    find = l.jsx(CfSearch, { m, c: n, casters: x, go: show }),
+    actions = l.jsx(CfActs, { m, c: n, setPlay: j, update: o, casters: x, onEdit: d, wide }),
+    trained = [...Ft].some((k) => m.skills[k].level === "expert") ? "gold dot: you’re trained, ringed: extra good" : "gold dot: you’re trained",
+    stats = l.jsx(CfSheetCard, { cls: "cf-stats", title: "Stats", hint: "when no skill fits", children: l.jsx(CfPlates, { m }) }),
+    saves = l.jsx(CfSheetCard, { cls: "cf-savesc", title: "Saving Throws", hint: "to resist or dodge", children: l.jsx(CfSaves, { m, wide }) }),
+    skills = l.jsx(CfSheetCard, { id: "sec-skills", cls: "cf-skillsc", title: "Skills", hint: trained, children: l.jsx(CfSkills, { m, c: n }) }),
+    gear = cfH("div", { className: "cf-vgear" }, l.jsx(CfInventory, { c: n, d: m, update: o })),
+    about = l.jsx(CfAbout, { m, c: n, update: o, sub, weapons: D, wide }),
+    foot = l.jsxs("footer", {
+      className: "sheet-foot muted small",
+      children: [l.jsx(CfSrdCredit, {}), Object.keys(n.overrides).length > 0 && " ⚑ marks a manually overridden value."],
+    }),
+    dlg = [
+      y && l.jsx(ww, { c: n, update: o, onClose: () => N(!1) }, "lv"),
+      b && l.jsx(xw, { kind: b, d: m, play: n.play, setPlay: j, onClose: () => p(null) }, "rest"),
+    ],
+    root = (k, ...kids) => cfH("article", { className: `sheet cf-play ${k}`, "aria-label": `Character sheet for ${n.name || "unnamed character"}` }, ...dlg, ...kids);
+  if (wide)
+    return root(
+      "cf-wide",
+      find,
+      banner,
+      cfH(
+        "div",
+        { className: "cf-binder" },
+        ["tl", "tr", "br", "bl"].map((k) => l.jsx("i", { className: `cf-cnr ${k}`, "aria-hidden": !0 }, k)),
+        cfH(
+          "nav",
+          { className: "cf-vbar no-print", "aria-label": "Pages" },
+          ...[
+            ["turn", "Actions", "turn"],
+            ["gear", "Gear", "gear"],
+            ["about", "About", "features"],
+          ].map(([k, t, ic]) =>
+            cfH("button", { key: k, type: "button", className: `cf-sidetab ${pg === k ? "on" : ""}`, "aria-current": pg === k ? "page" : void 0, onClick: () => setPg(k) }, l.jsx(CfIcon, { k: ic }), l.jsx("span", { children: t })),
+          ),
+          l.jsx(CfDiceBtn, { cls: "cf-sidetab" }),
+        ),
+        cfH(
+          "div",
+          { className: "cf-page l" },
+          ident,
+          hp,
+          dying,
+          l.jsx(CfNow, { c: n, m, show }),
+          l.jsx(CfVit, { m, c: n }),
+          l.jsx(CfTableBar, { c: n }),
+          cfH("div", { className: "cf-two" }, stats, saves, cfSaveNotes(m).length > 0 && l.jsx("p", { className: "cf-note2", children: cfSaveNotes(m).join(" ") })),
+          skills,
+        ),
+        cfH("div", { className: "cf-spine", "aria-hidden": !0 }, l.jsx("i", {}), l.jsx("b", {}), l.jsx("b", {}), l.jsx("b", {})),
+        cfH("div", { className: "cf-page r" }, cfH("div", { className: "cf-scroll", ref: right, tabIndex: 0, role: "region", "aria-label": { turn: "Actions", gear: "Gear", about: "About" }[pg] }, pg === "turn" ? actions : pg === "gear" ? gear : about)),
+      ),
+      foot,
+    );
+  return root(
+    "cf-long",
+    cfH("div", { className: "cf-lead" }, ident),
+    hp,
+    cfH("div", { className: "cf-lead2" }, dying, l.jsx(CfVit, { m, c: n }), l.jsx(CfNow, { c: n, m, show })),
+    cfH(
+      "div",
+      { className: "cf-body" },
+      banner,
+      l.jsx(CfTableBar, { c: n }),
+      find,
+      cfH("div", { id: "pg-turn", className: "cf-part" }, actions),
+      cfH("div", { id: "pg-skills", className: "cf-part" }, stats, saves, skills),
+      cfH("div", { id: "pg-gear", className: "cf-part" }, gear),
+      cfH("div", { id: "pg-about", className: "cf-part cf-last" }, about, foot),
+    ),
+    l.jsx(CfDock, {}),
+  );
 }
 function Hw() {
   const [n, o] = w0(),
@@ -47086,7 +46438,7 @@ function Hw() {
                     onImport: B,
                   })),
     l.jsxs("div", {
-      className: "app",
+      className: `app cf-at-${j ? y : y || "home"}`,
       children: [
         l.jsx("a", {
           className: "skip",
@@ -47094,7 +46446,7 @@ function Hw() {
           children: "Skip to content",
         }),
         l.jsxs("header", {
-          className: `topbar no-print ${j ? "in-char" : ""}`,
+          className: `topbar no-print ${j ? "in-char" : ""} ${j && y === "sheet" ? "on-sheet" : ""}`,
           children: [
             l.jsxs("button", {
               type: "button",
@@ -47105,15 +46457,21 @@ function Hw() {
                 l.jsx("span", {
                   className: "brand-mark",
                   "aria-hidden": !0,
-                  children: "⚒",
+                  children: cfH(
+                    "svg",
+                    { viewBox: "0 0 34 24", width: 34, height: 24, fill: "none", strokeWidth: 3.4 },
+                    l.jsx("circle", { cx: 12, cy: 12, r: 9, stroke: "#8fb0f0" }),
+                    l.jsx("path", { d: "M22 3a9 9 0 1 1-6.500 15.200M15.500 5.800A9 9 0 0 1 22 3", stroke: "#d3ad63" }),
+                  ),
                 }),
                 l.jsx("span", {
                   className: "cf-brand-txt",
-                  children: " Herobinder",
+                  children: "Herobinder",
                 }),
               ],
             }),
             j &&
+              y !== "sheet" &&
               l.jsxs("span", {
                 className: "crumb",
                 children: ["/ ", j.name || "Unnamed hero"],
@@ -47121,9 +46479,10 @@ function Hw() {
             l.jsxs("div", {
               className: "topbar-right",
               children: [
-                j && y === "sheet" && l.jsx(CfSheetBar, { c: j }),
+                y !== "" && l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p(""), children: "My Heroes" }),
+                l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p("rules"), children: "Rules" }),
                 j &&
-                  (y === "sheet" || y === "build" || y === "print") &&
+                  (y === "build" || y === "print") &&
                   l.jsxs("div", {
                     className: "seg small mode-switch",
                     role: "radiogroup",
@@ -47136,7 +46495,7 @@ function Hw() {
                         className: y === "build" ? "on" : "",
                         onClick: () => p(`build/${j.id}/review`),
                         title: "Create the character and level up",
-                        children: "✎ Build",
+                        children: "Build",
                       }),
                       l.jsx("button", {
                         type: "button",
@@ -47145,7 +46504,7 @@ function Hw() {
                         className: y === "sheet" ? "on" : "",
                         onClick: () => p(`sheet/${j.id}`),
                         title: "Use at the table: HP, rolls, spells, rests",
-                        children: "▶ Play",
+                        children: "Play",
                       }),
                       l.jsxs("button", {
                         type: "button",
@@ -47155,19 +46514,15 @@ function Hw() {
                         onClick: () => p(`print/${j.id}`),
                         title: "Printable paper sheet, or save as PDF",
                         "aria-label": "Print",
-                        children: [
-                          "🖨",
-                          l.jsx("span", {
-                            className: "lbl",
-                            children: " Print",
-                          }),
-                        ],
+                        children: "Print",
                       }),
                     ],
                   }),
                 l.jsx(CfProfileBtn, { on: y === "profiles", go: p }),
                 l.jsx(CfPartyToasts, {}),
-                l.jsx(CfSettings, {
+                l.jsx(CfMenu, {
+                  c: j,
+                  page: y || "home",
                   go: p,
                   rules: n,
                   mode: y === "build" ? h : null,
@@ -47287,14 +46642,14 @@ const cfOptText = (d, choice, id) => {
 function CfSrdParas({ p }) {
   return p.map((x, i) =>
     typeof x === "string"
-      ? l.jsx("p", { children: x }, i)
+      ? l.jsx("p", { children: cfKey(x) }, i)
       : Array.isArray(x)
         ? l.jsxs(
             "p",
             {
               children: [
                 l.jsx("b", { children: l.jsx("i", { children: x[0] }) }),
-                x[1] ? ` ${x[1]}` : "",
+                x[1] ? [" ", l.jsx(Z.Fragment, { children: cfKey(x[1]) }, 1)] : "",
               ],
             },
             i,

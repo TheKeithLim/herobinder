@@ -18,7 +18,7 @@ async function patchHero(page, id, patch) {
 }
 
 async function levelUp(page) {
-  await page.getByRole("button", { name: /Level up/ }).first().click();
+  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
   await page.locator(".modal .btn.primary", { hasText: /^Level up:/ }).click();
 }
 
@@ -26,7 +26,7 @@ test.use({ viewport: { width: 1280, height: 900 } });
 
 test("levelling up a wizard goes on to Choose spells", async ({ page }) => {
   const errors = trackErrors(page);
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/sheet/${id}`);
   await levelUp(page);
   const modal = page.locator(".modal");
@@ -39,7 +39,7 @@ test("levelling up a wizard goes on to Choose spells", async ({ page }) => {
 });
 
 test("a level with nothing new to pick just says Done", async ({ page }) => {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
   await levelUp(page);
   const modal = page.locator(".modal");
@@ -48,7 +48,7 @@ test("a level with nothing new to pick just says Done", async ({ page }) => {
 });
 
 test("taking Pact of the Tome while levelling up leads to the new cantrips", async ({ page }) => {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await patchHero(page, id, { classId: "warlock", subclassId: "fiend", level: 2 });
   await go(page, `#/sheet/${id}`);
   await levelUp(page);
@@ -60,7 +60,7 @@ test("taking Pact of the Tome while levelling up leads to the new cantrips", asy
 });
 
 test("builder: picking Pact of the Tome on the Class step offers Choose spells", async ({ page }) => {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await patchHero(page, id, { classId: "warlock", subclassId: "fiend", level: 3 });
   await go(page, `#/build/${id}/class`);
   await expect(page.locator(".cf-newpicks")).toHaveCount(0);
@@ -72,7 +72,7 @@ test("builder: picking Pact of the Tome on the Class step offers Choose spells",
 });
 
 test("a feat's own skill picks stay in place: no banner, no detour", async ({ page }) => {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await patchHero(page, id, { level: 3 });
   await go(page, `#/sheet/${id}`);
   await levelUp(page);

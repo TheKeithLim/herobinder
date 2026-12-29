@@ -21,11 +21,12 @@ Herobinder is ready" with a Reload button.
 | `index.html` | The page shell: meta tags, font preloads, and the three files below. |
 | `app.js` | The app (React and all app code). |
 | `app.css` | All styles. Later rules override earlier ones, so fixes are appended near the end. |
-| `boot.js` | Runs before the app: parchment texture, theme colour, offline cache registration and the update prompt. |
+| `boot.js` | Runs before the app: parchment texture for the printed sheet, theme colour, offline cache registration and the update prompt. |
 | `cloud-config.js` | Online profile settings: the Supabase project URL and public key. Empty means sync is off. |
 | `supabase/schema.sql` | The online profiles database: run it in the Supabase SQL editor. |
 | `sw.js` | Offline cache. Its `FILES` list must name every file the app needs. |
-| `fonts/` | Barlow Semi Condensed (interface and numbers) and Spectral (headings and prose) for the app; Alegreya and Source Sans 3 for the paper sheet. All under the SIL Open Font License 1.1; each family's licence and copyright notice is in `fonts/OFL-*.txt`. |
+| `img/` | The oak table, leather, paper, brass and wax, and the four paintings on the home page. |
+| `fonts/` | Barlow Semi Condensed (interface and numbers), Spectral (headings and prose) and Grenze Gotisch (the name in the header) for the app; Alegreya and Source Sans 3 for the paper sheet. All under the SIL Open Font License 1.1; each family's licence and copyright notice is in `fonts/OFL-*.txt`. |
 | `manifest.webmanifest`, `icon-*.png` | Home-screen install. |
 
 `app.js` and `app.css` were split out of a single minified `index.html` and
@@ -250,3 +251,10 @@ in the dashboard (heroes keep working on each device meanwhile).
 This work includes material taken from the System Reference Document 5.1 ("SRD 5.1") by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 
 That material is in `srd.json`: full text for spells, features, traits and conditions. The one-line summaries in `app.js` and the descriptions in `own-text.json` (what the SRD doesn't cover) are the app's own words. Page numbers ("PHB 58") point to the Player's Handbook (2014) and don't come from the SRD.
+
+The paintings of the ready-made heroes are details of works in the public domain:
+
+- The Fighter: *Chivalry*, Frank Dicksee, 1885
+- The Cleric: *Joan of Arc*, John Everett Millais, 1865
+- The Rogue: *Saint Francis in Meditation*, Francisco de Zurbarán, 1630s
+- The Wizard: *The Alchemist*, Joseph Wright of Derby, 1771

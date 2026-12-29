@@ -24,7 +24,7 @@ async function begin(browser, first = "Brann") {
   const a = await device(browser);
   await useProfile(a, who);
   await a.goto("./");
-  await a.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await a.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await a.waitForURL(/#\/build\//);
   const id = (await storage(a, CHARS))[0].id;
   await edit(a, id, first);
@@ -78,7 +78,7 @@ test("a hero that's new online, and several lost answers in a row", async ({ bro
   await useProfile(a, who);
   await a.goto("./");
   let lost = await loseAnswer(a);
-  await a.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await a.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await a.waitForURL(/#\/build\//);
   const id = (await storage(a, CHARS))[0].id;
   await poll(() => lost.n).toBe(1);

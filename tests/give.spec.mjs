@@ -57,7 +57,7 @@ async function heroOn(browser, opts = PC) {
     page = await device(browser, opts);
   await useProfile(page, name);
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
   const h = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${h}/details`);
