@@ -33008,6 +33008,9 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
     answers = (pg) => l.jsx(CfAnswers, { c, m, issues, page: pg, reached, onGo: () => setWent({ step: "", n: went.n }) }),
     whole = !reached && !done && l.jsx("a", { className: "link", href: `#/build/${c.id}/review`, children: "See the Whole Hero" }),
     next = () => {
+      // Rolls typed but not placed yet: place them, and stay to show the result.
+      const mine = document.querySelector(".cf-mine");
+      if (mine && [...mine.querySelectorAll("input")].some((x) => x.value)) return mine.requestSubmit();
       if (page === "details" && !c.name.trim()) return (setMsg("Give your hero a name first."), document.getElementById("cf-name")?.focus());
       goto({ step: reached && page !== "details" ? CF_Q[at + 1] : "review" });
     },

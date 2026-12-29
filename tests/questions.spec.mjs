@@ -456,6 +456,28 @@ test.describe("Type My Own Rolls", () => {
     expect(errors).toEqual([]);
   });
 
+  test("Next places rolls that were typed but not placed, and an empty form doesn't hold it up", async ({ page }) => {
+    await toStats(page, "Fighter");
+    await page.getByRole("button", { name: "Type My Own Rolls" }).click();
+    await page.getByLabel("Roll 1", { exact: true }).fill("17");
+    await next(page);
+    await expect(page.getByRole("alert")).toHaveText("Type six whole numbers from 3 to 18.");
+    for (const [i, v] of MINE.entries()) await page.getByLabel(`Roll ${i + 1}`, { exact: true }).fill(String(v));
+    await next(page);
+    await expect(page.getByText("You rolled 17, 14, 14, 11, 9, 6.")).toBeVisible();
+    await expect(page.locator(".cf-qtop")).toContainText("Question 4 of 7");
+    expect((await hero(page)).base.str).toBe(17);
+    await next(page);
+    await expect(page.locator(".cf-qtop")).toContainText("Question 5 of 7");
+    await page.getByRole("button", { name: "Back" }).click();
+    await page.getByRole("button", { name: "Roll Again" }).waitFor();
+    await page.getByRole("button", { name: "Use the Usual Numbers" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Change It" }).click();
+    await page.getByRole("button", { name: "Type My Own Rolls" }).click();
+    await next(page);
+    await expect(page.locator(".cf-qtop")).toContainText("Question 5 of 7");
+  });
+
   test("only takes six totals from 3 to 18", async ({ page }) => {
     await toStats(page, "Fighter");
     const before = (await hero(page)).base;
