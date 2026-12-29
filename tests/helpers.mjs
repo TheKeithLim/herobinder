@@ -122,3 +122,10 @@ export async function readAll(page, name) {
   await page.getByRole("button", { name: `Read Everything: ${name}`, exact: true }).click();
   return page.getByRole("group", { name, exact: true }).first();
 }
+
+/** Open the Level Up window at the choice of class; a hero without enough XP confirms first. */
+export async function openLevelUp(page) {
+  await page.locator(".cf-lvup").click();
+  const early = page.getByRole("button", { name: "Level Up Anyway" });
+  if (await early.count()) await early.click();
+}

@@ -648,11 +648,16 @@ textarea {
 }
 .tip {
   display: none;
-  position: absolute;
-  z-index: 40;
-  left: 50%;
-  top: calc(100% + 6px);
-  transform: translate(-50%);
+  position: fixed; /* cfTipPlace sets left and top */
+  z-index: 95;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  overflow: auto;
+  white-space: normal;
+  text-shadow: none;
   min-width: 220px;
   max-width: 300px;
   background: var(--ink);
@@ -663,9 +668,15 @@ textarea {
   text-align: left;
   box-shadow: 0 6px 20px #00000040;
 }
-.val:hover .tip,
-.val:focus-within .tip {
+.tip:popover-open {
   display: block;
+}
+/* A browser without popovers. */
+@supports not selector(:popover-open) {
+  .val:hover .tip,
+  .val:focus-within .tip {
+    display: block;
+  }
 }
 .tip {
   color: #fff;
@@ -1875,10 +1886,6 @@ textarea {
   }
   .sheet-story .wide {
     grid-column: auto;
-  }
-  .tip {
-    left: 0;
-    transform: none;
   }
 }
 @media (max-width: 420px) {
@@ -4183,24 +4190,13 @@ html[data-theme="light"] body:has(.sheet) {
 /* Quick HP steps: small chips under Amount / Damage / Heal. */
 @media (max-width: 720px) {
   /* Phone Home shows the name next to the ⚒. */
-  /* Tooltips become a panel above the bottom bars, so they can't run off the
-     side of the screen. */
+  /* Tooltips become a panel above the bottom bars. */
   .tip {
-    position: fixed;
-    left: 8px !important;
+    left: 8px;
     right: 8px;
-    top: auto;
     bottom: calc(118px + env(safe-area-inset-bottom));
-    min-width: 0;
     max-width: none;
-    margin-left: 0 !important;
-    transform: none;
-    z-index: 95;
-  }
-  /* Only a tap (focus) opens it: a phone's hover comes first and would put the
-     panel under the finger. */
-  .val:hover:not(:focus-within) .tip {
-    display: none;
+    max-height: calc(100vh - 140px);
   }
 }
 @media screen {
@@ -6196,16 +6192,15 @@ html:root .cf-play .cf-onway ul {
 
 /* XP: a slim row under the hero's name. Ready to level = the --ok green. */
 html:root .cf-play .cf-xp-form { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
-html:root .cf-play .cf-xp-form input { min-width: 0; min-height: 34px; }
+html:root .cf-play .cf-xp-form :is(input, button) { min-width: 0; min-height: 44px; }
 html:root .cf-play .cf-xp-form input:first-child { width: 6rem; }
 html:root .cf-play .cf-xp-form input:nth-child(2) { flex: 1 1 8rem; max-width: 24rem; }
 html:root .cf-play .cf-xp-form p { flex-basis: 100%; margin: 0; }
 html:root .cf-play .cf-xp-log { list-style: none; margin: 0.4rem 0 0; padding: 0; max-height: 11rem; overflow-y: auto; }
-html:root .cf-play .cf-xp-log li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.15rem 0; }
+html:root .cf-play .cf-xp-log li { display: flex; gap: 0.6rem; align-items: center; min-height: 44px; } html:root .cf-play .cf-xp-log .link { min-height: 44px; padding: 0 8px; }
 html:root .cf-play .cf-xp-log b { min-width: 4rem; }
 html:root .cf-play .cf-xp-log li > span:nth-child(2) { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
 html:root .cf-play .cf-xp-log .muted { white-space: nowrap; }
-html:root .cf-lvl.ready { outline: 2px solid var(--ok); outline-offset: 1px; font-weight: 700; }
 .row-fields .cf-xp-now input { width: 8rem; }
 .row-fields .cf-xp-help { flex-basis: 100%; margin: 0; }
 
@@ -6594,8 +6589,6 @@ html:root .cf-sr .nm .term-btn { font: inherit; }
 .cf-xatk { color: var(--ink); }
 .cf-hd { display: flex; gap: 8px; flex-wrap: wrap; color: var(--muted); } .cf-hd .term-btn { font-weight: 700; color: var(--ink); }
 .cf-conc { margin: 0; color: var(--muted); } .cf-conc.on { color: var(--ink); padding: 8px 12px; border-left: 4px solid var(--azure); background: var(--accent-soft); }
-.cf-pacts { display: flex; gap: 10px; flex-wrap: wrap; } html:root .cf-pacts .on { border-color: #4b310c; background: var(--brass-metal); background-color: #c39545; color: #2a1903; }
-html:root .cf-pacts .cf-lvl.ready { --e: #0c3027; border-color: var(--e); color: #fff; background: linear-gradient(#2f7d66, #1d5a48 45%, #13433a); background-color: #1d5a48; }
 .cf-xp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .cf-xp-to { color: var(--muted); }
 .cf-xp-bar { flex: 1 1 80px; height: 10px; border-radius: 9px; background: var(--group); box-shadow: inset 0 1px 3px rgba(60, 40, 10, 0.5); overflow: hidden; } .cf-xp-bar i { display: block; height: 100%; background: linear-gradient(#f0cf82, #b98a3c); }
 .cf-xp.ready .cf-xp-to { color: var(--vert); font-weight: 700; }
@@ -6611,7 +6604,7 @@ html:root .cf-magic .slot-head :is(strong, .term-btn) { font: 700 1.0625rem var(
 html:root .cf-magic .slot-level { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 40px; padding: 0; border-radius: 0; background: none; font-size: 1rem; } .cf-magic .slot-name { flex: 0 0 4.4em; } .cf-magic .slot-status { margin-left: auto; }
 .cf-say2 { color: var(--muted); line-height: 1.4; } .cf-over { color: var(--gules); font-weight: 600; }
 html:root .cf-play h4.cf-grphd { font: 700 1.0625rem var(--sans); color: var(--ink); } .cf-grphd > span:not([class]) { margin-left: 8px; font-weight: 500; color: var(--ink-soft); }
-.cf-sr .meta strong { color: var(--gules); } .cf-sr .meta strong.heal { color: var(--vert); } /* The arrow has the full text here. */ html:root #sec-spells .spell-link { display: none; } .cf-spells .cf-sr .do { flex-wrap: nowrap; } .cf-spells .cf-sr.choosing .do { flex-wrap: wrap; } .cf-spells .cf-srd-row { flex: 1 1 100%; }
+.cf-sr .meta strong { color: var(--gules); } .cf-sr .meta strong.heal { color: var(--vert); } .cf-spells .cf-sr .do { flex-wrap: nowrap; } .cf-spells .cf-sr.choosing .do { flex-wrap: wrap; } .cf-spells .cf-srd-row { flex: 1 1 100%; }
 
 /* Rows of numbers: stats, saving throws, skills */
 .cf-rows { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 0; padding: 0 14px 4px; list-style: none; background: var(--argent); }
@@ -6734,7 +6727,7 @@ html:root .cf-wide .sheet-foot { max-width: 1100px; margin: 34px auto 0; color: 
 .cf-long .sheet-portrait { width: 62px; height: 62px; } html:root .cf-long .cf-name { font-size: 1.6rem; } .cf-long .cf-head .cf-sub { color: #e4d3b4; font-size: 1rem; margin: 0; }
 .cf-long .cf-pin { position: sticky; top: 0; z-index: 50; padding-top: 9px; padding-bottom: 9px; } .cf-long .hp-now .of { font-size: 1.0625rem; } .cf-long .cf-hp .big-text { color: #fff; }
 .cf-long .cf-lead2 { position: relative; padding-top: 4px; padding-bottom: 18px; box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.6), 0 2px 0 #1a0906, 0 8px 14px rgba(0, 0, 0, 0.6); } .cf-long .cf-lead2::after { content: ""; position: absolute; left: 0; right: 0; bottom: 7px; border-bottom: 2px dashed rgba(224, 178, 98, 0.75); }
-.cf-long .cf-vit { display: flex; gap: 4px 22px; flex-wrap: wrap; color: #e4d3b4; font-size: 1.0625rem; } .cf-long .cf-vit .vt { display: flex; align-items: center; gap: 6px; min-height: 34px; } .cf-long .cf-vit .vt > span:first-child .term-btn { color: #e4d3b4; }
+.cf-long .cf-vit { display: flex; gap: 0 18px; flex-wrap: wrap; color: #e4d3b4; font-size: 1.0625rem; } .cf-long .cf-vit .vt { display: flex; align-items: center; gap: 6px; min-height: 44px; } .cf-long .cf-vit .vt > span:first-child .term-btn { color: #e4d3b4; }
 html:root .cf-long .cf-vit .val-btn, .cf-long .cf-initb, .cf-long .cf-vit em { font: 700 1.0625rem var(--sans); color: #fff; } .cf-long .cf-now .link { color: #efcf8b; }
 .cf-long .cf-body { max-width: 692px; margin: 0 auto; padding: 14px 14px 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 17px; }
 .cf-part { display: flex; flex-direction: column; gap: 17px; } .cf-long .cf-colact, .cf-long .cf-vstory, .cf-long .cf-vgear, .cf-long .sheet-story { gap: 17px; }
@@ -6975,14 +6968,24 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
 @media (min-width: 1000px) and (max-width: 1560px) { .cf-wide .cf-find { left: 237px; width: min(400px, calc(100% - 830px)); transform: none; } }
 @media (min-width: 1000px) and (max-width: 1180px) { .cf-wide .cf-find { left: 229px; width: min(400px, calc(100% - 710px)); } }
 
-.cf-pacts { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 10px; }
+/* The top of the play sheet: XP and Level Up by the hero's level, Inspiration and Rest under the numbers */
+.cf-lvline { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font: 500 1rem/1.3 var(--sans); color: var(--muted); white-space: nowrap; }
+/* The button is 44px high for the finger; what you see of it is lower. */
+.cf-lvup { min-height: 44px; margin: -8px 0; padding: 0; border: 0; background: none; font: 600 1rem/1.3 var(--sans); color: var(--azure); cursor: pointer; } .cf-lvup span { text-decoration: underline; text-underline-offset: 3px; }
+.cf-lvup.ready { margin: -4px 0; } .cf-lvup.ready span { display: block; padding: 4px 14px; border: 1px solid #0c3027; border-radius: 5px; color: #fff; font-weight: 700; text-decoration: none; background: linear-gradient(#2f7d66, #1d5a48 45%, #13433a); background-color: #1d5a48; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 2px 0 #0c3027; }
+#sec-level, #sec-insp, #sec-rest { scroll-margin-top: calc(var(--cf-pin-h, 0px) + 100px); }
+.cf-long .cf-lvline { margin-right: -74px; color: #d9c3a4; } .cf-long .cf-lvup { color: #efcf8b; }
+
+.cf-pacts { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .cf-long .cf-pacts { margin: 4px 0 6px; }
 .cf-insp { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: 500 1.0625rem var(--sans); text-align: left; cursor: pointer; }
-.cf-insp i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: rgba(90, 64, 24, 0.55); background: rgba(120, 92, 44, 0.12); box-shadow: inset 0 2px 4px rgba(60, 40, 10, 0.45), 0 1px 0 #fff; }
-.cf-insp small { font: inherit; color: var(--muted); }
-html:root .cf-pacts .cf-insp.on { background: none; color: inherit; } .cf-insp.on i { color: #2a1903; background: var(--brass-metal); background-color: #c39545; box-shadow: inset 0 1px 2px #fff6d8, 0 2px 0 #4b310c, 0 0 14px rgba(255, 205, 110, 0.75); } .cf-insp.on svg { fill: #fff1c4; }
-html:root .cf-pacts .cf-rest .btn { margin: 0; min-height: 46px; padding: 0 18px; } .cf-rest .in { display: flex; align-items: center; gap: 7px; font: 700 1.0625rem var(--sans); } .cf-rest .in svg { font-size: 18px; color: #7a5316; }
-.cf-lvline { margin: 0; display: flex; align-items: center; gap: 12px; font: 500 1rem/1.3 var(--sans); color: var(--muted); }
-html:root .cf-lvline .link { font: 600 1rem/1.3 var(--sans); padding: 5px 0; margin: -3px 0; } html:root .cf-lvline .ready { padding: 4px 14px; border: 1px solid #0c3027; border-radius: 5px; color: #fff; font: 700 1rem/1.3 var(--sans); background: linear-gradient(#2f7d66, #1d5a48 45%, #13433a); box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 2px 0 #0c3027; cursor: pointer; }
-.cf-long .cf-insp i { color: rgba(240, 215, 170, 0.6); background: rgba(0, 0, 0, 0.3); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 205, 170, 0.25); } .cf-long .cf-insp.on i { color: #2a1903; background: var(--brass-metal); background-color: #c39545; box-shadow: inset 0 1px 2px #fff6d8, 0 2px 0 #1a0906, 0 0 14px rgba(255, 205, 110, 0.6); }
-.cf-long .cf-insp small, .cf-long .cf-lvline { color: #d9c3a4; } html:root .cf-long .cf-lvline .link { color: #efcf8b; } .cf-long .cf-pacts { margin: 4px 0 6px; } .cf-long .cf-rest .btn { text-shadow: none; }
-.cf-lvline > * { white-space: nowrap; } @media (max-width: 345px) { .cf-lvline { gap: 8px; font-size: 0.94rem; } html:root .cf-lvline .link { font-size: 0.94rem; } .cf-insp small { display: block; } }
+.cf-insp i { --cut: rgba(60, 40, 10, 0.45); --rim: rgba(255, 255, 255, 0.2); flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: var(--muted); background: rgba(120, 92, 44, 0.12); box-shadow: inset 0 2px 4px var(--cut), 0 1px 0 var(--rim); }
+.cf-long .cf-insp i { --cut: rgba(0, 0, 0, 0.7); --rim: rgba(255, 205, 170, 0.25); color: rgba(240, 215, 170, 0.6); background: rgba(0, 0, 0, 0.3); }
+html:root .cf-insp.on i { color: #2a1903; background: var(--brass-metal); background-color: #c39545; box-shadow: inset 0 1px 2px #fff6d8, 0 2px 0 #4b310c, 0 0 14px rgba(255, 205, 110, 0.75); } .cf-insp.on svg { fill: #fff1c4; }
+.cf-insp small { font: inherit; color: var(--muted); } .cf-long .cf-insp small { color: #d9c3a4; }
+.cf-inspd .cf-drop-menu { width: min(300px, calc(100vw - 28px)); box-sizing: border-box; padding: 14px; } .cf-inspd .cf-drop-menu p { margin: 0 0 12px; font: 500 1.0625rem/1.4 var(--sans); } html:root .cf-inspd .cf-drop-menu .btn { width: 100%; margin: 0 0 8px; } html:root .cf-inspd .cf-drop-menu .btn:last-child { margin: 0; }
+html:root .cf-rest .btn { margin: 0; min-height: 46px; padding: 0 18px; text-shadow: none; } .cf-rest .in { display: flex; align-items: center; gap: 7px; font: 700 1.0625rem var(--sans); } .cf-rest .in svg { font-size: 18px; color: var(--muted); }
+
+/* Initiative: the whole box rolls. */
+.cf-vit .init { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; } .cf-initb { display: inline-flex; align-items: center; gap: 6px; } .cf-initb svg { font-size: 19px; color: var(--muted); } .cf-long .cf-initb svg { color: #e0b262; } .cf-wide .cf-vit .init:hover { filter: brightness(1.05); }
+.cf-long .cf-vit .init { padding: 0; color: #e4d3b4; }
+@media (max-width: 345px) { .cf-lvline { gap: 0 8px; font-size: 0.94rem; } .cf-lvup { font-size: 0.94rem; } .cf-insp small { display: block; } .cf-long .cf-vit { column-gap: 11px; } }

@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.43 — 2026-12-29
+
+- Rest, Level Up and Inspiration are at the top of the play sheet. Your XP and Level Up are under your class and level, and the button turns green when you have enough XP. Inspiration and Rest are under Armor, Initiative and Speed.
+- Inspiration explains itself: tap it when your DM gives it to you, and again to use it.
+- Adding XP, corrections and the history are in the Level Up window, which also opens before you have enough.
+- The whole Initiative box rolls, and the result says what it's for.
+- Explanations of words, numbers and spells are no longer cut off by the card or page they're in.
+- The spell explanation only mentions the ¶ where there is one.
+
 ## v1.42 — 2026-12-29
 
 - Spells have their own tab on the play sheet, on phones and computers: your spell numbers in one row, your slots, then every spell by level. "Cast a Spell" is still under Actions. Heroes without spells don't get the tab.

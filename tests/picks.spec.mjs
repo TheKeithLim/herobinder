@@ -1,6 +1,6 @@
 // New spells, skills and feats that another choice unlocks send the player to pick them.
 import { test, expect } from "@playwright/test";
-import { trackErrors, startHero, go, CHARS } from "./helpers.mjs";
+import { trackErrors, startHero, go, CHARS, openLevelUp } from "./helpers.mjs";
 
 async function patchHero(page, id, patch) {
   await page.evaluate(
@@ -18,7 +18,7 @@ async function patchHero(page, id, patch) {
 }
 
 async function levelUp(page) {
-  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   await page.locator(".modal .btn.primary", { hasText: /^Level up:/ }).click();
 }
 

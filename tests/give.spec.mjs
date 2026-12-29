@@ -160,7 +160,7 @@ test("XP the player took off with Undo isn't taken off again by the DM", async (
   await a.set((c) => ({ ...c, level: 3, levelling: "xp", xp: 1000, xpLog: [] }));
   const k = key(), { id } = await t.xp(a.h, 100, null, k);
   await done(id, a.page);
-  await a.page.getByRole("button", { name: "+ XP" }).click();
+  await a.page.locator(".cf-lvup").click();
   await a.page.getByRole("button", { name: "Undo +100 XP" }).click();
   await poll(() => data(a.h).xp).toBe(1000);
   await t.undo(a.h, k);

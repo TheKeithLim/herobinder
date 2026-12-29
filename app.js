@@ -25810,6 +25810,8 @@ function ea({
     className: `val ${n.overridden ? "overridden" : ""} ${c}`,
     onMouseEnter: Jn,
     onFocus: Jn,
+    onMouseLeave: cfTipOff,
+    onBlur: cfTipOff,
     children: [
       l.jsxs("button", {
         type: "button",
@@ -25829,6 +25831,7 @@ function ea({
       }),
       l.jsxs("span", {
         role: "tooltip",
+        popover: "manual",
         id: b,
         className: "tip",
         children: [
@@ -25843,45 +25846,50 @@ function ea({
   });
 }
 const rv = (n) => n.currentTarget.focus();
-function Jn(n) {
-  const o = n.currentTarget.querySelector(":scope > .tip");
-  // Inside a scrolling panel (the Play sheet's Resources column) a tip would be clipped:
-  // place it on the screen instead, under (or over) the term.
-  if (o && o.closest(".cf-resscroll")) {
-    const t = n.currentTarget;
-    o.style.position = "fixed";
-    o.style.marginLeft = "0px";
-    o.style.visibility = "hidden";
-    requestAnimationFrame(() => {
-      const br = t.getBoundingClientRect(),
-        u = o.getBoundingClientRect(),
-        c = 8,
-        tray = document.querySelector(".roll-tray"),
-        floor = tray ? tray.getBoundingClientRect().top : window.innerHeight,
-        below = br.bottom + 6 + u.height <= floor - c;
-      o.style.left = `${Math.max(c, Math.min(br.left, window.innerWidth - u.width - c))}px`;
-      o.style.top = `${below ? br.bottom + 6 : Math.max(c, br.top - u.height - 6)}px`;
-      o.style.right = "auto";
-      o.style.bottom = "auto";
-      o.style.transform = "none";
-      o.style.visibility = "";
-    });
-    return;
-  }
-  o &&
-    ((o.style.marginLeft = "0px"),
-    requestAnimationFrame(() => {
-      const u = o.getBoundingClientRect();
-      if (!u.width) return;
-      const c = 8,
-        d =
-          u.left < c
-            ? c - u.left
-            : u.right > window.innerWidth - c
-              ? window.innerWidth - c - u.right
-              : 0;
-      o.style.marginLeft = `${d}px`;
-    }));
+// The explanation (.tip) inside a term or number opens on hover or focus. It's a
+// popover, which the browser draws above everything, so no card or page edge can
+// cut it off. On phones it's a panel at the bottom, placed by the stylesheet.
+let cfTip = null; // the open one: { on: its term, tip }
+const cfTipPhone = matchMedia("(max-width: 720px)");
+function cfTipPlace() {
+  if (!cfTip) return;
+  const { on, tip } = cfTip,
+    st = tip.style,
+    a = on.getBoundingClientRect();
+  if (!on.isConnected || a.bottom < 0 || a.top > innerHeight) return cfTipHide();
+  if (cfTipPhone.matches) return void (st.left = st.top = "");
+  const u = tip.getBoundingClientRect(),
+    under = a.bottom + 6,
+    over = a.top - u.height - 6,
+    top = under + u.height <= innerHeight - 8 || over < 8 ? under : over,
+    keep = (x, size, max) => `${Math.max(8, Math.min(x, max - size - 8))}px`;
+  st.left = keep(a.left + (a.width - u.width) / 2, u.width, document.documentElement.clientWidth);
+  st.top = keep(top, u.height, innerHeight);
+}
+function cfTipHide() {
+  cfTip?.tip.isConnected && cfTip.tip.hidePopover?.();
+  cfTip = null;
+}
+// Its rules text loads after it opens, so its size can change.
+const cfTipSize = new ResizeObserver(cfTipPlace);
+addEventListener("scroll", cfTipPlace, { capture: !0, passive: !0 });
+addEventListener("resize", cfTipPlace);
+function Jn(e) {
+  const on = e.currentTarget,
+    tip = on.querySelector(":scope > .tip");
+  // A phone sends a hover before the tap, which would put the panel under the finger.
+  if (!tip || cfTip?.tip === tip || (e.type === "mouseenter" && cfTipPhone.matches)) return;
+  cfTipHide();
+  cfTip = { on, tip };
+  tip.showPopover?.();
+  cfTipSize.disconnect();
+  cfTipSize.observe(tip);
+  cfTipPlace();
+}
+function cfTipOff(e) {
+  const on = e.currentTarget,
+    held = on.contains(e.type === "blur" ? e.relatedTarget : document.activeElement) || (!cfTipPhone.matches && on.matches(":hover"));
+  !held && cfTip?.on === on && cfTipHide();
 }
 function $({ id: n, entry: o, children: u, extra: c, mark: d = !0 }) {
   const h = Z.useId(),
@@ -25894,6 +25902,8 @@ function $({ id: n, entry: o, children: u, extra: c, mark: d = !0 }) {
         className: "val term",
         onMouseEnter: show,
         onFocus: show,
+        onMouseLeave: cfTipOff,
+        onBlur: cfTipOff,
         children: [
           l.jsxs("button", {
             type: "button",
@@ -25912,6 +25922,7 @@ function $({ id: n, entry: o, children: u, extra: c, mark: d = !0 }) {
           }),
           l.jsxs("span", {
             role: "tooltip",
+        popover: "manual",
             id: h,
             className: "tip",
             children: [
@@ -31349,7 +31360,8 @@ function cfSpellRules(n) {
     );
   return out;
 }
-function tr({ s: n, source: o, inBuilder: b }) {
+// plain: without the ¶, where the row has the full text itself.
+function tr({ s: n, source: o, plain: b }) {
   return l.jsxs("span", {
     className: "spell-name",
     children: [
@@ -33268,6 +33280,7 @@ function ow({ children: n }) {
                         children: [
                           x.result?.label ? l.jsx("span", { className: "cf-peek-lbl", children: x.result.label }) : null,
                           l.jsx("span", { className: "cf-peek-txt", children: x.text }),
+                          x.result?.label === "Initiative" && l.jsx("span", { className: "cf-peek-txt", children: " Highest goes first." }),
                         ],
                       }),
                     ],
@@ -33368,7 +33381,7 @@ function ow({ children: n }) {
                         x.result &&
                           l.jsx("span", {
                             className: "roll-label",
-                            children: x.result.label,
+                            children: x.result.label === "Initiative" ? l.jsx($, { id: "initiative", mark: !1, children: "Initiative" }) : x.result.label,
                           }),
                         x.result && l.jsx(cw, { r: x.result }, x.id),
                         x.result &&
@@ -33929,7 +33942,7 @@ function vw({ d: n, play: o, setPlay: u }) {
       l.jsx("p", {
         className: "small slot-head",
         children: l.jsx("strong", {
-          children: l.jsx($, { id: "spellSlots", children: "Spell slots" }),
+          children: l.jsx($, { id: "spellSlots", children: "Spell Slots" }),
         }),
       }),
       l.jsx(yw, { back: !c.length ? "a short rest" : n.pact ? "a long rest, or a short rest for pact slots," : "a long rest" }),
@@ -34434,6 +34447,7 @@ const By = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"],
 function ww({ c: n, update: o, onClose: u }) {
   const [c, d] = Z.useState(null),
     [h, m] = Z.useState(null),
+    [early, setEarly] = Z.useState(!1),
     [b, p] = Z.useState(n.classId ?? ""),
     y = c ?? n,
     N = y.level,
@@ -34447,16 +34461,31 @@ function ww({ c: n, update: o, onClose: u }) {
     g = D?.level ?? 1,
     T = !j.L.classes.some((_) => _.cls.id === b),
     q = k?.hitDie ?? 8,
-    ee = B.maxHp.value - j.maxHp.value;
-  if (!j.L.cls || N >= Ls || !k)
-    return l.jsx(im, {
+    ee = B.maxHp.value - j.maxHp.value,
+    xpBox = !c && l.jsx(CfXp, { c: n, update: o }),
+    top = !j.L.cls || N >= Ls || !k;
+  if (top || (!c && !early && cfXpOn(n) && !cfXpReady(n)))
+    return l.jsxs(im, {
       onClose: u,
-      title: "Level up",
-      children: l.jsx("p", {
-        children: j.L.cls
-          ? "You are already level 20, the highest level."
-          : "Choose a class in the builder first.",
-      }),
+      title: top ? "Experience Points" : "XP and Level Up",
+      children: [
+        xpBox,
+        l.jsx("p", {
+          className: "muted small",
+          children: top
+            ? j.L.cls
+              ? "You are already level 20, the highest level."
+              : "Choose a class in the builder first."
+            : `You're ${cfXpFmt(cfXpAt[N] - cfXpOf(n))} XP short of level ${x}. Level up early only if your DM says so.`,
+        }),
+        l.jsxs("div", {
+          className: "actions",
+          children: [
+            !top && l.jsx("button", { type: "button", className: "btn ghost", onClick: () => setEarly(!0), children: "Level Up Anyway" }),
+            l.jsx("button", { type: "button", className: "btn", onClick: u, children: "Close" }),
+          ],
+        }),
+      ],
     });
   const W = mc(k).includes(g)
       ? fl(B.L).find((_) => _.cls.id === b && _.level === g)
@@ -34702,6 +34731,7 @@ function ww({ c: n, update: o, onClose: u }) {
     onClose: u,
     title: `⬆ Level up: character level ${N} → ${x}`,
     children: [
+      xpBox,
       l.jsx("p", {
         className: "muted small",
         children: !cfXpOn(y)
@@ -35006,6 +35036,11 @@ function ww({ c: n, update: o, onClose: u }) {
   });
 }
 function im({ title: n, children: o, onClose: u }) {
+  Z.useEffect(() => {
+    const f = (e) => e.key === "Escape" && u();
+    addEventListener("keydown", f);
+    return () => removeEventListener("keydown", f);
+  });
   return l.jsx("div", {
     className: "modal-back",
     role: "presentation",
@@ -35502,7 +35537,7 @@ function Vy({ s: n, source: o, roll: u, level, choosing, children: c }) {
       cfH(
         "div",
         { className: "nm" },
-        l.jsx(tr, { s: n, source: o }),
+        l.jsx(tr, { s: n, source: o, plain: !0 }),
         l.jsx("small", { children: `${level ? `${Xo[n.level]} · ` : ""}${n.time} · ${n.range}` }),
         n.concentration && l.jsx("span", { className: "cf-ctag", title: "Concentration: ends if you cast another concentration spell", children: "C" }),
         n.ritual && l.jsx("span", { className: "cf-ctag", title: "Can be cast as a ritual: 10 extra minutes, no spell slot needed", children: "Ritual" }),
@@ -37306,6 +37341,7 @@ function CfDrop({
   cls = "",
   btnCls = "btn ghost",
   align = "right",
+  role = "menu", // "dialog" when it holds more than a list of choices
   children,
 }) {
   const [op, setOp] = Z.useState(!1),
@@ -37349,7 +37385,7 @@ function CfDrop({
         type: "button",
         className: btnCls,
         "aria-expanded": op,
-        "aria-haspopup": "menu",
+        "aria-haspopup": role,
         title,
         "aria-label": title,
         onClick: () => setOp(!op),
@@ -37358,7 +37394,8 @@ function CfDrop({
       op &&
         l.jsx("span", {
           className: `cf-drop-menu cf-drop-${align}`,
-          role: "menu",
+          role,
+          "aria-label": role === "dialog" ? title : void 0,
           ref: mr,
           children: typeof children == "function" ? children(close) : children,
         }),
@@ -37521,11 +37558,9 @@ function CfMenu({ go, rules, mode, setMode, c, fresh, page }) {
 }
 const cfAct = (a) =>
   window.dispatchEvent(new CustomEvent("cf-act", { detail: a }));
-const cfLvlText = (c) => (cfXpReady(c) ? `Ready for level ${c.level + 1}` : "Level Up");
-// Play sheet: XP so far, what the next level needs, + XP, and the history.
+// In the Level Up window: XP so far, what the next level needs, adding XP, and the history.
 function CfXp({ c, update }) {
-  const [open, setOpen] = Z.useState(!1),
-    [amt, setAmt] = Z.useState(""),
+  const [amt, setAmt] = Z.useState(""),
     [note, setNote] = Z.useState(""),
     [err, setErr] = Z.useState(null);
   if (!cfXpOn(c)) return null;
@@ -37559,29 +37594,20 @@ function CfXp({ c, update }) {
             role: "status",
             children: top ? "Highest level" : xp >= next ? `Ready for level ${c.level + 1}` : `${cfXpFmt(next - xp)} to level ${c.level + 1}`,
           }),
-          l.jsx("button", {
-            type: "button",
-            className: "btn small",
-            "aria-expanded": open,
-            onClick: () => (setOpen(!open), setErr(null)),
-            children: open ? "Close" : "+ XP",
-          }),
         ],
       }),
-      open &&
-        l.jsxs("form", {
-          className: "cf-xp-form",
-          onSubmit: add,
-          children: [
-            // Not inputMode numeric: phone number pads have no minus.
-            l.jsx("input", { "aria-label": "XP to add", placeholder: "450", autoComplete: "off", autoFocus: !0, value: amt, onChange: (e) => setAmt(e.target.value) }),
-            l.jsx("input", { "aria-label": "What for (optional)", placeholder: "What for? (optional)", maxLength: 80, value: note, onChange: (e) => setNote(e.target.value) }),
-            l.jsx("button", { type: "submit", className: "btn small primary", children: "Add" }),
-            err && l.jsx("p", { className: "warn-text small", role: "alert", children: err }),
-          ],
-        }),
-      open &&
-        log.length > 0 &&
+      l.jsxs("form", {
+        className: "cf-xp-form",
+        onSubmit: add,
+        children: [
+          // Not inputMode numeric: phone number pads have no minus.
+          l.jsx("input", { "aria-label": "XP to add", placeholder: "450", autoComplete: "off", value: amt, onChange: (e) => setAmt(e.target.value) }),
+          l.jsx("input", { "aria-label": "What for (optional)", placeholder: "What for? (optional)", maxLength: 80, value: note, onChange: (e) => setNote(e.target.value) }),
+          l.jsx("button", { type: "submit", className: "btn small primary", children: "Add XP" }),
+          err && l.jsx("p", { className: "warn-text small", role: "alert", children: err }),
+        ],
+      }),
+      log.length > 0 &&
         l.jsx("ul", {
           className: "cf-xp-log small",
           "aria-label": "XP history, newest first",
@@ -39983,7 +40009,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.42 · part of ",
+          "Herobinder v1.43 · part of ",
           l.jsx("a", { href: CF_GUILD, children: "Guildbinder" }),
         ],
       }),
@@ -42217,12 +42243,10 @@ function CfVit({ m, c }) {
       l.jsx(ea, { calc: m.ac, what: "ac", label: `Armor Class (${m.ac.label})`, className: "big" }),
     ),
     cfH(
-      "div",
-      { className: "vt init" },
-      l.jsx("span", { children: l.jsx($, { id: "initiative", mark: !1, children: "Initiative" }) }),
-      l.jsx("button", {
+      "button",
+      {
         type: "button",
-        className: "cf-initb",
+        className: "vt init",
         // Answers the DM's map if it's asking for a roll.
         onClick: () => {
           const i = cfCloud.initOf(c.id);
@@ -42231,8 +42255,9 @@ function CfVit({ m, c }) {
         },
         title: cfTitleOf("Initiative", m.initiative),
         "aria-label": `Initiative ${Pe(m.initiative.value)}. Roll initiative`,
-        children: Pe(m.initiative.value),
-      }),
+      },
+      l.jsx("span", { children: "Initiative" }),
+      cfH("span", { className: "cf-initb" }, Pe(m.initiative.value), l.jsx(CfIcon, { k: "dice" })),
     ),
     cfH(
       "div",
@@ -42262,32 +42287,69 @@ function CfNow({ c, m, show }) {
 }
 // Under the hero's numbers: Inspiration, which you have or don't, and Rest.
 function CfPlayActs({ c }) {
-  const ins = !!c.play?.inspiration;
+  const d = pr(),
+    has = !!c.play?.inspiration,
+    now = has ? "ready to use" : "none right now",
+    [text, yes, no] = has
+      ? ["Spend it for advantage on one attack, save or check: roll two d20s and use the higher one.", "Use It", "Keep It"]
+      : ["Your DM gives you Inspiration for good roleplay. Spend it for advantage on one roll.", "My DM Gave Me Inspiration", "Cancel"],
+    turn = () => {
+      cfAct("insp");
+      has && d?.note("Inspiration used. Roll with advantage: two d20s, and use the higher one.");
+    };
   return cfH(
     "div",
     { className: "cf-pacts no-print" },
-    cfH(
-      "button",
-      { type: "button", className: `cf-insp ${ins ? "on" : ""}`, "aria-pressed": ins, onClick: () => cfAct("insp") },
-      l.jsx("i", { "aria-hidden": !0, children: l.jsx(CfIcon, { k: "insp" }) }),
-      cfH("span", null, l.jsx("b", { children: "Inspiration" }), " ", l.jsx("small", { children: ins ? "ready to use" : "none right now" })),
-    ),
     l.jsx(CfDrop, {
-      label: cfH("span", { className: "in" }, l.jsx(CfIcon, { k: "rest" }), "Rest"), title: "Take a short or long rest", cls: "cf-rest", btnCls: "btn", align: "right",
-      children: (close) => cfItems(close, [["Short Rest: about an hour", () => cfAct("short")], ["Long Rest: a night's sleep", () => cfAct("long")]]),
+      cls: "cf-inspd",
+      btnCls: `cf-insp ${has ? "on" : ""}`,
+      title: `Inspiration: ${now}`,
+      align: "left",
+      role: "dialog",
+      label: cfH(
+        Z.Fragment,
+        null,
+        l.jsx("i", { id: "sec-insp", "aria-hidden": !0, children: l.jsx(CfIcon, { k: "insp" }) }),
+        cfH("span", null, l.jsx("b", { children: "Inspiration" }), " ", l.jsx("small", { children: now })),
+      ),
+      children: (close) =>
+        cfH(
+          Z.Fragment,
+          null,
+          l.jsx("p", { children: text }),
+          l.jsx("button", { type: "button", className: "btn primary", onClick: () => (close(), turn()), children: yes }),
+          l.jsx("button", { type: "button", className: "btn ghost", onClick: close, children: no }),
+        ),
+    }),
+    l.jsx(CfDrop, {
+      cls: "cf-rest",
+      btnCls: "btn",
+      title: "Take a short or long rest",
+      label: cfH("span", { className: "in", id: "sec-rest" }, l.jsx(CfIcon, { k: "rest" }), "Rest"),
+      children: (close) =>
+        cfItems(close, [
+          ["Short Rest: about an hour", () => cfAct("short")],
+          ["Long Rest: a night's sleep", () => cfAct("long")],
+        ]),
     }),
   );
 }
-// By the hero's level: XP so far and Level Up. Quiet until a level is ready.
+// By the hero's level: XP so far and Level Up, quiet until there's enough XP. At
+// level 20, or without a class, the XP itself opens the window to correct it.
 function CfLevelLine({ c }) {
-  if (!c.classId || c.level >= 20) return null;
-  const up = cfXpReady(c);
+  const xp = cfXpOn(c),
+    more = !!c.classId && c.level < Ls,
+    up = cfXpReady(c) && more,
+    btn = (cls, t) => l.jsx("button", { type: "button", className: `cf-lvup ${cls}`, onClick: () => cfAct("level"), children: l.jsx("span", { children: t }) });
+  if (!more && !xp) return null;
   return cfH(
     "p",
-    { className: "cf-lvline no-print" },
-    cfXpOn(c) && !up && l.jsx("span", { children: `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` }),
-    l.jsx("button", { type: "button", className: up ? "cf-lvl ready" : "cf-lvl link", onClick: () => cfAct("level"), children: up ? `Level Up to ${c.level + 1}` : "Level Up" }),
-    !cfXpOn(c) && l.jsx("span", { children: "when your DM says so" }),
+    { className: "cf-lvline no-print", id: "sec-level" },
+    !more
+      ? btn("", `${cfXpFmt(cfXpOf(c))} XP`)
+      : up
+        ? btn("ready", `Level Up to ${c.level + 1}`)
+        : cfH(Z.Fragment, null, xp && l.jsx("span", { children: `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` }), btn("", "Level Up"), !xp && l.jsx("span", { children: "when your DM says so" })),
   );
 }
 // The six stats. Tap one to roll a check.
@@ -42538,7 +42600,10 @@ function cfFindList({ m, c, casters }) {
   for (const g of Je) add(je[g], "Stats", `b:${g}`, `stat ability check ${cfPlain[g]}`, { pg: "me" });
   for (const g of Je) add(je[g], "Saving Throws", `v:${g}`, "save resist", { pg: "me" });
   for (const r of m.resources) !kv(r.name) && add(r.name, "Uses Left Today", `u:${r.name}`, "limited uses", { sec: "sec-uses" });
-  add("Rest", "Rest and Level Up", "sec-rest", "short long sleep recover level xp inspiration");
+  add("Rest", "Top of the Sheet", "sec-rest", "short long sleep recover", { pg: "me" });
+  add("Inspiration", "Top of the Sheet", "sec-insp", "advantage reward", { pg: "me" });
+  c.classId && c.level < Ls && add("Level Up", "Top of the Sheet", "sec-level", "xp experience", { pg: "me" });
+  cfXpOn(c) && add("XP", "Top of the Sheet", "xp", "experience points level", { pg: "me", sec: "sec-level" });
   add("Conditions", "Actions", "sec-cond", `${cfConds.map((x) => x[1]).join(" ")} exhaustion concentration buff`);
   let inv = [];
   try {

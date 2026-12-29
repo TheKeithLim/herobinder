@@ -1,6 +1,6 @@
 // Options with a minimum level: the elemental disciplines of the Way of the Four Elements.
 import { test, expect } from "@playwright/test";
-import { CHARS, startHero, go, view, contrastFailures, option } from "./helpers.mjs";
+import { CHARS, startHero, go, view, contrastFailures, option, openLevelUp } from "./helpers.mjs";
 
 test.use({ serviceWorkers: "block" });
 
@@ -59,7 +59,7 @@ test("leveling up opens them", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await monk(page, 5, ["water-whip"]);
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   await page.locator(".modal .btn.primary", { hasText: /^Level up/ }).click();
   await expect(inWindow(page, "Mist Stance")).toBeDisabled();
   await inWindow(page, "Gong of the Summit").click();
