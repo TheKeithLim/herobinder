@@ -1,5 +1,5 @@
-// XP and milestone levelling: the builder's choice, the Play sheet's XP bar,
-// the Level up button and dialog, /xp, the table rule and the printed sheet.
+// XP and milestone levelling: the builder's choice, the XP line and
+// Level Up on the play sheet, the Level Up window, /xp, the table rule and the printed sheet.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { CHARS, PHONE, storage, startHero, seed, go, trackErrors, contrastFailures } from "./helpers.mjs";
@@ -23,13 +23,13 @@ async function patch(page, fields, where = "sheet") {
   await page.reload();
 }
 const bar = (page) => page.getByRole("region", { name: "Experience points" });
-const lvl = (page) => page.locator(".cf-lvl:visible").first();
+const lvl = (page) => page.locator(".cf-lvup");
 async function add(page, n, note = "") {
   const form = bar(page).locator("form");
-  if (!(await form.count())) await bar(page).getByRole("button", { name: "+ XP" }).click();
+  if (!(await form.count())) await lvl(page).click();
   await form.getByLabel("XP to add").fill(String(n));
   await form.getByLabel(/What for/).fill(note);
-  await form.getByRole("button", { name: "Add" }).click();
+  await form.getByRole("button", { name: "Add XP" }).click();
 }
 
 test("a new hero uses XP; the builder can switch to Milestone and back without losing any", async ({ page }) => {
@@ -82,7 +82,9 @@ test("in the builder XP follows the level until it's set by hand", async ({ page
 test("a hero from before this feature is milestone, unchanged, until switched", async ({ page }) => {
   await startHero(page);
   await patch(page, { levelling: null, level: 5 });
-  await expect(lvl(page)).toHaveText("Level Up");
+  await expect(page.locator(".cf-lvline")).toHaveText("Level Upwhen your DM says so");
+  await lvl(page).click();
+  await expect(page.getByRole("dialog")).toContainText("Which class gains the level?");
   await expect(bar(page)).toHaveCount(0);
   // Nothing is added to the saved hero, so it isn't uploaded again.
   const c = await hero(page);
@@ -97,13 +99,17 @@ test("a hero from before this feature is milestone, unchanged, until switched", 
 test("add XP, correct it, undo it; the level is ready exactly at the threshold", async ({ page }) => {
   await startHero(page);
   await patch(page, {});
+  await expect(page.locator(".cf-lvline")).toHaveText("0 of 300 XPLevel Up");
+  await lvl(page).click(); // useful before a level is ready
   await expect(bar(page)).toContainText("300 to level 2");
+  await expect(page.getByRole("dialog")).not.toContainText("Which class");
   await add(page, 299, "goblin ambush");
   await expect(bar(page)).toContainText("1 to level 2");
   await expect(lvl(page)).toHaveText("Level Up");
   await add(page, 1);
   await expect(bar(page)).toContainText("Ready for level 2");
-  await expect(lvl(page)).toHaveText("Ready for level 2");
+  await expect(page.getByRole("dialog")).toContainText("Which class gains the level?");
+  await expect(page.locator(".cf-lvline")).toHaveText("Level Up to 2");
   expect((await hero(page)).level).toBe(1); // never levels by itself
   await expect(bar(page).getByRole("listitem").nth(1)).toContainText("goblin ambush");
   await bar(page).getByRole("button", { name: /^Undo/ }).click();
@@ -144,13 +150,12 @@ test("an award worth several levels stays ready until caught up; undoing a level
   await lvl(page).click();
   await dlg.getByRole("button", { name: /^Level up:/ }).click();
   await dlg.getByRole("button", { name: /^(Done|Later)$/ }).click();
-  await expect(lvl(page)).toHaveText("Ready for level 3");
+  await expect(lvl(page)).toHaveText("Level Up to 3");
   await lvl(page).click();
   await dlg.getByRole("button", { name: /^Level up:/ }).click();
   await dlg.getByRole("button", { name: /^(Done|Later)$/ }).click();
   expect(await hero(page)).toMatchObject({ level: 3, xp: 900 });
-  await expect(lvl(page)).toHaveText("Level Up");
-  await expect(bar(page)).toContainText("1,800 to level 4");
+  await expect(page.locator(".cf-lvline")).toHaveText("900 of 2,700 XPLevel Up");
 });
 
 test("levelling early is allowed, says how much is missing, and adds no XP", async ({ page }) => {
@@ -159,21 +164,28 @@ test("levelling early is allowed, says how much is missing, and adds no XP", asy
   await lvl(page).click();
   const dlg = page.getByRole("dialog");
   await expect(dlg).toContainText("300 XP short of level 2");
+  await dlg.getByRole("button", { name: "Level Up Anyway" }).click();
   await dlg.getByRole("button", { name: /^Level up:/ }).click();
   await dlg.getByRole("button", { name: /^(Done|Later)$/ }).click();
   expect(await hero(page)).toMatchObject({ level: 2, xp: 0 });
-  await expect(bar(page)).toContainText("900 to level 3");
+  await expect(page.locator(".cf-lvline")).toHaveText("0 of 900 XPLevel Up");
 });
 
 test("multiclass uses the total level; level 20 has nothing left to reach", async ({ page }) => {
   await startHero(page, "The Fighter");
   await patch(page, { level: 5, xp: 13999, multiclass: [{ classId: "rogue", subclassId: null, level: 2, hpRolls: [] }] });
-  await expect(bar(page)).toContainText("1 to level 6");
+  await expect(page.locator(".cf-lvline")).toHaveText("13,999 of 14,000 XPLevel Up");
   await patch(page, { level: 20, xp: 355000, multiclass: [] });
-  await expect(bar(page)).toContainText("Highest level");
-  await expect(page.locator(".cf-lvl:visible")).toHaveCount(0);
+  await expect(page.locator(".cf-lvline")).toHaveText("355,000 XP"); // opens the window to correct it
   await add(page, 1000);
+  await expect(bar(page)).toContainText("Highest level");
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Level up/i })).toHaveCount(0);
   expect((await hero(page)).xp).toBe(356000);
+  await patch(page, { levelling: "milestone" });
+  await expect(page.locator(".cf-lvline")).toHaveCount(0);
+  // No class yet: the same.
+  await patch(page, { levelling: "xp", level: 1, xp: 50, classId: null });
+  await expect(page.locator(".cf-lvline")).toHaveText("50 XP");
 });
 
 test("/xp works without a party, and only for XP heroes", async ({ page }) => {
@@ -230,13 +242,13 @@ test("export and import keep XP; bad values in a file are dropped", async ({ pag
   await patch(page, { levelling: "bogus", xp: "lots", xpLog: [{ n: "x" }, null, { at: 1, n: 5, note: 7 }] });
   await page.waitForTimeout(200);
   await patch(page, { levelling: "xp" });
-  await expect(bar(page)).toContainText("300 to level 2");
+  await expect(page.locator(".cf-lvline")).toContainText("0 of 300 XP");
   await patch(page, { xp: -40.5 });
-  await expect(bar(page)).toContainText("300 to level 2");
+  await expect(page.locator(".cf-lvline")).toContainText("0 of 300 XP");
 });
 
 for (const scheme of ["light", "dark"])
-  test(`phone, ${scheme}: the XP bar fits and is readable`, async ({ browser }) => {
+  test(`phone, ${scheme}: the Level Up window fits and is readable`, async ({ browser }) => {
     const ctx = await browser.newContext({ ...PHONE, colorScheme: scheme });
     const page = await ctx.newPage();
     await startHero(page);

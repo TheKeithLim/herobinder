@@ -117,11 +117,12 @@ hero to the saved ones unchanged, with the same id.
 ## XP and milestone levelling
 
 Each hero levels by **XP** or by **milestone**, chosen in the builder next to
-Level. XP heroes get an XP bar on the Play sheet, with **+ XP** (or
-`/xp 450 goblin ambush`; `/xp -50` corrects a mistake), the last 20 entries,
-and Undo for the latest. When there's enough XP the Level up button says
-"Ready for level N"; heroes never level by themselves. Milestone heroes just
-use Level up when the DM says so.
+Level. The Play sheet shows it under the hero's class and level, with
+**Level Up**. For XP heroes that window also adds XP (or use
+`/xp 450 goblin ambush`; `/xp -50` corrects a mistake) and keeps the last 20
+entries, with Undo for the latest. When there's enough XP the button turns
+green and says "Level Up to N"; heroes never level by themselves. Milestone
+heroes use Level Up when the DM says so.
 
 It's saved on the hero as `levelling`, `xp` and `xpLog`. Heroes from before
 this have none of them and count as milestone; don't fill in defaults when

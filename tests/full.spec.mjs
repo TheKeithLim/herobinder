@@ -2,7 +2,7 @@
 // option opens its full text in place, from srd.json.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, HOMEBREW, PHONE, storage, startHero, go, trackErrors, contrastFailures, readAll } from "./helpers.mjs";
+import { CHARS, HOMEBREW, PHONE, storage, startHero, go, trackErrors, contrastFailures, readAll, openLevelUp } from "./helpers.mjs";
 
 const LIST = JSON.parse(readFileSync(new URL("./fixtures/no-full-text.json", import.meta.url), "utf8"));
 const ALL = "Show everything in full";
@@ -219,13 +219,13 @@ test("the level-up box has descriptions too", async ({ page }) => {
   const id = await startHero(page, "The Fighter");
   await patch(page, { classId: "rogue", subclassId: null, level: 1, choices: {}, multiclass: [] });
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   const dlg = page.getByRole("dialog");
   await dlg.getByRole("button", { name: "Full description of Cunning Action" }).click();
   await expect(dlg.getByRole("group", { name: "Cunning Action" })).toContainText("your quick thinking and agility");
   await expect(dlg.getByRole("switch", { name: ALL })).not.toBeChecked();
   await patch(page, { level: 2 });
-  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   await dlg.getByRole("button", { name: /^Level up/ }).click();
   await dlg.getByRole("button", { name: "Full description of Thief" }).click();
   await expect(dlg.getByRole("group", { name: "Thief" })).toContainText("Fast Hands");

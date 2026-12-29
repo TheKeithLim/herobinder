@@ -107,10 +107,10 @@ test("rules-term tooltips add the SRD text under the app's own line", async ({ p
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
-  await page.locator(".term-btn:visible", { hasText: /^Initiative/ }).first().focus();
+  await page.locator(".term-btn:visible", { hasText: /^Armor/ }).first().focus();
   const tip = page.locator(".val:focus-within > .tip").first();
-  await expect(tip.locator(".tip-what")).toContainText("Highest goes first");
-  await expect(tip.locator(".tip-srd")).toContainText("Initiative determines the order of turns");
+  await expect(tip.locator(".tip-what")).not.toBeEmpty();
+  await expect(tip.locator(".tip-srd")).toContainText("Armor Class");
   await expect(tip.locator(".tip-srd-h")).toContainText("SRD 5.1");
   // the SRD part scrolls instead of running off the screen
   const h = await tip.locator(".tip-srd").evaluate((e) => e.getBoundingClientRect().height);

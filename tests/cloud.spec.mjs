@@ -404,16 +404,16 @@ test("XP and the levelling choice follow a hero to another device", async ({ bro
   const id = await rename(a, "Mirela");
   await a.goto(`./#/sheet/${id}`);
   const bar = (p) => p.getByRole("region", { name: "Experience points" });
-  await bar(a).getByRole("button", { name: "+ XP" }).click();
+  await a.locator(".cf-lvup").click();
   await bar(a).getByLabel("XP to add").fill("450");
-  await bar(a).getByRole("button", { name: "Add" }).click();
+  await bar(a).getByRole("button", { name: "Add XP" }).click();
   await poll(() => sql(`select data->>'xp' from cf_heroes where id = '${id}'`)).toBe("450");
 
   const b = await device(browser);
   await useProfile(b, ana);
   await b.goto(`./#/sheet/${id}`);
-  await expect(bar(b)).toContainText("Ready for level 2");
-  await bar(b).getByRole("button", { name: "+ XP" }).click();
+  await expect(b.locator(".cf-lvup")).toHaveText("Level Up to 2");
+  await b.locator(".cf-lvup").click();
   await bar(b).getByRole("button", { name: /^Undo/ }).click();
   await poll(async () => (await wake(a), (await storage(a, CHARS))[0]?.xp)).toBe(0);
 });

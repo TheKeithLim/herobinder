@@ -1,6 +1,6 @@
 // Every main screen opens without errors and fits its width.
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, trackErrors, startHero, go, view, hurt, heal, nameField } from "./helpers.mjs";
+import { CHARS, PHONE, trackErrors, startHero, go, view, hurt, heal, nameField, openLevelUp } from "./helpers.mjs";
 
 const screens = (id) => [
   ["Home", "#/"],
@@ -585,7 +585,7 @@ test("level up with rolled HP: type a real die roll, or let the app roll once", 
   });
   await page.reload();
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /^(Level Up|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   const dlg = page.getByRole("dialog");
   const finish = dlg.getByRole("button", { name: /^Level up: Wizard/ });
   const box = dlg.getByLabel("Your d6 roll");
@@ -603,7 +603,7 @@ test("level up with rolled HP: type a real die roll, or let the app roll once", 
   expect(c.hpRolls[0]).toBe(4);
   // The app's roll fills the box once; there's no reroll button.
   await dlg.getByRole("button", { name: "Later" }).click();
-  await page.getByRole("button", { name: /^(Level Up|Ready for level)/ }).first().click();
+  await openLevelUp(page);
   await dlg.getByRole("button", { name: /Roll d6 for me/ }).click();
   await expect(dlg.getByLabel("Your d6 roll")).toHaveValue(/^[1-6]$/);
   await expect(dlg.getByRole("button", { name: /Roll d6|Reroll/ })).toHaveCount(0);
