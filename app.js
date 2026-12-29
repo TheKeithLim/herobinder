@@ -31412,27 +31412,6 @@ function tr({ s: n, source: o, inBuilder: b }) {
     ],
   });
 }
-function vv({ s: n }) {
-  return l.jsxs("span", {
-    className: "spell-tags",
-    children: [
-      n.concentration &&
-        l.jsx("span", {
-          className: "tag conc",
-          title:
-            "You can only concentrate on one spell at a time; taking damage may end it.",
-          children: "Concentration",
-        }),
-      n.ritual &&
-        l.jsx("span", {
-          className: "tag rit",
-          title:
-            "Can be cast as a ritual: 10 extra minutes, no spell slot needed.",
-          children: "Ritual · no slot needed",
-        }),
-    ],
-  });
-}
 function bv({ c: n, d: o, at: u, update: c, guided: d = !0 }) {
   const h = u.slot,
     [m, b] = Z.useState(!1),
@@ -33938,15 +33917,7 @@ function Hy({ name: n, max: o, left: u, onChange: c, back: d }) {
     ],
   });
 }
-const yw = ({ back: n }) =>
-  l.jsxs("p", {
-    className: "slot-legend small muted",
-    children: [
-      "Each box below is one spell slot. Tap a box to mark it used (✕) and tap it again to clear it, like ticking one on paper; casting a spell marks one for you. Used slots come back after ",
-      n,
-      ".",
-    ],
-  });
+const yw = ({ back: n }) => l.jsx("p", { className: "slot-legend small muted", children: `Casting marks a box; ${n} clears them.` });
 function vw({ d: n, play: o, setPlay: u }) {
   const c = n.slots,
     d = n.pact ? `Pact slots (level ${n.pact.level})` : "";
@@ -33961,7 +33932,7 @@ function vw({ d: n, play: o, setPlay: u }) {
           children: l.jsx($, { id: "spellSlots", children: "Spell slots" }),
         }),
       }),
-      l.jsx(yw, { back: c.length ? "a long rest" : "a short rest" }),
+      l.jsx(yw, { back: !c.length ? "a short rest" : n.pact ? "a long rest, or a short rest for pact slots," : "a long rest" }),
       c.map((m, b) =>
         l.jsx(
           Hy,
@@ -35442,8 +35413,11 @@ function Cw({ info: n, d: o, play: u, setPlay: c, onEdit: d, turn: cfTurn, heroI
       ],
     });
   }
+  const castBtn = (go) => l.jsx("button", { type: "button", className: "btn small", onClick: go, children: "Cast" }),
+    rollOf = (q) => Fo(q, { mod: n.mod, charLevel: o.level, d: o }),
+    asleep = n.mode === "book" ? n.known.filter((q) => !n.castable.some((x) => x.id === q.id)).sort((a, b2) => a.level - b2.level || a.name.localeCompare(b2.name)) : [];
   return l.jsxs("div", {
-    className: "spell-list",
+    className: "cf-spells",
     children: [
       cfToast &&
         l.jsxs(
@@ -35476,210 +35450,88 @@ function Cw({ info: n, d: o, play: u, setPlay: c, onEdit: d, turn: cfTurn, heroI
           },
           cfToast.k,
         ),
-      n.mode !== "known" &&
-        l.jsxs("div", {
-          className: "prep-counter",
-          children: [
-            n.mode === "book" &&
-              l.jsxs("span", {
-                className: "counter",
-                children: [
-                  "Spellbook: ",
-                  l.jsx("strong", { children: n.known.length }),
-                  " spells",
-                ],
-              }),
-            l.jsxs("span", {
-              className: `counter ${n.prepared.length > (n.preparedLimit ?? 0) ? "over" : n.prepared.length === n.preparedLimit ? "ok" : ""}`,
-              children: [
-                l.jsx($, {
-                  id: "spellsPrepared",
-                  mark: !1,
-                  children: "Prepared today",
-                }),
-                ": ",
-                l.jsx("strong", { children: n.prepared.length }),
-                " / ",
-                n.preparedLimit,
-              ],
-            }),
-            n.always.length > 0 &&
-              l.jsxs("span", {
-                className: "muted small",
-                children: ["+ ", n.always.length, " always prepared"],
-              }),
-          ],
-        }),
-      u.concentration &&
-        l.jsxs("p", {
-          className: "conc-banner small",
-          children: [
-            l.jsx($, { id: "concentration", children: "Concentrating" }),
-            " on ",
-            l.jsx("strong", { children: u.concentration }),
-            ". Taking damage means a CON save.",
-            " ",
-            l.jsx("button", {
-              type: "button",
-              className: "link",
-              onClick: () => c((q) => ({ ...q, concentration: null })),
-              children: "End it",
-            }),
-          ],
-        }),
       C.length > 0 &&
         l.jsx(_y, {
-          title: "Cantrips",
-          note: "cast as often as you like",
-          children: C.map(({ s: q, source: ee }) =>
-            l.jsx(
-              Vy,
-              {
-                s: q,
-                source: ee,
-                roll: Fo(q, { mod: n.mod, charLevel: o.level, d: o }),
-                children: l.jsx("button", {
-                  type: "button",
-                  className: "btn small",
-                  onClick: () => k(q) && D(q, null, ""),
-                  children: "Cast",
-                }),
-              },
-              q.id,
-            ),
-          ),
+          title: l.jsx($, { id: "cantrip", mark: !1, children: "Cantrips" }),
+          note: "as often as you like",
+          children: C.map(({ s: q, source: ee }) => l.jsx(Vy, { s: q, source: ee, roll: rollOf(q), children: castBtn(() => k(q) && D(q, null, "")) }, q.id)),
         }),
       [...A.entries()].map(([q, ee]) =>
         l.jsx(
           _y,
           {
             title: ar(q),
-            note: y
-              ? j
-                ? `${j} pact slot${j === 1 ? "" : "s"} left`
-                : "no pact slots left"
-              : N[q - 1] !== void 0
-                ? N[q - 1]
-                  ? `${N[q - 1]} of ${o.slots[q - 1]} slots left`
-                  : `no ${Xo[q]}-level slots left`
-                : "",
+            note: [
+              N[q - 1] !== void 0 && (N[q - 1] ? `${N[q - 1]} of ${o.slots[q - 1]} slots left` : `no ${Xo[q]}-level slots left`),
+              y && y.level >= q && (j ? `${j} pact slot${j === 1 ? "" : "s"} left` : "no pact slots left"),
+            ]
+              .filter(Boolean)
+              .join(", "),
             children: ee.map((W) => {
-              const U = N.map((I, me) => ({ lvl: me + 1, n: I })).filter(
-                  (I) => I.lvl >= W.level && I.n > 0,
-                ),
+              const U = N.map((I, me) => ({ lvl: me + 1, n: I })).filter((I) => I.lvl >= W.level && I.n > 0),
                 ae = !!y && y.level >= W.level && j > 0;
-              return l.jsx(
-                Vy,
-                {
-                  s: W,
-                  source: B(W),
-                  roll: Fo(W, { mod: n.mod, charLevel: o.level, d: o }),
-                  children:
-                    m === W.id
-                      ? cfChoose(W, U, ae)
-                      : l.jsx("button", {
-                          type: "button",
-                          className: "btn small",
-                          onClick: () => b(W.id),
-                          children: "Cast",
-                        }),
-                },
-                W.id,
-              );
+              return l.jsx(Vy, { s: W, source: B(W), roll: rollOf(W), choosing: m === W.id, children: m === W.id ? cfChoose(W, U, ae) : castBtn(() => b(W.id)) }, W.id);
             }),
           },
           q,
         ),
       ),
-      n.castable.length === 0 &&
-        C.length === 0 &&
-        l.jsx("p", {
-          className: "muted small",
-          children: "No spells chosen yet.",
-        }),
+      asleep.length > 0 && l.jsx(_y, { title: "Not Prepared", note: "in your spellbook, to read", children: asleep.map((q) => l.jsx(Vy, { s: q, level: !0, roll: rollOf(q) }, q.id)) }),
+      n.castable.length === 0 && C.length === 0 && l.jsx("p", { className: "cf-empty", children: "No spells chosen yet." }),
       l.jsxs("p", {
-        className: "muted small no-print",
+        className: "cf-empty no-print",
         children: [
-          n.mode === "known"
-            ? "Your spells are chosen in the builder."
-            : "You can change your prepared spells after each long rest.",
-          " ",
-          l.jsx("button", {
-            type: "button",
-            className: "link",
-            onClick: d,
-            children: "Choose spells",
-          }),
-          ".",
-          " ",
-          l.jsx($, { id: "upcast", children: "Casting with a higher slot" }),
-          " adds the extra dice automatically.",
+          n.mode !== "known" && "You can change your prepared spells after each long rest. ",
+          p.focus && cfH(Z.Fragment, null, l.jsx($, { id: "focus", children: "Focus" }), `: ${p.focus.toLowerCase()}.`),
         ],
       }),
     ],
   });
 }
-function _y({ title: n, note: o, children: u }) {
-  return l.jsxs("div", {
-    className: "spell-group",
-    children: [
-      l.jsxs("h4", {
-        children: [
-          n,
-          " ",
-          o &&
-            l.jsxs("span", { className: "muted small", children: ["· ", o] }),
-        ],
-      }),
-      l.jsx("ul", { children: u }),
-    ],
-  });
-}
-function Vy({ s: n, source: o, roll: u, children: c }) {
-  const [open, setOpen] = Z.useState(!1);
-  return l.jsxs("li", {
-    className: "spell-row",
-    "data-find": `s:${n.name}`,
-    children: [
-      l.jsxs("span", {
-        className: "spell-line",
-        children: [
-          l.jsx(tr, { s: n, source: o }),
-          " ",
-          l.jsx(vv, { s: n }),
-          l.jsxs("span", {
-            className: "small spell-meta",
-            children: [
-              l.jsx("span", { className: "muted", children: n.time }),
-              l.jsx("span", { className: "muted", children: n.range }),
-              u &&
-                l.jsx("strong", {
-                  className: `cf-roll ${n.rollKind === "heal" ? "cf-heal" : ""}`,
-                  children: `${u.replace(/([0-9d]+)([+-])(\d+)/g, "$1 $2 $3")}${n.rollKind === "heal" ? " healing" : ""}`,
-                }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("span", {
-        className: "spell-actions no-print",
-        children: [
-          c,
-          !n.homebrew &&
-            l.jsx("button", {
-              type: "button",
-              className: `cf-srd-tog${open ? " on" : ""}`,
-              "aria-expanded": open,
-              "aria-label": `${open ? "Hide" : "Show"} full rules text of ${n.name}`,
-              title: "Full rules text",
-              onClick: () => setOpen(!open),
-              children: open ? "▴" : "▾",
-            }),
-        ],
-      }),
-      open && l.jsx(CfSrdSpell, { s: n }),
-    ],
-  });
+// One level of the spell list: a band with its name, then the spells.
+const _y = ({ title: n, note: o, children: u }) => cfH(Z.Fragment, null, cfH("h4", { className: "cf-grphd" }, n, o && l.jsx("span", { children: o })), cfH("ul", { className: "cf-cards" }, u));
+function Vy({ s: n, source: o, roll: u, level, choosing, children: c }) {
+  const [open, setOpen] = Z.useState(!1),
+    say = cfSpellMeta({ ...n, level: 1 });
+  return cfH(
+    "li",
+    { className: `cf-sr ${choosing ? "choosing" : ""}`, "data-find": `s:${n.name}` },
+    cfH(
+      "div",
+      { className: "txt" },
+      cfH(
+        "div",
+        { className: "nm" },
+        l.jsx(tr, { s: n, source: o }),
+        l.jsx("small", { children: `${level ? `${Xo[n.level]} · ` : ""}${n.time} · ${n.range}` }),
+        n.concentration && l.jsx("span", { className: "cf-ctag", title: "Concentration: ends if you cast another concentration spell", children: "C" }),
+        n.ritual && l.jsx("span", { className: "cf-ctag", title: "Can be cast as a ritual: 10 extra minutes, no spell slot needed", children: "Ritual" }),
+      ),
+      cfH(
+        "div",
+        { className: "meta" },
+        u && l.jsx("strong", { className: n.rollKind === "heal" ? "heal" : "", children: `${u.replace(/([0-9d]+)([+-])(\d+)/g, "$1 $2 $3")}${n.rollKind === "heal" ? " healing" : ""}` }),
+        u && say && " · ",
+        cfKey(say),
+      ),
+    ),
+    cfH(
+      "div",
+      { className: "do no-print" },
+      c,
+      !n.homebrew &&
+        l.jsx("button", {
+          type: "button",
+          className: `cf-srd-tog${open ? " on" : ""}`,
+          "aria-expanded": open,
+          "aria-label": `${open ? "Hide" : "Show"} full rules text of ${n.name}`,
+          title: "Full rules text",
+          onClick: () => setOpen(!open),
+          children: open ? "▴" : "▾",
+        }),
+    ),
+    open && l.jsx(CfSrdSpell, { s: n }),
+  );
 }
 const Mw = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"],
   Tw = {
@@ -40131,7 +39983,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.41 · part of ",
+          "Herobinder v1.42 · part of ",
           l.jsx("a", { href: CF_GUILD, children: "Guildbinder" }),
         ],
       }),
@@ -42679,7 +42531,8 @@ function cfFindList({ m, c, casters }) {
       ["reaction", "Reaction"],
     ])
       for (const s of m.spellcastings.some((q) => q.classId === x.classId) ? cfTurnSpells(x, b) : []) add(s.name, wh, `s:${s.name}`, spellWords(s), { fold });
-  for (const x of casters) for (const s of [...x.cantrips, ...x.castable, ...(x.known ?? [])]) s?.name && add(s.name, "All Your Spells", `s:${s.name}`, spellWords(s), { fold: "spells" });
+  for (const x of casters) for (const s of [...x.cantrips, ...x.castable, ...(x.known ?? [])]) s?.name && add(s.name, "Spells", `s:${s.name}`, spellWords(s), { pg: "spells" });
+  for (const { s } of casters.length ? [] : cfLoneCantrips(m)) add(s.name, "Spells", `s:${s.name}`, spellWords(s), { pg: "spells" });
   for (const r of m.raceSpells ?? []) add(r.spell.name, "Action, Use a Feature", `f:${r.spell.name}`, spellWords(r.spell), { fold: "feature" });
   for (const f of cfActFeats(m)) {
     const [wh, fold] = { hit: ["Action, Attack", "attack"], action: ["Action, Use a Feature", "feature"], bonus: ["Bonus Action"], reaction: ["Reaction"] }[f.bucket];
@@ -42768,7 +42621,7 @@ function cfShowAt(x) {
     };
   setTimeout(look, 30);
 }
-// Phone: the bar at the bottom. It jumps to a part of the page and lights the one you're at.
+// The parts of the sheet: the bar at the bottom on phones, the side tabs on wide screens.
 const cfDockTabs = [
   ["turn", "Actions", "turn"],
   ["spells", "Spells", "spells"],
@@ -42786,6 +42639,7 @@ function CfDiceBtn({ cls = "" }) {
     l.jsx("span", { children: md || (cls ? "Roll Dice" : "Dice") }),
   );
 }
+// Phone: the bar jumps to a part of the page and lights the one you're at.
 function CfDock({ tabs }) {
   const [on, setOn] = Z.useState("turn");
   Z.useEffect(() => {
@@ -42803,7 +42657,7 @@ function CfDock({ tabs }) {
       go = () => raf || (raf = requestAnimationFrame(f));
     (addEventListener("scroll", go, { passive: !0 }), addEventListener("resize", go), f());
     return () => (removeEventListener("scroll", go), removeEventListener("resize", go), cancelAnimationFrame(raf));
-  }, []);
+  }, [tabs.length]);
   const tab = ([k, t, ic]) =>
     cfH(
       "button",
@@ -42817,262 +42671,68 @@ function CfDock({ tabs }) {
       l.jsx(CfIcon, { k: ic }),
       l.jsx("span", { children: t }),
     );
-  return cfH("nav", { className: "cf-dock no-print", "aria-label": "Parts of the sheet" }, ...tabs.slice(0, 2).map(tab), cfH("span", { className: "mid" }, l.jsx(CfDiceBtn, {})), ...tabs.slice(2).map(tab));
+  return cfH("nav", { className: `cf-dock no-print ${tabs.length > 4 ? "five" : ""}`, "aria-label": "Parts of the sheet" }, ...tabs.slice(0, 2).map(tab), cfH("span", { className: "mid" }, l.jsx(CfDiceBtn, {})), ...tabs.slice(2).map(tab));
 }
-// Every spell: how casting works for this hero, the slots, and the full list.
-function CfAllSpells({ m, c: n, setPlay: j, casters: x, onEdit: d }) {
-  return l.jsxs("div", {
-                  id: "sec-spells",
-                  className: "box",
-                  children: [
-                    l.jsxs("h3", {
-                      children: [
-                        "Spellcasting",
-                        m.spellcastings.length === 1
-                          ? `: ${m.spellcastings[0].className}`
-                          : "",
-                      ],
-                    }),
-                    m.spellcastings.map((g) =>
-                      l.jsxs(
-                        "div",
-                        {
-                          className: "caster",
-                          children: [
-                            m.spellcastings.length > 1 &&
-                              l.jsxs("h4", {
-                                children: [g.className, " ", g.classLevel],
-                              }),
-                            l.jsxs("div", {
-                              className: "combat-row",
-                              children: [
-                                l.jsxs("div", {
-                                  className: "stat",
-                                  children: [
-                                    l.jsx("span", {
-                                      className: "box-lbl",
-                                      children: l.jsx($, {
-                                        id: "spellAbility",
-                                        children: "Ability",
-                                      }),
-                                    }),
-                                    l.jsx("strong", {
-                                      className: "big-text",
-                                      children: g.ability.toUpperCase(),
-                                    }),
-                                  ],
-                                }),
-                                l.jsxs("div", {
-                                  className: "stat",
-                                  children: [
-                                    l.jsx("span", {
-                                      className: "box-lbl",
-                                      children: l.jsx($, {
-                                        id: "spellDc",
-                                        children: "Save DC",
-                                      }),
-                                    }),
-                                    l.jsx(ea, {
-                                      calc: g.dc,
-                                      what: "spellDc",
-                                      label: `${g.className} spell save DC`,
-                                      className: "big",
-                                    }),
-                                  ],
-                                }),
-                                l.jsxs("div", {
-                                  className: "stat",
-                                  children: [
-                                    l.jsx("span", {
-                                      className: "box-lbl",
-                                      children: l.jsx($, {
-                                        id: "spellAttack",
-                                        children: "Attack",
-                                      }),
-                                    }),
-                                    l.jsx(ea, {
-                                      calc: g.attack,
-                                      what: "spellAttack",
-                                      signed: !0,
-                                      label: `${g.className} spell attack`,
-                                      className: "big",
-                                    }),
-                                    l.jsx(Bs, {
-                                      label: `${g.className} spell attack`,
-                                      bonus: g.attack.value,
-                                    }),
-                                  ],
-                                }),
-                              ],
-                            }),
-                            l.jsxs("ul", {
-                              className: "spell-facts",
-                              children: [
-                                g.pact &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "pactSlots",
-                                            children: "Pact slots",
-                                          }),
-                                          ":",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.pact.slots,
-                                      " × ",
-                                      Mw[g.pact.level - 1],
-                                      " level (back on a short rest)",
-                                    ],
-                                  }),
-                                g.cantripsKnown > 0 &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "cantrip",
-                                            children: "Cantrips",
-                                          }),
-                                          " known:",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.cantripsKnown,
-                                    ],
-                                  }),
-                                g.spellsKnown !== void 0 &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "spellsKnown",
-                                            children: "Spells known",
-                                          }),
-                                          ":",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.spellsKnown,
-                                    ],
-                                  }),
-                                g.prepared !== void 0 &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "spellsPrepared",
-                                            children: "Spells prepared",
-                                          }),
-                                          " per day:",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.prepared,
-                                    ],
-                                  }),
-                                g.spellbookSpells !== void 0 &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "spellbook",
-                                            children: "Spells in spellbook",
-                                          }),
-                                          ":",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.spellbookSpells,
-                                    ],
-                                  }),
-                                g.focus &&
-                                  l.jsxs("li", {
-                                    children: [
-                                      l.jsxs("strong", {
-                                        children: [
-                                          l.jsx($, {
-                                            id: "focus",
-                                            children: "Focus",
-                                          }),
-                                          ":",
-                                        ],
-                                      }),
-                                      " ",
-                                      g.focus,
-                                    ],
-                                  }),
-                              ],
-                            }),
-                          ],
-                        },
-                        g.classId,
-                      ),
-                    ),
-                    m.casterLevel !== void 0 &&
-                      l.jsxs("p", {
-                        className: "small muted",
-                        children: [
-                          "Multiclass spellcaster: your caster classes add up to caster level ",
-                          m.casterLevel,
-                          ", which sets the spell slots below. Any of your spells can use them.",
-                        ],
-                      }),
-                    l.jsx(vw, { d: m, play: n.play, setPlay: j }),
-                    x.map((g) =>
-                      l.jsxs(
-                        "div",
-                        {
-                          children: [
-                            x.length > 1 &&
-                              l.jsxs("h4", {
-                                className: "caster-list-head",
-                                children: [g.className, " spells"],
-                              }),
-                            l.jsx(Cw, {
-                              info: g,
-                              d: m,
-                              play: n.play,
-                              setPlay: j,
-                              onEdit: d,
-                              heroId: n.id,
-                            }),
-                          ],
-                        },
-                        g.classId,
-                      ),
-                    ),
-                    !x.length &&
-                      m.cantrips.length > 0 &&
-                      l.jsxs("p", {
-                        className: "small",
-                        children: [
-                          l.jsxs("strong", {
-                            children: [
-                              "Bonus ",
-                              l.jsx($, {
-                                id: "cantrip",
-                                mark: !1,
-                                children: "cantrips",
-                              }),
-                              ":",
-                            ],
-                          }),
-                          " ",
-                          m.cantrips
-                            .map(
-                              (g) => `${g.name} (${g.source.split(" · ")[0]})`,
-                            )
-                            .join(", "),
-                        ],
-                      }),
-                  ],
-                });
+// The Spells page: the numbers and slots behind the magic, then every spell by level.
+function CfSpells({ m, c, setPlay, casters, onEdit }) {
+  const one = m.spellcastings.length === 1,
+    num = (id, t, el) => cfH("div", { key: id }, cfH("span", { className: "v" }, el), l.jsx($, { id, children: t }));
+  return cfH(
+    "div",
+    { id: "sec-spells", className: "cf-colact" },
+    cfH("div", { className: "cf-pghd" }, l.jsx("h2", { children: "Spells" }), casters.length > 0 && l.jsx("button", { type: "button", className: "link no-print", onClick: onEdit, children: "Choose Spells" })),
+    casters.length > 0 &&
+      cfH(
+        "section",
+        { className: "cf-pc cf-magic", "aria-label": "Spell numbers and slots" },
+        ...m.spellcastings.map((g) =>
+          cfH(
+            "div",
+            { key: g.classId, className: "cf-castrow" },
+            !one && l.jsx("h3", { children: g.className }),
+            num("spellAbility", "Ability", l.jsx("b", { children: g.ability.toUpperCase() })),
+            num("spellDc", "Save DC", l.jsx(ea, { calc: g.dc, what: "spellDc", label: `${g.className} spell save DC` })),
+            num(
+              "spellAttack",
+              "Attack",
+              cfH(
+                Z.Fragment,
+                null,
+                l.jsx(ea, { calc: g.attack, what: "spellAttack", signed: !0, label: `${g.className} spell attack` }),
+                l.jsx(Bs, { label: `${g.className} spell attack`, bonus: g.attack.value }),
+              ),
+            ),
+          ),
+        ),
+        (m.slots.length > 0 || m.pact) &&
+          cfH(
+            "div",
+            { className: "cf-pcbd" },
+            l.jsx(vw, { d: m, play: c.play, setPlay }),
+            m.casterLevel !== void 0 && l.jsx("p", { className: "cf-say2", children: `Your classes share these slots, as a level ${m.casterLevel} caster.` }),
+          ),
+      ),
+    ...casters.map((g) =>
+      l.jsx(CfSheetCard, { title: one ? "Your Spells" : `${g.className} Spells`, hint: l.jsx(CfSpellCount, { g, m }), children: l.jsx(Cw, { info: g, d: m, play: c.play, setPlay, onEdit, heroId: c.id }) }, g.classId),
+    ),
+    // Cantrips from a race or a feat, on a hero who casts nothing else.
+    !casters.length &&
+      l.jsx(CfSheetCard, {
+        title: "Your Cantrips",
+        hint: "as often as you like",
+        children: cfH("ul", { className: "cf-cards" }, ...cfLoneCantrips(m).map(({ s, source }) => l.jsx(Vy, { s, source, roll: Fo(s, { charLevel: m.level, d: m }) }, s.id))),
+      }),
+  );
+}
+const cfLoneCantrips = (m) => m.cantrips.map((x) => ({ s: nr[x.name], source: x.source })).filter((x) => x.s);
+// How many spells are ready or known, out of how many.
+function CfSpellCount({ g, m }) {
+  const sc = m.spellcastings.find((x) => x.classId === g.classId),
+    known = g.mode === "known",
+    n = (known ? g.known : g.prepared).length,
+    of = (known ? sc.spellsKnown : g.preparedLimit) ?? 0,
+    more = [g.always.length > 0 && `${g.always.length} more always prepared`, g.mode === "book" && `${g.known.length} in your spellbook`].filter(Boolean);
+  return cfH("span", { className: n > of ? "cf-over" : "" }, l.jsx($, { id: known ? "spellsKnown" : "spellsPrepared", mark: !1, children: `${n} of ${of} ${known ? "known" : "prepared"}` }), more.map((t) => `, ${t}`));
 }
 // The About page: features, training, notes, the party and the hero's story.
 function CfAbout({ m, c: n, update: o, sub, weapons: D, wide }) {
@@ -43791,7 +43451,9 @@ function Ow({
         return "turn";
       }
     }),
-    pg = ["turn", "spells", "gear", "about"].includes(pg0) ? pg0 : "turn",
+    hasSp = m.spellcastings.length > 0 || m.cantrips.length > 0,
+    tabs = cfDockTabs.filter(([k]) => k !== "spells" || hasSp),
+    pg = tabs.some(([k]) => k === pg0 && k !== "skills") ? pg0 : "turn",
     right = Z.useRef(null),
     setPg = (k) => {
       setPg0(k);
@@ -43802,7 +43464,7 @@ function Ow({
     },
     show = (x) => {
       const t = typeof x === "string" ? { id: x, pg: "turn" } : x;
-      (t.pg === "turn" || t.pg === "gear" || t.pg === "about") && setPg(t.pg);
+      t.pg !== "me" && setPg(t.pg);
       cfShowAt(t);
     },
     cls = A ? `Level ${n.level} ${m.L.classes.length > 1 ? Us(m.L, !0) : A.name}` : "No class yet",
@@ -43859,8 +43521,7 @@ function Ow({
     skills = l.jsx(CfSheetCard, { id: "sec-skills", cls: "cf-skillsc", title: "Skills", hint: trained, children: l.jsx(CfSkills, { m, c: n }) }),
     gear = cfH("div", { className: "cf-vgear" }, l.jsx(CfInventory, { c: n, d: m, update: o })),
     about = l.jsx(CfAbout, { m, c: n, update: o, sub, weapons: D, wide }),
-    hasSp = m.spellcastings.length > 0 || m.cantrips.length > 0,
-    spells = hasSp && l.jsx(CfAllSpells, { m, c: n, setPlay: j, casters: x, onEdit: d }),
+    spells = hasSp && l.jsx(CfSpells, { m, c: n, setPlay: j, casters: x, onEdit: d }),
     foot = l.jsxs("footer", {
       className: "sheet-foot muted small",
       children: [l.jsx(CfSrdCredit, {}), Object.keys(n.overrides).length > 0 && " ⚑ marks a manually overridden value."],
@@ -43882,12 +43543,8 @@ function Ow({
         cfH(
           "nav",
           { className: "cf-vbar no-print", "aria-label": "Pages" },
-          ...[
-            ["turn", "Actions", "turn"],
-            ...(hasSp ? [["spells", "Spells", "spells"]] : []),
-            ["gear", "Gear", "gear"],
-            ["about", "About", "features"],
-          ].map(([k, t, ic]) =>
+          // Skills and saves are always in sight on the left page.
+          ...tabs.filter(([k]) => k !== "skills").map(([k, t, ic]) =>
             cfH("button", { key: k, type: "button", className: `cf-sidetab ${pg === k ? "on" : ""}`, "aria-current": pg === k ? "page" : void 0, onClick: () => setPg(k) }, l.jsx(CfIcon, { k: ic }), l.jsx("span", { children: t })),
           ),
           l.jsx(CfDiceBtn, { cls: "cf-sidetab" }),
@@ -43905,7 +43562,7 @@ function Ow({
           skills,
         ),
         cfH("div", { className: "cf-spine", "aria-hidden": !0 }, l.jsx("i", {}), l.jsx("b", {}), l.jsx("b", {}), l.jsx("b", {})),
-        cfH("div", { className: "cf-page r" }, cfH("div", { className: "cf-scroll", ref: right, tabIndex: 0, role: "region", "aria-label": { turn: "Actions", gear: "Gear", about: "About" }[pg] }, pg === "turn" ? actions : pg === "spells" ? spells : pg === "gear" ? gear : about)),
+        cfH("div", { className: "cf-page r" }, cfH("div", { className: "cf-scroll", ref: right, tabIndex: 0, role: "region", "aria-label": tabs.find(([k]) => k === pg)[1] }, pg === "turn" ? actions : pg === "spells" ? spells : pg === "gear" ? gear : about)),
       ),
       foot,
     );
@@ -43926,7 +43583,7 @@ function Ow({
       cfH("div", { id: "pg-gear", className: "cf-part" }, gear),
       cfH("div", { id: "pg-about", className: "cf-part cf-last" }, about, foot),
     ),
-    l.jsx(CfDock, { tabs: cfDockTabs.filter(([k]) => k !== "spells" || hasSp) }),
+    l.jsx(CfDock, { tabs }),
   );
 }
 function Hw() {

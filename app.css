@@ -1016,12 +1016,6 @@ textarea {
   justify-content: space-between;
   align-items: center;
 }
-.box-lbl {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
 .stack {
   display: flex;
   flex-direction: column;
@@ -1207,12 +1201,6 @@ textarea {
 .big-text {
   font-family: var(--serif);
   font-size: 1.5rem;
-}
-.spell-facts {
-  list-style: none;
-  padding: 0;
-  margin: 0.6rem 0 0;
-  font-size: 0.9rem;
 }
 .resources {
   list-style: none;
@@ -1580,8 +1568,7 @@ textarea {
   margin-left: 0.5rem;
   width: auto;
 }
-.caster h4,
-.caster-list-head {
+.caster h4 {
   margin: 0.6rem 0 0.3rem;
   font-size: 0.9rem;
 }
@@ -1761,12 +1748,7 @@ textarea {
   gap: 0.1rem;
   font-size: 0.78rem;
 }
-.spell-tags {
-  display: inline-flex;
-  gap: 0.2rem;
-}
 .tag.conc,
-.tag.rit,
 .tag.other {
   font-size: 0.65rem;
   padding: 0 0.3rem;
@@ -1778,28 +1760,9 @@ textarea {
   background: #e6eefb;
   color: #1f4f8a;
 }
-.tag.rit {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
 .tag.other {
   background: var(--warn-soft);
   color: var(--warn);
-}
-.counter {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.2rem 0.7rem;
-  font-size: 0.9rem;
-}
-.counter.ok {
-  border-color: var(--ok);
-  color: var(--ok);
-}
-.counter.over {
-  border-color: var(--accent);
-  color: var(--accent);
 }
 .spell-toolbar {
   display: flex;
@@ -1811,56 +1774,14 @@ textarea {
 .spell-toolbar input[type="search"] {
   max-width: 260px;
 }
-.spell-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.2rem 0.5rem;
-}
-.spell-meta {
-  margin-left: auto;
-}
 .star {
   color: var(--gold);
-}
-.spell-group h4 {
-  margin: 0.7rem 0 0.3rem;
-  font-size: 0.85rem;
-}
-.spell-group ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.spell-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.3rem 0.6rem;
-  padding: 0.3rem 0;
-  border-top: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-.spell-row .spell-meta {
-  margin-left: 0;
-}
-.spell-actions {
-  display: inline-flex;
-  gap: 0.3rem;
-  flex-wrap: wrap;
 }
 .cast-choose {
   display: inline-flex;
   gap: 0.3rem;
   flex-wrap: wrap;
   align-items: center;
-}
-.conc-banner {
-  background: #e6eefb;
-  color: #1f4f8a;
-  border-radius: 8px;
-  padding: 0.35rem 0.6rem;
 }
 .rest-lines {
   background: #fff;
@@ -2769,13 +2690,6 @@ textarea {
 .mode-switch button {
   min-width: 4.5em;
 }
-.prep-counter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.8rem;
-  align-items: center;
-  margin: 0.3rem 0 0.5rem;
-}
 .cf-inv li {
   align-items: flex-start;
 }
@@ -3063,7 +2977,6 @@ textarea {
   html[data-theme="dark"] .radio-list label,
   html[data-theme="dark"] .check-list label,
   html[data-theme="dark"] .check-row,
-  html[data-theme="dark"] .counter,
   html[data-theme="dark"] .rest-lines,
   html[data-theme="dark"] .trait-row,
   html[data-theme="dark"] .cf-story:focus {
@@ -3081,7 +2994,6 @@ textarea {
   }
   html[data-theme="dark"] .temp-badge,
   html[data-theme="dark"] .tag.conc,
-  html[data-theme="dark"] .conc-banner,
   html[data-theme="dark"] .kind-core {
     background: #1e2a3a;
     color: #a9c8f0;
@@ -3161,7 +3073,6 @@ textarea {
   html:not([data-theme]) .radio-list label,
   html:not([data-theme]) .check-list label,
   html:not([data-theme]) .check-row,
-  html:not([data-theme]) .counter,
   html:not([data-theme]) .rest-lines,
   html:not([data-theme]) .trait-row,
   html:not([data-theme]) .cf-story:focus {
@@ -3179,7 +3090,6 @@ textarea {
   }
   html:not([data-theme]) .temp-badge,
   html:not([data-theme]) .tag.conc,
-  html:not([data-theme]) .conc-banner,
   html:not([data-theme]) .kind-core {
     background: #1e2a3a;
     color: #a9c8f0;
@@ -3265,7 +3175,6 @@ body {
 }
 .tag,
 .box h3,
-.box-lbl,
 .cf-inv-group {
   text-transform: none;
   letter-spacing: 0;
@@ -3276,11 +3185,6 @@ body {
   font-weight: 700;
   color: var(--ink);
   margin: 0 0 0.45rem;
-}
-.box-lbl {
-  font-size: 0.85rem;
-  color: var(--ink-soft);
-  font-weight: 500;
 }
 .cf-inv-group {
   font-size: 0.85rem;
@@ -3384,13 +3288,6 @@ h3 {
   border-color: var(--arcane);
   color: var(--arcane);
 }
-.spell-meta {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.1rem 0.75rem;
-  align-items: baseline;
-  margin-left: 0.3rem;
-}
 .roll-total.cf-heal {
   color: var(--ok);
 }
@@ -3464,7 +3361,6 @@ h3 {
   html[data-theme="dark"] .roll-label,
   html[data-theme="dark"] .spell-link,
   html[data-theme="dark"] .cf-pack summary,
-  html[data-theme="dark"] .counter.over,
   html[data-theme="dark"] .cx-high {
     color: #afc0ea;
   }
@@ -3516,7 +3412,6 @@ h3 {
   html:not([data-theme]) .roll-label,
   html:not([data-theme]) .spell-link,
   html:not([data-theme]) .cf-pack summary,
-  html:not([data-theme]) .counter.over,
   html:not([data-theme]) .cx-high {
     color: #afc0ea;
   }
@@ -3544,7 +3439,6 @@ h3 {
     html[data-theme="light"]
     body:has(.sheet)
     .slot-tile.open,
-  html[data-theme="light"] body:has(.sheet) .counter,
   html[data-theme="light"] body:has(.sheet) .roll-last,
   html[data-theme="light"] body:has(.sheet) .roll-log li,
   html[data-theme="light"] body:has(.sheet) .shop-list,
@@ -3572,7 +3466,6 @@ h3 {
     html:not([data-theme])
     body:has(.sheet)
     .slot-tile.open,
-  html:not([data-theme]) body:has(.sheet) .counter,
   html:not([data-theme]) body:has(.sheet) .roll-last,
   html:not([data-theme]) body:has(.sheet) .roll-log li,
   html:not([data-theme]) body:has(.sheet) .shop-list,
@@ -3632,11 +3525,6 @@ html[data-theme="light"] body:has(.sheet) {
 .tag.conc {
   background: rgba(154, 116, 38, 0.16);
   color: #6b4e12;
-}
-.conc-banner {
-  background: rgba(154, 116, 38, 0.13);
-  color: #5a4210;
-  border: 1px solid rgba(154, 116, 38, 0.35);
 }
 .slot-legend {
   display: block;
@@ -3996,7 +3884,6 @@ html[data-theme="light"] body:has(.sheet) {
   html[data-theme="dark"] .roll-label,
   html[data-theme="dark"] .spell-link,
   html[data-theme="dark"] .cf-pack summary,
-  html[data-theme="dark"] .counter.over,
   html[data-theme="dark"] .cx-high {
     color: #9bb5f5;
   }
@@ -4012,7 +3899,6 @@ html[data-theme="light"] body:has(.sheet) {
   }
   html[data-theme="dark"] .temp-badge,
   html[data-theme="dark"] .tag.conc,
-  html[data-theme="dark"] .conc-banner,
   html[data-theme="dark"] .kind-core {
     background: rgba(125, 158, 240, 0.16);
     color: #9bb5f5;
@@ -4089,7 +3975,6 @@ html[data-theme="light"] body:has(.sheet) {
   html:not([data-theme]) .roll-label,
   html:not([data-theme]) .spell-link,
   html:not([data-theme]) .cf-pack summary,
-  html:not([data-theme]) .counter.over,
   html:not([data-theme]) .cx-high {
     color: #9bb5f5;
   }
@@ -4105,7 +3990,6 @@ html[data-theme="light"] body:has(.sheet) {
   }
   html:not([data-theme]) .temp-badge,
   html:not([data-theme]) .tag.conc,
-  html:not([data-theme]) .conc-banner,
   html:not([data-theme]) .kind-core {
     background: rgba(125, 158, 240, 0.16);
     color: #9bb5f5;
@@ -4369,23 +4253,6 @@ html[data-theme="light"] body:has(.sheet) {
 }
 /* Spell rows: the Cast button stays on the spell's line, right-aligned; only
    the slot picker (after tapping Cast) drops to its own line. */
-.spell-row {
-  flex-wrap: nowrap;
-}
-.spell-row > .spell-line {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.spell-row > .spell-actions {
-  flex: none;
-  margin-left: auto;
-}
-.spell-row:has(.cast-choose) {
-  flex-wrap: wrap;
-}
-.spell-row:has(.cast-choose) > .spell-actions {
-  flex: 1 1 100%;
-}
 
 /* ---- Full rules text from the SRD 5.1 ---- */
 .spell-link {
@@ -4396,9 +4263,6 @@ html[data-theme="light"] body:has(.sheet) {
   font-size: 0.85em;
   font-weight: 600;
   line-height: 1;
-}
-.spell-row .spell-name .spell-link {
-  display: none; /* rows on the sheet use the ▾ toggle instead */
 }
 .cf-srd {
   margin: 0.35rem 0 0.2rem;
@@ -4482,13 +4346,6 @@ html[data-theme="light"] body:has(.sheet) {
 .cf-srd-tbl th {
   font-weight: 700;
   border-bottom-color: var(--line-strong);
-}
-.spell-row:has(.cf-srd-row) {
-  flex-wrap: wrap;
-}
-.spell-row > .cf-srd-row {
-  flex: 1 1 100%;
-  margin-top: 0.1rem;
 }
 .cf-srd-tog {
   width: 36px;
@@ -5323,7 +5180,6 @@ html:root[data-theme="light"] {
     background-image: none;
   }
   html:root body:has(.sheet) .slot-tile.open,
-  html:root body:has(.sheet) .counter,
   html:root body:has(.sheet) .roll-last,
   html:root body:has(.sheet) .roll-log li,
   html:root body:has(.sheet) .shop-list,
@@ -5394,7 +5250,6 @@ html:root .cf-vitals-line b {
 /* Labels in sentence case: no tracked-out capitals */
 html:root .tag,
 html:root .box h3,
-html:root .box-lbl,
 html:root .cf-inv-group,
 html:root .tip-srd-h,
 html:root .cf-prof-kicker {
@@ -5475,12 +5330,10 @@ html:root .print-view .pp .pp-turnacts li {
 }
 /* Soft spell tags keep their own ink in dark (the solid-tag rule above made it dark) */
 @media screen {
-  html:root[data-theme="dark"] .tag.rit { color: var(--ok); }
   html:root[data-theme="dark"] .tag.other { color: var(--warn); }
   html:root[data-theme="dark"] .tag.conc { color: #a9c8f0; }
 }
 @media screen and (prefers-color-scheme: dark) {
-  html:root:not([data-theme]) .tag.rit { color: var(--ok); }
   html:root:not([data-theme]) .tag.other { color: var(--warn); }
   html:root:not([data-theme]) .tag.conc { color: #a9c8f0; }
 }
@@ -6719,7 +6572,7 @@ html:root .cf-pghd h2 { margin: 0; font: 600 1.9rem/1.15 var(--serif); }
 .cf-chev svg { stroke-width: 2.6; }
 .cf-chev { flex: none; display: flex; font-size: 22px; color: var(--gold); transition: transform 0.15s; }
 .cf-fold.open > .cf-foldhd .cf-chev, .cf-sg:not(.shut) .cf-chev { transform: rotate(180deg); }
-.cf-fold { border-top: 1px solid var(--rule); } .cf-allspells .cf-fold { border: 0; }
+.cf-fold { border-top: 1px solid var(--rule); }
 .cf-foldhd { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 6px 14px 6px 12px; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
 .cf-foldhd .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cf-foldhd strong { font: 600 1.32rem/1.2 var(--serif); } .cf-foldhd small { font-size: 1rem; color: var(--muted); }
@@ -6746,6 +6599,19 @@ html:root .cf-pacts .cf-lvl.ready { --e: #0c3027; border-color: var(--e); color:
 .cf-xp-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .cf-xp-to { color: var(--muted); }
 .cf-xp-bar { flex: 1 1 80px; height: 10px; border-radius: 9px; background: var(--group); box-shadow: inset 0 1px 3px rgba(60, 40, 10, 0.5); overflow: hidden; } .cf-xp-bar i { display: block; height: 100%; background: linear-gradient(#f0cf82, #b98a3c); }
 .cf-xp.ready .cf-xp-to { color: var(--vert); font-weight: 700; }
+
+/* The Spells page */
+.cf-castrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 14px 9px; } .cf-castrow + .cf-castrow { border-top: 1px solid var(--rule); }
+html:root .cf-castrow h3 { grid-column: 1 / -1; margin: 0 0 2px; padding: 0; border: 0; font: 600 1.18rem/1.25 var(--serif); }
+.cf-castrow > div { display: flex; flex-direction: column; align-items: center; color: var(--muted); } .cf-castrow > div + div { border-left: 1px solid var(--rule); }
+.cf-castrow .v { display: flex; align-items: center; gap: 4px; min-height: 44px; } html:root .cf-castrow :is(b, .val-btn) { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: 600 1.7rem/44px var(--serif); color: var(--ink); text-align: center; }
+.cf-magic .slot-rows { display: grid; gap: 2px; } html:root .cf-magic .slot-rows p { margin: 0; } html:root .cf-castrow .roll-btn { min-width: 36px; min-height: 44px; margin-right: -8px; color: var(--azure); opacity: 1; }
+html:root .cf-magic .slot-legend { margin: 0 0 6px !important; font-size: 1rem; line-height: 1.4; }
+html:root .cf-magic .slot-head :is(strong, .term-btn) { font: 700 1.0625rem var(--sans); color: var(--ink); }
+html:root .cf-magic .slot-level { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 40px; padding: 0; border-radius: 0; background: none; font-size: 1rem; } .cf-magic .slot-name { flex: 0 0 4.4em; } .cf-magic .slot-status { margin-left: auto; }
+.cf-say2 { color: var(--muted); line-height: 1.4; } .cf-over { color: var(--gules); font-weight: 600; }
+html:root .cf-play h4.cf-grphd { font: 700 1.0625rem var(--sans); color: var(--ink); } .cf-grphd > span:not([class]) { margin-left: 8px; font-weight: 500; color: var(--ink-soft); }
+.cf-sr .meta strong { color: var(--gules); } .cf-sr .meta strong.heal { color: var(--vert); } /* The arrow has the full text here. */ html:root #sec-spells .spell-link { display: none; } .cf-spells .cf-sr .do { flex-wrap: nowrap; } .cf-spells .cf-sr.choosing .do { flex-wrap: wrap; } .cf-spells .cf-srd-row { flex: 1 1 100%; }
 
 /* Rows of numbers: stats, saving throws, skills */
 .cf-rows { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: 0; padding: 0 14px 4px; list-style: none; background: var(--argent); }
@@ -6877,7 +6743,9 @@ html:root .cf-long .cf-pghd h2 { font-size: 1.65rem; color: #f3ead6; text-shadow
 .cf-long .cf-aboutline, html:root .cf-long .sheet-foot { color: #e4d7bb; text-shadow: 0 1px 3px #000; }
 .cf-long .cf-jumpbtn { background: rgba(24, 8, 4, 0.72); color: #f3ead6; border-color: rgba(224, 178, 98, 0.6); }
 .cf-dock { position: fixed; z-index: 57; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; padding: 0 max(0px, calc(50% - 280px)) env(safe-area-inset-bottom); background: var(--leather); background-color: #35130d; box-shadow: inset 0 2px 1px rgba(255, 205, 170, 0.45), 0 -6px 14px rgba(0, 0, 0, 0.6); }
-.cf-dk { flex: 79.500 1 0; min-width: 0; min-height: 64px; padding: 0; border: 0; background: none; color: #d9c3a4; font: 600 15px var(--sans); white-space: nowrap; text-shadow: 0 1px 2px #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; } .cf-dk { flex: 1 1 0; } .cf-dk.skills span { white-space: normal; line-height: 1; }
+.cf-dk { flex: 79.500 1 0; min-width: 0; min-height: 64px; padding: 0; border: 0; background: none; color: #d9c3a4; font: 600 15px var(--sans); white-space: nowrap; text-shadow: 0 1px 2px #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; } .cf-dk.turn { flex-grow: 64; } .cf-dk.skills { flex-grow: 95; }
+/* With Spells: five even parts. */
+.cf-dock.five .cf-dk { flex: 1 1 0; } .five .cf-dk.skills span { white-space: normal; line-height: 1; }
 .cf-dk.on { color: #ffe2a0; background: linear-gradient(rgba(255, 214, 140, 0.32), rgba(255, 214, 140, 0.05)); box-shadow: inset 0 3px 0 #e2b866, inset 0 6px 12px rgba(0, 0, 0, 0.4); }
 .cf-dock .mid { flex: none; width: 72px; display: flex; justify-content: center; }
 .cf-dock .cf-dicebtn { width: 66px; height: 66px; margin-top: -16px; padding: 0; border: 1px solid #4b310c; border-radius: 50%; background: var(--brass-metal); background-color: #c39545; box-shadow: inset 0 1px 2px #fff6d8, 0 3px 0 #4b310c, 0 6px 10px rgba(0, 0, 0, 0.6); color: #2a1903; font: 700 15px/1 var(--sans); display: flex; flex-direction: column; align-items: center; justify-content: center; } .cf-dock .cf-dicebtn svg { font-size: 30px; }
@@ -6921,7 +6789,7 @@ html:root .cf-play .cf-find input[type="search"] { background: none; border: 0; 
 .cf-wide .cf-page .cf-table { border-radius: 4px; box-shadow: 0 0 0 1px rgba(120, 92, 44, 0.4), 0 3px 6px rgba(60, 40, 10, 0.35) !important; }
 @media (max-width: 720px) { html:root .cf-play .cf-init .btn { font-size: 0.97rem; padding: 0 9px; } html:root .cf-play .cf-init { gap: 6px 8px; } }
 @media (min-width: 1000px) and (max-width: 1180px) {
-  .cf-wide .cf-find { width: 260px; left: 45%; } .topbar { gap: 4px; padding: 0 12px 6px 16px; } html:root .topbar :is(.cf-topbtn, .cf-prof-btn) { padding: 0 8px; } .cf-prof-name { max-width: 130px; }
+  .topbar { gap: 4px; padding: 0 12px 6px 16px; } html:root .topbar :is(.cf-topbtn, .cf-prof-btn) { padding: 0 8px; } .cf-prof-name { max-width: 130px; }
   .cf-binder { grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr); padding: 22px; } .cf-spine i { inset: 18px 11px; } .cf-spine b { width: 108px; }
   .cf-page.l { padding: 18px 36px 16px 22px; } .cf-page.r > .cf-scroll { padding: 16px 18px 18px 36px; } .cf-two { gap: 0 14px; }
 }
@@ -7103,3 +6971,6 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
 .home .cf-slip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 18px 0 0; padding: 14px 20px; border-radius: 3px; background: var(--page) var(--page-img) 0 0/300px; box-shadow: var(--stack); color: var(--ink); }
 .cf-slip strong { font: 600 1.35rem/1.2 var(--serif); } .cf-slip span { display: flex; gap: 10px; } html:root .cf-slip .btn { min-height: 44px; }
 @media (max-width: 479px) { .cf-slip span { width: 100%; } .cf-slip .btn { flex: 1; } }
+/* The search box ends before the links at the top right, also with a long profile name. */
+@media (min-width: 1000px) and (max-width: 1560px) { .cf-wide .cf-find { left: 237px; width: min(400px, calc(100% - 830px)); transform: none; } }
+@media (min-width: 1000px) and (max-width: 1180px) { .cf-wide .cf-find { left: 229px; width: min(400px, calc(100% - 710px)); } }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.42 — 2026-12-29
+
+- Spells have their own tab on the play sheet, on phones and computers: your spell numbers in one row, your slots, then every spell by level. "Cast a Spell" is still under Actions. Heroes without spells don't get the tab.
+- A Wizard also sees the spells in their spellbook that aren't prepared. Searching for one now leads to it.
+- A hero with both normal slots and pact slots sees both counts above each spell level, not only the pact slots.
+- On computers the search box no longer covers the links at the top.
+
 ## v1.41 — 2026-12-29
 
 - A new hero is only saved to My Heroes when you keep it: with "Save and Close" (also half finished), "Finish" or "Play". Looking through the ready-made heroes leaves nothing behind.

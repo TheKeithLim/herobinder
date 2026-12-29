@@ -44,7 +44,7 @@ test("the title, header, version line and credits say Herobinder", async ({ page
   await page.locator(".cf-starter").first().click();
   await page.waitForURL(/#\/build\//);
   await page.goto("./#/");
-  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.41 · part of Guildbinder");
+  await expect(page.locator(".cf-ver")).toHaveText("Herobinder v1.42 · part of Guildbinder");
   const link = page.locator(".cf-ver").getByRole("link", { name: "Guildbinder" });
   await expect(link).toHaveAttribute("href", "https://guildbinder.github.io/");
   await expect(link).not.toHaveAttribute("target");

@@ -17,7 +17,7 @@ export async function storage(page, key) {
 }
 
 // Keeps every fold on the Actions page open, so a test can go straight to a row.
-const FOLDS = ["attack", "cast", "feature", "other", "spells"];
+const FOLDS = ["attack", "cast", "feature", "other"];
 export const openFolds = (page) => page.evaluate((ids) => ids.forEach((x) => localStorage.setItem(`cfp.fold.${x}`, "1")), FOLDS);
 
 /** Pick a ready-made hero on Home ("The Cleric"); returns the new character's id. */
