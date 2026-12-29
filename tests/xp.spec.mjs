@@ -37,6 +37,7 @@ test("a new hero uses XP; the builder can switch to Milestone and back without l
   await startHero(page);
   expect((await hero(page)).levelling).toBe("xp");
   await patch(page, {}, "build");
+  await page.getByRole("button", { name: "Start Higher" }).click();
   const group = page.getByRole("group", { name: "Levelling" });
   await expect(group.getByRole("radio", { name: "XP" })).toBeChecked();
   const cur = page.getByLabel("Current XP");
@@ -62,7 +63,8 @@ test("Quick mode has the same choice", async ({ page }) => {
 test("in the builder XP follows the level until it's set by hand", async ({ page }) => {
   await startHero(page);
   await patch(page, {}, "build");
-  const level = page.locator(".row-fields select").first();
+  await page.getByRole("button", { name: "Start Higher" }).click();
+  const level = page.getByRole("combobox", { name: "Level", exact: true });
   const cur = page.getByLabel("Current XP");
   await level.selectOption("5");
   await expect(cur).toHaveValue("6500");
@@ -85,7 +87,7 @@ test("a hero from before this feature is milestone, unchanged, until switched", 
   // Nothing is added to the saved hero, so it isn't uploaded again.
   const c = await hero(page);
   for (const k of ["levelling", "xp", "xpLog"]) expect(c).not.toHaveProperty(k);
-  await patch(page, {}, "build");
+  await patch(page, {}, "build"); // (above level 1 this part is open already)
   const group = page.getByRole("group", { name: "Levelling" });
   await expect(group.getByRole("radio", { name: "Milestone" })).toBeChecked();
   await group.getByRole("radio", { name: "XP" }).check();

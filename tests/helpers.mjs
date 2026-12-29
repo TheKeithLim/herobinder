@@ -98,3 +98,15 @@ export async function heal(page, n, how = "Add Hit Points") {
   await page.getByLabel("Amount of damage or healing").fill(String(n));
   await page.getByRole("button", { name: how }).click();
 }
+
+/** The builder's name field, and one of its answers. */
+export const nameField = (page) => page.getByRole("textbox", { name: "Name", exact: true });
+export const option = (scope, name) => scope.locator(`.cf-op input[aria-label="${name}"]`);
+/** Open "Read about" for one answer and "Read Everything" in it; gives the full text's box. */
+export async function readAll(page, name) {
+  const arrow = page.getByRole("button", { name: `Read about ${name}`, exact: true }).first();
+  await arrow.or(page.getByRole("button", { name: `Read Everything: ${name}`, exact: true })).first().waitFor();
+  if ((await arrow.count()) && (await arrow.getAttribute("aria-expanded")) === "false") await arrow.click();
+  await page.getByRole("button", { name: `Read Everything: ${name}`, exact: true }).click();
+  return page.getByRole("group", { name, exact: true }).first();
+}

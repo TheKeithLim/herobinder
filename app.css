@@ -602,11 +602,6 @@ textarea {
   background: var(--warn-soft);
   color: var(--warn);
 }
-.issues .sev {
-  font-weight: 800;
-  width: 1em;
-  text-align: center;
-}
 .issues .link {
   margin-left: auto;
 }
@@ -722,9 +717,6 @@ textarea {
 }
 .step h1:focus {
   outline: none;
-}
-.step-issues {
-  margin-top: 1rem;
 }
 .summary {
   grid-area: side;
@@ -4193,7 +4185,9 @@ html[data-theme="light"] body:has(.sheet) {
   html[data-theme="dark"] .char-initial,
   html[data-theme="dark"] .term-q,
   html[data-theme="dark"] .help-icon,
-  html[data-theme="dark"] .prio-1,
+  html[data-theme="dark"] .prio-1 {
+    color: #141925;
+  }
 }
 @media screen and (prefers-color-scheme: dark) {
   html:not([data-theme]) .seg button.on,
@@ -4202,7 +4196,9 @@ html[data-theme="light"] body:has(.sheet) {
   html:not([data-theme]) .char-initial,
   html:not([data-theme]) .term-q,
   html:not([data-theme]) .help-icon,
-  html:not([data-theme]) .prio-1,
+  html:not([data-theme]) .prio-1 {
+    color: #141925;
+  }
 }
 @media screen {
   html[data-theme="dark"] .slot-status .ready-n {
@@ -7092,3 +7088,5 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
 /* Dark paper: holes and arrows need more light than on light paper */
 @media screen { html:root[data-theme="dark"] .cf-build { --chev: #d9ab58; --hole: #0f0c0a; --soft1: #6d614f; } }
 @media screen and (prefers-color-scheme: dark) { html:root:not([data-theme]) .cf-build { --chev: #d9ab58; --hole: #0f0c0a; --soft1: #6d614f; } }
+/* Narrow phones: the mark alone, so "Save and Close" and Menu fit. */
+@media (max-width: 389px) { .cf-at-build .cf-brand-txt { display: none; } }

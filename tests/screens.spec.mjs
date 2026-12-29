@@ -1,12 +1,10 @@
 // Every main screen opens without errors and fits its width.
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, trackErrors, startHero, go, view, hurt, heal } from "./helpers.mjs";
+import { CHARS, PHONE, trackErrors, startHero, go, view, hurt, heal, nameField } from "./helpers.mjs";
 
 const screens = (id) => [
   ["Home", "#/"],
-  ["Concept step", `#/build/${id}/concept`],
-  ["Class step", `#/build/${id}/class`],
-  ["Story step", `#/build/${id}/details`],
+  ...["class", "race", "background", "abilities", "skills", "equipment", "details", "review"].map((q) => [`Builder, ${q}`, `#/build/${id}/${q}`]),
   ["Play sheet", `#/sheet/${id}`],
   ["Print view", `#/print/${id}`],
   ["Rules", "#/rules"],
@@ -32,7 +30,7 @@ for (const [label, opts] of [["desktop", { viewport: { width: 1280, height: 850 
 
 test("desktop header stays on one row, even with a long name", async ({ page }) => {
   await startHero(page);
-  await page.getByLabel(/Character name/).fill("Seraphina Wintermoor of the Silver Vale");
+  await nameField(page).fill("Seraphina Wintermoor of the Silver Vale");
   const id = await page.evaluate(() => JSON.parse(localStorage.getItem("cfpublic.characters.v1"))[0].id);
   await go(page, `#/sheet/${id}`);
   for (let w = 1300; w >= 900; w -= 50) {

@@ -23320,7 +23320,7 @@ const Je = ["str", "dex", "con", "int", "wis", "cha"],
   },
   C0 = {
     races:
-      "A new playable race: ability bonuses, speed, senses, traits, languages and proficiencies. It appears on the Race step.",
+      "A new playable race: ability bonuses, speed, senses, traits, languages and proficiencies. It appears with the other peoples in the builder.",
     subclasses:
       "A new path for an existing class, with features at the levels you choose. It appears with that class’s subclasses.",
     backgrounds:
@@ -26143,40 +26143,6 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
     ],
   });
 }
-function pm({ issues: n, onGo: o }) {
-  return n.length
-    ? l.jsx("ul", {
-        className: "issues",
-        children: n.map((u, c) =>
-          l.jsxs(
-            "li",
-            {
-              className: u.severity,
-              children: [
-                l.jsx("span", {
-                  className: "sev",
-                  "aria-label": u.severity,
-                  children: u.severity === "error" ? "!" : "⚠",
-                }),
-                l.jsx("span", { children: u.message }),
-                o &&
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link",
-                    onClick: () => (
-                      (cfSpellFocus = u.cls ? { cls: u.cls, cantrip: /Cantrip/.test(u.message) } : null),
-                      o(u.step)
-                    ),
-                    children: "Fix",
-                  }),
-              ],
-            },
-            c,
-          ),
-        ),
-      })
-    : null;
-}
 function W0({ rules: n, setRules: o, onBack: u }) {
   const [c, d] = Z.useState(""),
     h = Z.useRef(null),
@@ -28037,15 +28003,6 @@ const ai = (n, o) =>
     ]);
     return (c) => u.has(c);
   };
-function pl({ issues: n, step: o }) {
-  const u = n.filter((c) => c.step === o && (!cfLeftNow || cfLeftNow.has(o)));
-  return u.length
-    ? l.jsx("div", {
-        className: "step-issues",
-        children: l.jsx(pm, { issues: u }),
-      })
-    : null;
-}
 function fr(n) {
   return n.race
     ? n.race.id === "dragonborn"
@@ -29766,7 +29723,7 @@ function Dm(n, o, u = ia()) {
         !D.has(T.needsSpell) &&
         h(
           g.step,
-          `${T.name} only works if you know ${T.needsSpell}. Pick it on the Spells step.`,
+          `${T.name} only works if you know ${T.needsSpell}. Pick it with your spells.`,
         );
   const k = ai(n, o);
   for (const g of k)
@@ -31432,8 +31389,6 @@ function vv({ s: n }) {
     ],
   });
 }
-// Set by a review Fix button: which caster's spells to open (multiclass), and whether at Cantrips.
-let cfSpellFocus = null;
 function bv({ c: n, d: o, at: u, update: c, guided: d = !0 }) {
   const h = u.slot,
     [m, b] = Z.useState(!1),
@@ -32107,7 +32062,7 @@ function CfPicks({ ch, c, m, update, goto, title = !0 }) {
             name: o.name,
             on: got.includes(o.id),
             off: !!from(o.id) || (full && !got.includes(o.id)),
-            tag: from(o.id) ? `From level ${o.minLevel}` : o.needsSpell ? `Needs ${o.needsSpell}` : (CF_LIKE[spec.id] ?? []).slice(0, spec.choose).includes(o.id) ? "Suggested" : void 0,
+            tag: from(o.id) ? `From level ${o.minLevel}` : o.needsSpell && !knows(o.needsSpell) ? `Needs ${o.needsSpell}` : (CF_LIKE[spec.id] ?? []).slice(0, spec.choose).includes(o.id) ? "Suggested" : void 0,
             text: (/fighting-style/.test(spec.id) && CF_STYLE[o.id]) || cfFirstSentence(o.summary),
             read: named && { text: o.summary, kind: /^(record|cantrip)$/.test(spec.effect) && "opt", a: o, b: spec.id },
             pick: () => flip(o.id),
@@ -32272,7 +32227,7 @@ function CfQRace(p) {
             l.jsx(CfBox, {
               children: subs.map((s) => {
                 const k = CF_KIND[s.id];
-                return l.jsx(CfOpt, { group, on: c.subraceId === s.id, name: k?.[0] ?? cfTitle(s.name), text: k?.[1] ?? s.summary, sub: !k && lm(s.abilityBonuses), read: !k && { text: s.traits?.map((t) => `**${t.name}.** ${t.summary}`).join(" "), kind: "subrace", a: s, b: race }, pick: () => change({ subraceId: s.id }) }, s.id);
+                return l.jsx(CfOpt, { group, on: c.subraceId === s.id, name: k?.[0] ?? cfTitle(s.name), text: k?.[1] ?? s.summary, sub: !k && lm(s.abilityBonuses), read: { text: s.traits?.map((t) => `**${t.name}.** ${t.summary}`).join(" "), kind: "subrace", a: s, b: race }, pick: () => change({ subraceId: s.id }) }, s.id);
               }),
             }),
           ),
@@ -32544,7 +32499,7 @@ function CfQTrain(p) {
         })
       : cfH(Z.Fragment, null, rest.map(one), skills.map((ch) => (ch.spec.id === `${cls.id}-skills` ? l.jsx(CfPicks, { ...p, ch: { ...ch, spec: { ...ch.spec, label: "Skills" } } }, ch.spec.id) : one(ch))), l.jsx("p", { className: "cf-say", children: "Trained skills get a bonus on the dice." }), spells.length > 0 && cfH("section", { "aria-label": "Magic" }, l.jsx(CfHd, { children: "Magic" }), l.jsx(CfBox, { children: spells }))),
     shoot && !quick && l.jsx("p", { className: "cf-say", children: `Your first turn: cast ${shoot.name}. It’s free every time.` }),
-    slots.length > 0 && cfH("section", { id: "cf-sec-feats", "aria-label": "Better stats or a feat" }, l.jsx(CfHd, { children: ia().feats ? "Better Stats or a Feat" : "Better Stats" }), slots.map((at) => l.jsx(bv, { c, d: m, at, update, guided: !quick }, at.slot))),
+    slots.length > 0 && cfH("section", { id: "cf-sec-feats", "aria-label": "Better stats or a feat" }, l.jsx(CfHd, { children: ia().feats ? "Better Stats or a Feat" : "Better Stats" }), ia().feats && l.jsx(CfFullSwitch, {}), slots.map((at) => l.jsx(bv, { c, d: m, at, update, guided: !quick }, at.slot))),
   );
 }
 
@@ -34562,8 +34517,7 @@ function ww({ c: n, update: o, onClose: u }) {
       ),
       npSteps = CF_PICK_STEPS.filter((Be) => np.some((E) => E.step === Be)),
       goPicks = () => {
-        (cfSetCarry(n.id, npSteps.slice(1)),
-          u(),
+        (u(),
           (location.hash = `#/build/${n.id}/${npSteps[0]}`));
       };
     return l.jsxs(im, {
@@ -37372,8 +37326,6 @@ try {
   (t0 === "light" || t0 === "dark") &&
     document.documentElement.setAttribute("data-theme", t0);
 } catch {}
-var cfLeftNow = null,
-  cfHid = !1;
 const cfAvList = [
     ["⚔️", "#7A2E22", "fighter"],
     ["✨", "#9A7426", "cleric"],
@@ -42105,6 +42057,7 @@ function useWide() {
   Z.useEffect(() => {
     const q = matchMedia(cfWideQ),
       f = () => setW(q.matches);
+    f(); // it may have changed since the first render
     q.addEventListener("change", f);
     return () => q.removeEventListener("change", f);
   }, []);
@@ -44762,14 +44715,6 @@ function cfNewPicks(before, after, skip = new Set()) {
       !had.has(cfPickKey(x)) &&
       !(x.target && skip.has(x.target)),
   );
-}
-const cfPickStore = (id) => `cfp.picks.${id}`;
-function cfSetCarry(id, steps) {
-  try {
-    steps.length
-      ? sessionStorage.setItem(cfPickStore(id), JSON.stringify(steps))
-      : sessionStorage.removeItem(cfPickStore(id));
-  } catch {}
 }
 j1.createRoot(document.getElementById("root")).render(
   l.jsx(Z.StrictMode, { children: l.jsx(Hw, {}) }),

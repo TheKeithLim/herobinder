@@ -1,7 +1,7 @@
 // Full rules text from the SRD 5.1 (CC-BY-4.0): spells, features, traits, conditions.
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { trackErrors, startHero, go, view } from "./helpers.mjs";
+import { trackErrors, startHero, go, view, readAll } from "./helpers.mjs";
 
 const srd = JSON.parse(readFileSync(new URL("../srd.json", import.meta.url), "utf8"));
 
@@ -81,7 +81,7 @@ test("the ¶ has left the builder; on the play sheet it still opens the dialog",
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/spells`);
-  await expect(page.getByRole("button", { name: "Full description of Fire Bolt" }).first()).toBeVisible();
+  await expect(await readAll(page, "Mage Hand")).toContainText("spectral, floating hand");
   await expect(page.locator(".spell-link")).toHaveCount(0);
   await expect(page.locator("#root, body").first()).not.toContainText("¶");
   await go(page, `#/sheet/${id}`);
