@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { CHARS, storage } from "./helpers.mjs";
+import { CHARS, storage, keepHero } from "./helpers.mjs";
 import { PGRST, DB, device, rpc, sql, offline, uniq, cleanup, useProfile, profileId, heroesOf, rtSent, rtListening } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -12,6 +12,7 @@ const starter = async (page, name) => {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: name }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
 };
 const rename = async (page, name) => {
   const id = (await storage(page, CHARS)).find((c) => !c.name)?.id;
@@ -47,6 +48,27 @@ test("a profile's heroes follow it to another device, both ways", async ({ brows
   await poll(() => heroesOf(ana)[0].name).toBe("Mirela the Bright");
   await a.goto("./");
   await poll(async () => (await wake(a), (await storage(a, CHARS))[0]?.name)).toBe("Mirela the Bright");
+});
+
+test("a new hero is sent only once the Player keeps it, and then once", async ({ browser }) => {
+  const eva = uniq("eva");
+  const a = await device(browser);
+  await useProfile(a, eva);
+  let sent = 0;
+  a.on("request", (r) => (sent += /\/rpc\/cf_save/.test(r.url())));
+  await a.goto("./");
+  await a.locator(".cf-starter", { hasText: "The Fighter" }).click();
+  await a.getByRole("textbox", { name: "Name", exact: true }).fill("Orla");
+  await a.waitForTimeout(1500);
+  await a.goto("./#/");
+  await wake(a);
+  await a.waitForTimeout(1500);
+  expect([sent, heroesOf(eva).length]).toEqual([0, 0]);
+  await a.getByRole("button", { name: "Carry On" }).click();
+  await a.getByRole("button", { name: "Save and Close" }).click();
+  await poll(() => heroesOf(eva).map((h) => h.name)).toEqual(["Orla"]);
+  await a.waitForTimeout(1500);
+  expect(sent).toBe(1);
 });
 
 test("heroes made without a profile are added to it, portraits stored once", async ({ browser }) => {

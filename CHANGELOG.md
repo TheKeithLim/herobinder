@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.41 — 2026-12-29
+
+- A new hero is only saved to My Heroes when you keep it: with "Save and Close" (also half finished), "Finish" or "Play". Looking through the ready-made heroes leaves nothing behind.
+- "Cancel" in the builder throws a new hero away. If you changed something, it asks first.
+- Left the builder another way? My Heroes shows "You were making a Fighter", with "Carry On" and "Throw Away". This works after a reload too. There is one such hero at a time, on this device only.
+- "Guildbinder" at the top of the page and in the Menu takes you back to Guildbinder.
+
 ## v1.40 — 2026-12-29
 
 - Hero pictures on My Heroes are larger, square and in a gold frame, like the ready-made heroes. A hero without a picture shows their class painting.

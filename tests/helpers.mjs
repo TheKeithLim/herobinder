@@ -1,3 +1,4 @@
+export const DRAFT = "cfpublic.draft.v1";
 export const CHARS = "cfpublic.characters.v1";
 export const HOMEBREW = "cfpublic.homebrew.v1";
 
@@ -25,7 +26,18 @@ export async function startHero(page, name = "The Cleric") {
   await openFolds(page);
   await page.locator(".cf-starter", { hasText: name }).click();
   await page.waitForURL(/#\/build\//);
-  return (await storage(page, CHARS))[0].id;
+  return keepHero(page);
+}
+
+/** Keep the new hero that's open in the builder, as the Player does, and go on in the builder. Returns its id. */
+export async function keepHero(page) {
+  const at = new URL(page.url()).hash;
+  await page.getByRole("button", { name: "Save and Close" }).click();
+  await page.waitForURL((u) => u.hash !== at);
+  await page.evaluate((h) => (location.hash = h), at);
+  await page.waitForURL((u) => u.hash === at);
+  await page.locator(".cf-save").waitFor();
+  return at.split("/")[2];
 }
 
 export async function go(page, hash) {

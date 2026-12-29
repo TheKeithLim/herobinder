@@ -1,7 +1,7 @@
 // A save that reached the server but whose answer never came back: the device has to
 // recognise it as its own, and still treat every other device's change as before.
 import { test, expect } from "@playwright/test";
-import { CHARS, storage } from "./helpers.mjs";
+import { CHARS, storage, keepHero } from "./helpers.mjs";
 import { PGRST, DB, CLOUD, device, rpc, sql, offline, uniq, cleanup, useProfile, profileId, heroesOf } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -26,6 +26,7 @@ async function begin(browser, first = "Brann") {
   await a.goto("./");
   await a.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await a.waitForURL(/#\/build\//);
+  await keepHero(a);
   const id = (await storage(a, CHARS))[0].id;
   await edit(a, id, first);
   await poll(() => stored(who)?.name).toBe(first);
@@ -80,6 +81,7 @@ test("a hero that's new online, and several lost answers in a row", async ({ bro
   let lost = await loseAnswer(a);
   await a.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await a.waitForURL(/#\/build\//);
+  await keepHero(a);
   const id = (await storage(a, CHARS))[0].id;
   await poll(() => lost.n).toBe(1);
   await lost.back();

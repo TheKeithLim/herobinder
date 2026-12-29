@@ -3,7 +3,7 @@
 // Supabase stand-in (and a Realtime stand-in in tests/cloud/helpers.mjs).
 import { test, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { CHARS, storage, view } from "./helpers.mjs";
+import { CHARS, storage, view, keepHero } from "./helpers.mjs";
 import { PGRST, DB, device, rpc, sql, offline, uniq, cleanup, useProfile, profileId, heroesOf, rtSent, join } from "./cloud/helpers.mjs";
 
 test.skip(!PGRST || !DB, "needs the local Supabase stand-in (CF_PGRST, CF_DB_URL, CF_JWT_SECRET)");
@@ -28,6 +28,7 @@ async function heroOn(browser, base, starter, name, opts = PC) {
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: starter }).click();
   await page.waitForURL(/#\/build\//);
+  await keepHero(page);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
