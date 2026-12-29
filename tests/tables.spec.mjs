@@ -1231,7 +1231,7 @@ async function heroOn(browser, base, heroName, opts = PC) {
   await page.waitForURL(/#\/build\//);
   const h = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${h}/details`);
-  await page.getByLabel(/Character name/).fill(heroName);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(heroName);
   await poll(() => heroesOf(name).map((x) => x.name)).toEqual([heroName]);
   await page.goto(`./#/sheet/${h}`);
   return { page, id: profileId(name), name, h, bar: page.getByRole("region", { name: "DM's table" }), msgs: page.getByRole("region", { name: "Party messages" }) };
@@ -2091,7 +2091,7 @@ test("a hit is saved within a second or so, and typing still waits for a pause",
   await a.page.goto(`./#/build/${a.h}/details`);
   const rev = () => Number(sql(`select rev from cf_heroes where id = '${a.h}'`)),
     was = rev(),
-    name = a.page.getByLabel(/Character name/);
+    name = a.page.getByRole("textbox", { name: "Name", exact: true });
   for (const x of ["Bo", "Bor", "Borso"]) (await name.fill(x), await a.page.waitForTimeout(1500));
   expect(rev()).toBe(was);
   await poll(rev).toBe(was + 1);
@@ -2127,7 +2127,7 @@ test("a clash says the player's edits are in the History only when there were an
   await a.page.goto(`./#/build/${a.h}/details`);
   await expect(said).toHaveCount(0);
   // With an edit by the player as well, it's said.
-  await clash(() => a.page.getByLabel(/Character name/).fill("Borso"));
+  await clash(() => a.page.getByRole("textbox", { name: "Name", exact: true }).fill("Borso"));
   await expect(said).toHaveCount(1);
 });
 

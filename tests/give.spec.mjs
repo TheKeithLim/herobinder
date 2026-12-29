@@ -61,7 +61,7 @@ async function heroOn(browser, opts = PC) {
   await page.waitForURL(/#\/build\//);
   const h = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${h}/details`);
-  await page.getByLabel(/Character name/).fill("Bors");
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill("Bors");
   await poll(() => heroesOf(name).map((x) => x.name)).toEqual(["Bors"]);
   await page.goto(`./#/sheet/${h}`);
   const p = { page, name, h, id: profileId(name), msgs: page.getByRole("region", { name: "Party messages" }) };
