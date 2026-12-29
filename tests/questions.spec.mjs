@@ -411,3 +411,124 @@ test("the row with the focus isn't under the button bar", async ({ page }) => {
     expect(row).toBeLessThanOrEqual(bar + 1);
   }
 });
+
+test.describe("Type My Own Rolls", () => {
+  const MINE = [11, 17, 9, 14, 14, 6];
+  const type = async (page, rolls) => {
+    await page.getByRole("button", { name: "Type My Own Rolls" }).click();
+    for (const [i, v] of rolls.entries()) await page.getByLabel(`Roll ${i + 1}`, { exact: true }).fill(String(v));
+    await page.getByRole("button", { name: "Place My Rolls" }).click();
+  };
+  const toStats = async (page, cls) => {
+    await newHero(page, cls);
+    for (let i = 0; i < 3; i++) await next(page);
+  };
+  const base = async (page) => Object.values((await hero(page)).base).sort((a, b) => b - a);
+
+  test("places the totals best first, adds the race's bonus after, and shows no dice", async ({ page }) => {
+    const errors = trackErrors(page);
+    await toStats(page, "Fighter");
+    await type(page, MINE);
+    const c = await hero(page);
+    expect(c.abilityMethod).toBe("roll");
+    expect(c.base.str).toBe(17);
+    expect(await base(page)).toEqual([17, 14, 14, 11, 9, 6]);
+    await expect(stat(page, "Strength")).toHaveValue("18"); // human: +1
+    await expect(page.getByText("You rolled 17, 14, 14, 11, 9, 6.")).toBeVisible();
+    await expect(page.locator(".roll-log")).toHaveCount(0);
+    await expect(page.locator(".cf-left")).toHaveCount(0);
+    // They swap like rolled numbers, Start Over puts them back, and a reload keeps them.
+    await page.getByRole("button", { name: "Lower Strength" }).click();
+    expect((await hero(page)).base.str).toBe(14);
+    expect(await base(page)).toEqual([17, 14, 14, 11, 9, 6]);
+    await page.getByRole("button", { name: "Start Over" }).click();
+    expect((await hero(page)).base).toEqual(c.base);
+    await page.reload();
+    await expect(page.getByText("You rolled 17, 14, 14, 11, 9, 6.")).toBeVisible();
+    expect((await hero(page)).base).toEqual(c.base);
+    // Opening it again shows what was typed.
+    await page.getByRole("button", { name: "Type My Own Rolls" }).click();
+    await expect(page.getByLabel("Roll 2", { exact: true })).toHaveValue("17");
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "Use the Usual Numbers" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Change It" }).click();
+    expect(await base(page)).toEqual([15, 14, 13, 12, 10, 8]);
+    expect(errors).toEqual([]);
+  });
+
+  test("only takes six totals from 3 to 18", async ({ page }) => {
+    await toStats(page, "Fighter");
+    const before = (await hero(page)).base;
+    for (const bad of [[11, 19, 9, 14, 14, 6], [11, 17, 2, 14, 14, 6], [11, 17, 9, 14, 14, ""]]) {
+      await type(page, bad);
+      await expect(page.getByRole("alert")).toHaveText("Type six whole numbers from 3 to 18.");
+      await page.getByRole("button", { name: "Cancel" }).click();
+    }
+    expect((await hero(page)).base).toEqual(before);
+  });
+
+  test("asks before it replaces stats the Player moved, and keeps what was typed", async ({ page }) => {
+    await toStats(page, "Fighter");
+    await page.getByRole("button", { name: "Lower Strength" }).click();
+    await type(page, MINE);
+    const dlg = page.getByRole("dialog", { name: "Use Your Own Rolls?" });
+    await dlg.getByRole("button", { name: "Keep What I Have" }).click();
+    expect((await hero(page)).base.str).toBe(14);
+    await expect(page.getByLabel("Roll 2", { exact: true })).toHaveValue("17");
+    await page.getByRole("button", { name: "Place My Rolls" }).click();
+    await dlg.getByRole("button", { name: "Change It" }).click();
+    expect((await hero(page)).base.str).toBe(17);
+  });
+
+  for (const mode of ["guided", "quick"])
+    test(`a table that only allows rolling accepts them (${mode})`, async ({ page }) => {
+      await seed(page, { "cfpublic.rules.v1": JSON.stringify({ ...RULES, abilityMethods: ["roll"] }), "cfpublic.mode": mode });
+      if (mode === "guided") {
+        await toStats(page, "Fighter");
+        await expect(page.locator(".roll-log li")).toHaveCount(6);
+        await type(page, MINE);
+        await next(page);
+        await next(page);
+        await next(page);
+        await page.getByRole("textbox", { name: "Name", exact: true }).fill("Dice");
+        await page.getByRole("button", { name: "Finish" }).click();
+        await title(page, "Dice is ready to play");
+      } else {
+        await page.getByRole("button", { name: "Build My Own Hero" }).click();
+        await pick(page, "Fighter");
+        await type(page, MINE);
+        await expect(page.locator("#step-abilities .cf-left")).toHaveCount(0);
+      }
+      expect((await hero(page)).base.str).toBe(17);
+    });
+
+  test("a new class places them again, unless the Player moved them", async ({ page }) => {
+    await toStats(page, "Fighter");
+    await type(page, MINE);
+    const id = (await hero(page)).id;
+    await go(page, `#/build/${id}/class`);
+    await pick(page, "Wizard");
+    await expect.poll(async () => (await hero(page)).base.int).toBe(17);
+    expect(await base(page)).toEqual([17, 14, 14, 11, 9, 6]);
+    await go(page, `#/build/${id}/abilities`);
+    await page.getByRole("button", { name: "Lower Intelligence" }).click();
+    const moved = (await hero(page)).base;
+    await go(page, `#/build/${id}/class`);
+    await pick(page, "Cleric");
+    const dlg = page.getByRole("dialog");
+    if (await dlg.count()) await dlg.getByRole("button", { name: "Change It" }).click();
+    await expect.poll(async () => (await hero(page)).classId).toBe("cleric");
+    expect((await hero(page)).base).toEqual(moved);
+  });
+
+  for (const colorScheme of ["light", "dark"])
+    for (const [device, opts] of [["desktop", { viewport: { width: 1280, height: 900 } }], ["phone", PHONE]])
+      test(`is readable and fits: ${colorScheme}, ${device}`, async ({ browser }) => {
+        const page = await (await browser.newContext({ ...opts, colorScheme })).newPage();
+        await toStats(page, "Fighter");
+        await type(page, [11, 19, 9, 14, 14, 6]);
+        await page.waitForTimeout(250);
+        expect(await contrastFailures(page)).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      });
+});

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.39 — 2026-12-29
+
+- "Type My Own Rolls" on the stats question, for groups that roll real dice. Type your six totals without your race's bonus; the app places them best first for your class, and you can swap them after that.
+
 ## v1.38 — 2026-12-29
 
 ### Seven questions

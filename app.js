@@ -25743,7 +25743,8 @@ function qs(n, o = Math.random) {
 function Q0(n = Math.random) {
   return [0, 0, 0, 0].map(() => qs(6, n));
 }
-const fm = (n) => n.reduce((o, u) => o + u, 0) - Math.min(...n);
+// The total of a roll: four dice without the lowest, or just the total when the Player rolled real dice.
+const fm = (n) => n.length === 1 ? n[0] : n.reduce((o, u) => o + u, 0) - Math.min(...n);
 function jy(n, o) {
   if (n.some((d) => d === null)) return !1;
   const u = [...n].sort((d, h) => d - h),
@@ -32287,6 +32288,9 @@ function CfQStats({ c, m, change, ask, quick }) {
     bonus = (k) => m.scores[k].value - (c.base[k] ?? 10),
     [draft, setDraft] = Z.useState({}),
     [note, setNote] = Z.useState(""),
+    typedRolls = method === "roll" && c.rolls.length === 6 && c.rolls.every((d) => d.length === 1),
+    [mine, setMine] = Z.useState(null), // the six fields for the Player's own rolls, while open
+    [bad, setBad] = Z.useState(""),
     others = (k) => Je.filter((x) => x !== k && base[x] !== null),
     // The next number up or down that another ability has.
     near = (k, up) => {
@@ -32326,11 +32330,22 @@ function CfQStats({ c, m, change, ask, quick }) {
     },
     own = !empty && !Je.every((k) => c.base[k] === cfSuggestBase(c)[k]),
     go = (x, t) => () => (setNote(""), ask(t, { lost: x !== "manual" && (own || method === "roll") ? ["The stats you have now"] : [], patch: to(x) })),
-    link = (t, f) => l.jsx("button", { type: "button", className: "link", onClick: f, children: t }, t);
+    link = (t, f) => l.jsx("button", { type: "button", className: "link", onClick: f, children: t }, t),
+    // Stays open, with what was typed, when the Player answers "Keep What I Have".
+    place = (e) => {
+      e.preventDefault();
+      const v = mine.map(Number);
+      if (!v.every((x) => Number.isInteger(x) && x >= 3 && x <= 18)) return setBad("Type six whole numbers from 3 to 18.");
+      const h = { ...c, abilityMethod: "roll", rolls: v.map((x) => [x]) };
+      ask("Use Your Own Rolls?", { lost: own ? ["The stats you have now"] : [], patch: { abilityMethod: "roll", rolls: h.rolls, base: cfSuggestBase(h) } });
+    };
+  Z.useEffect(() => (setMine(null), setDraft({}), setNote("")), [c.rolls]);
   return cfH(
     Z.Fragment,
     null,
+    typedRolls && l.jsxs("p", { className: "cf-say", children: ["You rolled ", l.jsx("strong", { children: c.rolls.map(fm).sort((a, b) => b - a).join(", ") }), ". The numbers below include what your race adds."] }),
     method === "roll" &&
+      !typedRolls &&
       c.rolls.length > 0 &&
       l.jsx("ol", {
         className: "roll-log",
@@ -32370,12 +32385,28 @@ function CfQStats({ c, m, change, ask, quick }) {
       points && l.jsx("strong", { children: `${left} point${left === 1 ? "" : "s"} left. ` }),
       points ? (left > 0 ? "Raise a number to spend them. " : left < 0 ? "Lower a number to get back to 0. " : "Lower one number to raise another. ") : swaps ? "Raising a number trades it with another. " : "",
       "The blue number is what you add to your dice.",
-      method === "roll" && " Your DM may limit how often you roll.",
+      method === "roll" && !typedRolls && " Your DM may limit how often you roll.",
     ),
-    cfH(
+    mine &&
+      cfH(
+        "form",
+        { className: "cf-mine", onSubmit: place, noValidate: !0 },
+        l.jsx(CfHd, { children: "Your Own Rolls" }),
+        l.jsxs("p", { children: ["Type your six totals just as you rolled them. ", l.jsx("strong", { children: "Leave out your race’s bonus:" }), " it’s added afterwards."] }),
+        l.jsx("div", {
+          className: "six",
+          children: mine.map((v, i) =>
+            l.jsx("input", { "aria-label": `Roll ${i + 1}`, "aria-invalid": (bad && !(v >= 3 && v <= 18)) || void 0, inputMode: "numeric", autoComplete: "off", autoFocus: i === 0, value: v, onChange: (e) => (setBad(""), setMine(Object.assign([...mine], { [i]: e.target.value.replace(/[^\d]/g, "").slice(0, 2) }))) }, i),
+          ),
+        }),
+        bad && l.jsx("p", { className: "cf-warn", role: "alert", children: bad }),
+        cfH("div", { className: "actions" }, l.jsx("button", { type: "button", className: "btn", onClick: () => (setMine(null), setBad("")), children: "Cancel" }), l.jsx("button", { type: "submit", className: "btn primary", children: "Place My Rolls" })),
+      ),
+    !mine && cfH(
       "div",
       { className: "cf-links" },
       allowed("roll") && link(method === "roll" ? "Roll Again" : "Roll for These Instead", go("roll", "Roll New Stats?")),
+      allowed("roll") && link("Type My Own Rolls", () => setMine(typedRolls ? c.rolls.map((d) => String(d[0])) : Array(6).fill(""))),
       !["standard"].includes(method) && allowed("standard") && !(method === "pointbuy" && cfPointsOk(r)) && link("Use the Usual Numbers", go("standard", "Use the Usual Numbers?")),
       !points && allowed("pointbuy") && !(allowed("standard") && cfPointsOk(r)) && link("Spend Points Instead", go("pointbuy", "Spend Points Instead?")),
       quick && method !== "manual" && allowed("manual") && link("Type Any Number", go("manual", "Type Any Number?")),
@@ -40045,7 +40076,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.38 · part of ",
+          "Herobinder v1.39 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
