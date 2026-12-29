@@ -42251,33 +42251,42 @@ function CfNow({ c, m, show }) {
       ...(Array.isArray(p.effects) ? p.effects : []).map((e) => e.name),
       p.exhaustion > 0 && `Exhaustion ${p.exhaustion}`,
       p.concentration && `Concentrating on ${p.concentration}`,
-      p.inspiration && "Inspired",
-    ].filter(Boolean),
-    up = !!c.classId && c.level < 20 && cfXpReady(c);
-  return ls.length || up
+    ].filter(Boolean);
+  return ls.length
     ? cfH(
         "p",
         { className: "cf-now no-print" },
         ls.length > 0 && l.jsx("button", { type: "button", className: "link", onClick: () => show("sec-cond"), children: ls.join(", ") }),
-        up && l.jsx("button", { type: "button", className: "link", onClick: () => show("sec-rest"), children: `Ready for level ${c.level + 1}` }),
       )
     : null;
 }
-// Rest, Level Up and Inspiration: right under the hero's numbers.
+// Under the hero's numbers: Inspiration, which you have or don't, and Rest.
 function CfPlayActs({ c }) {
-  const lv = !!c.classId && c.level < 20,
-    up = lv && cfXpReady(c),
-    ins = !!c.play?.inspiration,
-    face = (ic, t, sub) => cfH("span", { className: "in" }, l.jsx(CfIcon, { k: ic }), l.jsx("b", { children: t }), l.jsx("small", { children: sub }));
+  const ins = !!c.play?.inspiration;
   return cfH(
     "div",
-    { className: "cf-pacts no-print", role: "group", "aria-label": "Rest, level up and inspiration" },
+    { className: "cf-pacts no-print" },
+    cfH(
+      "button",
+      { type: "button", className: `cf-insp ${ins ? "on" : ""}`, "aria-pressed": ins, onClick: () => cfAct("insp") },
+      l.jsx("i", { "aria-hidden": !0, children: l.jsx(CfIcon, { k: "insp" }) }),
+      cfH("span", null, l.jsx("b", { children: "Inspiration" }), " ", l.jsx("small", { children: ins ? "ready to use" : "none right now" })),
+    ),
     l.jsx(CfDrop, {
-      label: face("rest", "Rest", "short or long"), title: "Take a short or long rest", cls: "cf-rest", btnCls: "btn", align: "left",
+      label: cfH("span", { className: "in" }, l.jsx(CfIcon, { k: "rest" }), "Rest"), title: "Take a short or long rest", cls: "cf-rest", btnCls: "btn", align: "right",
       children: (close) => cfItems(close, [["Short Rest: about an hour", () => cfAct("short")], ["Long Rest: a night's sleep", () => cfAct("long")]]),
     }),
-    lv && l.jsx("button", { type: "button", className: `btn cf-lvl ${up ? "ready" : ""}`, onClick: () => cfAct("level"), children: face("up", "Level Up", up ? `ready for ${c.level + 1}` : cfXpOn(c) ? `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` : `to level ${c.level + 1}`) }),
-    l.jsx("button", { type: "button", className: `btn cf-insp ${ins ? "on" : ""}`, "aria-pressed": ins, onClick: () => cfAct("insp"), children: face("insp", "Inspiration", ins ? "ready to use" : "none right now") }),
+  );
+}
+// By the hero's level: XP so far and Level Up. Quiet until a level is ready.
+function CfLevelLine({ c }) {
+  if (!c.classId || c.level >= 20) return null;
+  const up = cfXpReady(c);
+  return cfH(
+    "p",
+    { className: "cf-lvline no-print" },
+    cfXpOn(c) && !up && l.jsx("span", { children: `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` }),
+    l.jsx("button", { type: "button", className: up ? "cf-lvl ready" : "cf-lvl link", onClick: () => cfAct("level"), children: up ? `Level Up to ${c.level + 1}` : "Level Up" }),
   );
 }
 // The six stats. Tap one to roll a check.
@@ -43488,6 +43497,7 @@ function Ow({
         { className: "sheet-title" },
         l.jsx(CfName, { text: n.name || "Unnamed hero" }),
         l.jsx("p", { className: "cf-sub", children: wide ? `${fr(m.L) || "No race yet"}, ${cls}` : cls }),
+        l.jsx(CfLevelLine, { c: n }),
       ),
     ),
     hp = cfH("div", { className: "cf-pin", ref: cfPinRef }, l.jsx(CfInitiative, { c: n, m }), l.jsx(CfHp, { m, play: n.play, setPlay: j, c: n, update: o })),
