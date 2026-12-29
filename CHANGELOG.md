@@ -1,5 +1,26 @@
 # Changelog
 
+## v1.38 — 2026-12-29
+
+### Seven questions
+- Making a hero is now seven questions, one page each: class, race, background, stats, training, gear and name. A good answer is already picked for each, so a new Player can press Next and type a name.
+- Questions you haven't reached say "Not yet". "Question 2 of 7" opens the list of your answers; on a computer they stay on the left page.
+- Tap an answer to pick it, or its arrow to read about it. "Read Everything" has the full text.
+- "Start Higher" on the first page has the level, hit points, XP or milestone, and a second class.
+- Stats show the whole number, with what your race adds. Use the knobs or type.
+- Skills, spells, feats and improvements are together under Training.
+- After a change of class, race or background, whatever no longer fits gets a new suggestion. If that would clear something you picked, the app asks first.
+- "Suggest a Name", and a painting for every class to use as a portrait.
+- "Save and Close" leaves the builder. A new hero carries on where you stopped.
+- Quick mode has the same questions on one page, without suggestions.
+- Opening the builder never changes a hero you already have.
+
+### Also
+- In dark mode, the cards in the builder and the level-up window are dark paper instead of blue.
+- The "Add photo" label on the play sheet is sharp again.
+- Buttons on the table rules, homebrew and profiles pages capitalize their main words.
+- A window made narrower or wider while the app opens gets the right layout.
+
 ## v1.37 — 2026-12-29
 
 ### A new look

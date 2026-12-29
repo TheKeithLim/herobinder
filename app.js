@@ -31712,7 +31712,14 @@ function cfSuggestPick(ch, cls) {
   return [...cfPrefer([...keep, ...want], ids, Math.min(ch.spec.choose, ids.length)), ...ch.selected.filter((x) => ch.locked.some((o) => o.id === x))];
 }
 /** Scores the way most heroes of the class like them, for the hero's method and rolls. */
-function cfSuggestBase(c, order = Dt[c.classId]?.suggestedOrder ?? Je, budget = ia().pointBuyBudget) {
+// The class's own order, with what its other classes ask for (13) moved up front.
+function cfStatOrder(c) {
+  const order = Dt[c.classId]?.suggestedOrder ?? Je,
+    asks = c.multiclass.length ? [c.classId, ...c.multiclass.map((x) => x.classId)].map((x) => hr[x]?.prereq) : [],
+    need = asks.flatMap((x) => [...(x?.all ?? []), ...(x?.any ? [order.find((k) => x.any.includes(k))] : [])]);
+  return [...order].sort((a, b) => need.includes(b) - need.includes(a));
+}
+function cfSuggestBase(c, order = cfStatOrder(c), budget = ia().pointBuyBudget) {
   const place = (v) => Object.fromEntries(order.map((k, i) => [k, v[i]])),
     top = [...hm].sort((a, b) => b - a);
   if (c.abilityMethod === "roll") return place(c.rolls.map(fm).sort((a, b) => b - a));
@@ -32917,7 +32924,7 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
     magic = cfIsCaster(c, m),
     errors = issues.filter((x) => x.severity === "error"),
     // Other warnings are said where they belong: points left, spells to prepare, numbers set by hand.
-    notes = issues.filter((x) => x.severity === "warning" && (x.step === "equipment" || /over its maximum|Multiclassing/.test(x.message)));
+    notes = issues.filter((x) => x.severity === "warning" && (x.step === "equipment" || /over its maximum/.test(x.message) || (/Multiclassing/.test(x.message) && Je.every((k) => c.base[k] !== null))));
   Z.useLayoutEffect(() => {
     if (!reached || quick) return;
     if (page !== asked) return location.replace(`#/build/${c.id}/${page}`);
@@ -40037,7 +40044,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.37 · part of ",
+          "Herobinder v1.38 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),

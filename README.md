@@ -98,6 +98,16 @@ them yourself, see that job's steps and set `CF_DB_URL`, `CF_PGRST` and
 GitHub runs them on every pull request and on every push to `main`
 (`.github/workflows/test.yml`), and posts a preview link on each pull request.
 
+## The builder
+
+A new hero is made with seven questions, one page each (`nw` and the `CfQ…`
+pages in `app.js`). Suggestions (`cfSuggest`) fill in a question when a new hero
+first reaches it, and again after a change of class, race or background. Which
+questions a new hero has reached is kept on the device under `cfp.new.<id>`, not
+in the saved hero. Without that entry a hero counts as finished, and opening the
+builder never changes it. Quick mode shows the same questions on one page and
+suggests nothing.
+
 ## XP and milestone levelling
 
 Each hero levels by **XP** or by **milestone**, chosen in the builder next to

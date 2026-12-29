@@ -16,7 +16,7 @@ const starter = async (page, name) => {
 const rename = async (page, name) => {
   const id = (await storage(page, CHARS)).find((c) => !c.name)?.id;
   await page.goto(`./#/build/${id}/details`);
-  await page.getByLabel(/Character name/).fill(name);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
   return id;
 };
 const wake = (page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
@@ -43,7 +43,7 @@ test("a profile's heroes follow it to another device, both ways", async ({ brows
   await expect(b).toHaveURL(/#\/profiles/);
 
   await b.goto(`./#/build/${id}/details`);
-  await b.getByLabel(/Character name/).fill("Mirela the Bright");
+  await b.getByRole("textbox", { name: "Name", exact: true }).fill("Mirela the Bright");
   await poll(() => heroesOf(ana)[0].name).toBe("Mirela the Bright");
   await a.goto("./");
   await poll(async () => (await wake(a), (await storage(a, CHARS))[0]?.name)).toBe("Mirela the Bright");
@@ -126,7 +126,7 @@ test("a save reaches the profile's other devices in seconds, with one nudge, and
   await poll(names).toEqual(["Mirela"]);
   const n = nudges(ana),
     rev = heroesOf(ana)[0].rev;
-  await a.getByLabel(/Character name/).fill("Mirela the Bright");
+  await a.getByRole("textbox", { name: "Name", exact: true }).fill("Mirela the Bright");
   await poll(names).toEqual(["Mirela the Bright"]);
   // One save, one nudge: the device that hears it has nothing to answer.
   await a.waitForTimeout(5000);
@@ -184,9 +184,9 @@ test("edits that clash are kept in the history, and old copies can be restored",
 
   await offline(a, true);
   await a.goto(`./#/build/${id}/details`);
-  await a.getByLabel(/Character name/).fill("Brann (A's edit)");
+  await a.getByRole("textbox", { name: "Name", exact: true }).fill("Brann (A's edit)");
   await b.goto(`./#/build/${id}/details`);
-  await b.getByLabel(/Character name/).fill("Brann (B's edit)");
+  await b.getByRole("textbox", { name: "Name", exact: true }).fill("Brann (B's edit)");
   await poll(() => heroesOf(ana)[0].name).toBe("Brann (B's edit)");
   await offline(a, false);
   await wake(a);
