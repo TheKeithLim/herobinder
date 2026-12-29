@@ -7077,7 +7077,7 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
   .cf-build .cf-page.l { padding: 26px 50px 24px 28px; } .cf-sofar > .cf-frame { margin: 14px 0 16px; }
   .cf-qpage { min-height: 100%; box-sizing: border-box; padding: 22px 40px 22px 62px; display: flex; flex-direction: column; }
   .wide .cf-qtop { min-height: 0; font-size: 17px; } .wide .cf-studs { gap: 9px; }
-  .wide .cf-qnav { position: static; margin-top: auto; padding: 18px 0 0; justify-content: flex-end; gap: 14px; background: none; box-shadow: none; } .wide .cf-qnav .btn:is(.primary, .ok) { flex: none; min-width: 220px; }
+  .wide .cf-qnav { position: sticky; z-index: 3; bottom: 0; margin: auto 0 0; padding: 14px 0 12px; justify-content: flex-end; gap: 14px; background: var(--page) var(--page-img) 0 0/300px; box-shadow: 0 -10px 10px -10px rgba(60, 40, 10, 0.45); } .wide .cf-qnav .btn:is(.primary, .ok) { flex: none; min-width: 220px; }
   .cf-box.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cf-box.grid > .cf-op { border-top: 0; } .cf-box.grid .hd strong { font-size: 20px; } .cf-box.grid .cf-op .rw, .cf-box.grid .rw > label { height: 100%; } .cf-box.grid .rw > label { padding-right: 12px; }
   .wide .cf-line { justify-content: flex-start; gap: 12px; } .wide .cf-links { justify-content: space-between; }
   .wide .cf-st { gap: 14px; padding: 8px 16px 8px 18px; } .wide .cf-st .tx strong { font-size: 21px; } .wide .cf-st .tx span { font-size: 16px; } html:root .wide .cf-st input { width: 60px; } .wide .cf-st b { width: 40px; font-size: 23px; }
