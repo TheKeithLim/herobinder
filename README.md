@@ -25,7 +25,7 @@ Herobinder is ready" with a Reload button.
 | `cloud-config.js` | Online profile settings: the Supabase project URL and public key. Empty means sync is off. |
 | `supabase/schema.sql` | The online profiles database: run it in the Supabase SQL editor. |
 | `sw.js` | Offline cache. Its `FILES` list must name every file the app needs. |
-| `img/` | The oak table, leather, paper, brass and wax, and the four paintings on the home page. |
+| `img/` | The oak table, leather, paper, brass and wax, and one painting for each class. |
 | `fonts/` | Barlow Semi Condensed (interface and numbers), Spectral (headings and prose) and Grenze Gotisch (the name in the header) for the app; Alegreya and Source Sans 3 for the paper sheet. All under the SIL Open Font License 1.1; each family's licence and copyright notice is in `fonts/OFL-*.txt`. |
 | `manifest.webmanifest`, `icon-*.png` | Home-screen install. |
 
@@ -252,9 +252,17 @@ This work includes material taken from the System Reference Document 5.1 ("SRD 5
 
 That material is in `srd.json`: full text for spells, features, traits and conditions. The one-line summaries in `app.js` and the descriptions in `own-text.json` (what the SRD doesn't cover) are the app's own words. Page numbers ("PHB 58") point to the Player's Handbook (2014) and don't come from the SRD.
 
-The paintings of the ready-made heroes are details of works in the public domain:
+The class paintings are details of works in the public domain:
 
 - The Fighter: *Chivalry*, Frank Dicksee, 1885
 - The Cleric: *Joan of Arc*, John Everett Millais, 1865
 - The Rogue: *Saint Francis in Meditation*, Francisco de Zurbarán, 1630s
 - The Wizard: *The Alchemist*, Joseph Wright of Derby, 1771
+- The Barbarian: *Thor's Fight with the Giants*, Mårten Eskil Winge, 1872
+- The Bard: *Buffoon Playing a Lute*, Frans Hals, about 1623
+- The Druid: *The Druidess*, Alexandre Cabanel, 1868 (photo: Rvalette, Wikimedia Commons, CC BY-SA 3.0, cropped; this crop is under the same license)
+- The Monk: *Emperor Wu Meets Bodhidharma*, Nakamura Fusetsu, 1914 (photo: Sailko, Wikimedia Commons, CC BY 3.0, cropped)
+- The Paladin: *The Vigil*, John Pettie, 1884
+- The Ranger: *Colonel Acland and Lord Sydney: The Archers*, Joshua Reynolds, 1769
+- The Sorcerer: *The Magic Circle*, John William Waterhouse, 1886
+- The Warlock: *The Crystal Ball*, John William Waterhouse, 1902
