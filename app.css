@@ -7010,6 +7010,9 @@ html:root .cf-build input[type="search"] { background-color: var(--field); color
 .cf-higher h3 { margin-top: 18px; font: 700 20px/1.2 var(--serif); }
 html:root .cf-build .choice .row-fields select { padding: 0 30px 0 10px; font-size: 16px; background-position: right 6px center; }
 .cf-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--muted); font-size: 16px; } .cf-line strong { color: var(--ink); }
+.cf-mine { margin-top: 14px; padding: 4px 12px 14px; border: 1px solid var(--edge); border-radius: 4px; background: var(--argent); }
+.cf-mine .six { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 10px 0; } .cf-mine .actions { justify-content: flex-end; margin-top: 12px; }
+html:root .cf-mine .six input { width: 100%; min-width: 0; height: 46px; box-sizing: border-box; padding: 0; border: 1px solid var(--edge); border-radius: 4px; background: var(--field); color: var(--ink); font: 600 21px var(--serif); text-align: center; } html:root .cf-mine .six input[aria-invalid] { border: 2px solid var(--gules); }
 .cf-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; }
 .cf-pick + .cf-pick { margin-top: 4px; }
 .cf-pick.flash { border-radius: 4px; outline: 3px solid var(--azure); outline-offset: 5px; }
@@ -7079,7 +7082,9 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
   .cf-build .cf-page.l { padding: 26px 50px 24px 28px; } .cf-sofar > .cf-frame { margin: 14px 0 16px; }
   .cf-qpage { min-height: 100%; box-sizing: border-box; padding: 22px 40px 22px 62px; display: flex; flex-direction: column; }
   .wide .cf-qtop { min-height: 0; font-size: 17px; } .wide .cf-studs { gap: 9px; }
-  .wide .cf-qnav { position: sticky; z-index: 3; bottom: 0; margin: auto 0 0; padding: 14px 0 12px; justify-content: flex-end; gap: 14px; background: var(--page) var(--page-img) 0 0/300px; box-shadow: 0 -10px 10px -10px rgba(60, 40, 10, 0.45); } .wide .cf-qnav .btn:is(.primary, .ok) { flex: none; min-width: 220px; }
+  .wide .cf-qnav { position: sticky; z-index: 3; bottom: 0; margin: auto 0 0; padding: 14px 0 12px; justify-content: flex-end; gap: 14px; background: none; box-shadow: none; }
+  /* Paper behind the buttons, with soft edges, so what scrolls under them fades out */
+  .wide .cf-qnav::before { content: ""; position: absolute; z-index: -1; inset: -14px -24px 0; background: var(--page) var(--page-img) 0 0/300px; mask: linear-gradient(transparent, #000 22px), linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-composite: intersect; } .wide .cf-qnav .btn:is(.primary, .ok) { flex: none; min-width: 220px; }
   .cf-box.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .cf-box.grid > .cf-op { border-top: 0; } .cf-box.grid .hd strong { font-size: 20px; } .cf-box.grid .cf-op .rw, .cf-box.grid .rw > label { height: 100%; } .cf-box.grid .rw > label { padding-right: 12px; }
   .wide .cf-line { justify-content: flex-start; gap: 12px; } .wide .cf-links { justify-content: space-between; }
   .wide .cf-st { gap: 14px; padding: 8px 16px 8px 18px; } .wide .cf-st .tx strong { font-size: 21px; } .wide .cf-st .tx span { font-size: 16px; } html:root .wide .cf-st input { width: 60px; } .wide .cf-st b { width: 40px; font-size: 23px; }
