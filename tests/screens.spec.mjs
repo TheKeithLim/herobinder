@@ -116,12 +116,12 @@ test("phone: tapping a term keeps its tooltip on screen", async ({ browser }) =>
   }
 });
 
-test("desktop: a hero card shows its class icon and keeps its buttons on one row", async ({ page }) => {
+test("desktop: a hero card shows its class painting and keeps its buttons on one row", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await startHero(page);
   await page.goto("./");
   const card = page.locator(".char-card").first();
-  await expect(card.locator("img.char-classic")).toBeVisible();
+  await expect(card.locator('.char-main img[src^="img/"]')).toBeVisible();
   const mids = await card
     .locator(".char-actions > *")
     .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));

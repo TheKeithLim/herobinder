@@ -4278,11 +4278,6 @@ html[data-theme="light"] body:has(.sheet) {
   }
 }
 
-/* Hero cards: class icon when there's no portrait (its own ring, no gold border). */
-.char-main img.char-classic {
-  border: 0;
-}
-
 /* Hero card actions stay on one row: Play, Edit, ⋯, then the date. */
 .char-list {
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -5420,8 +5415,7 @@ html:root .ability[data-ab] {
   padding-left: 8px;
 }
 /* Shield icons (class, starter, ability) keep their shape: no round crop */
-html:root img.opt-ic,
-html:root img.char-classic {
+html:root img.opt-ic {
   border-radius: 0;
   background: none;
   object-fit: contain;
@@ -6695,7 +6689,13 @@ html:root .home .cf-keep a, html:root .home .cf-keep .link, html:root .home .cf-
 html:root .home .cf-ver { font-size: 0.95rem; }
 html:root .home .char-list { margin-top: 22px; gap: 24px; }
 html:root .home .char-card, html:root .home .cf-prof-card, html:root .home .notice { border: 0; border-radius: 3px; background: var(--page) var(--page-img) 0 0/300px; box-shadow: var(--stack); color: var(--ink); }
-html:root .home .char-main img:not(.char-classic) { border: 3px solid; border-color: #f2d189 #a9782f #6a4617 #dcb365; box-shadow: 0 2px 5px rgba(40, 24, 6, 0.6); }
+/* Hero pictures: a square gilt frame, like the ready-made heroes. */
+html:root .home .char-main { gap: 16px; }
+html:root .home .char-main img { object-position: 50% 20%; }
+html:root .home .char-initial { background: #4a1d15 url(img/leather.webp) 0 0/170px; color: #efcf8b; font-size: 2.4rem; }
+html:root .home .char-main img, html:root .home .char-initial { width: 104px; height: 104px; box-sizing: border-box; }
+html:root .home .char-main img, html:root .home .char-initial { border: 5px solid; border-color: #dcb365 #8c6227 #6a4617 #c0934a; border-radius: 0; outline: 1px solid #3b2609; box-shadow: 2px 4px 8px rgba(40, 24, 6, 0.6); }
+@media (max-width: 359px) { html:root .home .char-main { gap: 12px; } html:root .home .char-main img, html:root .home .char-initial { width: 76px; height: 76px; } }
 html:root .home .cf-prof-card, html:root .home .notice { margin-top: 18px; padding: 14px 18px; }
 html:root .home .cf-prof-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .cf-prof-card > div { display: flex; flex-direction: column; }
