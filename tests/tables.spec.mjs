@@ -1138,7 +1138,7 @@ test("undo at the same moment as a claim, a save, another undo or leaving: one s
     a = await prof("uf", "Bors");
   await sit(t, a);
   for (let i = 0; i < 12; i++) {
-    sql("delete from cf_rate");
+    sql(`delete from cf_rate where key like '%${t.id}' or key like '%${a.id}'`); // only its own: other tests rely on theirs
     const k = ek(),
       { id } = await t.hp(a.h, "damage", 1, k);
     // Against a device claiming it.
