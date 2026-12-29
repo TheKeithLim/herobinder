@@ -303,16 +303,16 @@ test("every spell has the same Cast button, on the spell's own line", async ({ p
   await page.setViewportSize({ width: 1280, height: 800 });
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await view(page, "Actions");
-  const rows = page.locator("#sec-spells .spell-row");
+  await view(page, "Spells");
+  const rows = page.locator("#sec-spells .cf-sr");
   const n = await rows.count();
   expect(n).toBeGreaterThan(5);
   const info = await rows.evaluateAll((els) =>
     els.map((r) => {
-      const b = r.querySelector(".spell-actions button");
-      const line = r.querySelector(".spell-line").getBoundingClientRect();
+      const b = r.querySelector(".do button");
+      const line = r.querySelector(".txt").getBoundingClientRect();
       const br = b?.getBoundingClientRect();
-      return { name: r.querySelector(".spell-line").innerText.split("\n")[0], text: b?.innerText.trim(), icon: !!b?.querySelector("svg"), sameLine: !!br && br.top < line.bottom && br.bottom > line.top };
+      return { name: r.querySelector(".txt").innerText.split("\n")[0], text: b?.innerText.trim(), icon: !!b?.querySelector("svg"), sameLine: !!br && br.top < line.bottom && br.bottom > line.top };
     }),
   );
   for (const r of info) {
@@ -339,7 +339,7 @@ test("phone: one long page; the bar at the bottom jumps to each part and marks w
     const id = await startHero(page);
     await go(page, `#/sheet/${id}`);
     const dock = page.locator(".cf-dock");
-    for (const [name, sel] of [["Skills / Saves", ".cf-stats"], ["Gear", "#sec-gear"], ["About", ".cf-vstory"], ["Actions", ".cf-colact"]]) {
+    for (const [name, sel] of [["Spells", "#sec-spells"], ["Skills / Saves", ".cf-stats"], ["Gear", "#sec-gear"], ["About", ".cf-vstory"], ["Actions", ".cf-colact"]]) {
       await dock.getByRole("button", { name, exact: true }).click();
       await expect(dock.locator("button.on"), `after tapping ${name}`).toHaveText(name);
       await expect

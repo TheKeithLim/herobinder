@@ -61,16 +61,16 @@ test("a spell row's ▾ opens the full text below it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page, "The Cleric");
   await go(page, `#/sheet/${id}`);
-  await view(page, "Actions");
-  const row = page.locator("#sec-spells .spell-row", { hasText: /^Bless/ });
-  await expect(row.locator(".spell-name .spell-link")).toBeHidden();
+  await view(page, "Spells");
+  const row = page.locator("#sec-spells .cf-sr", { hasText: /^Bless/ });
+  await expect(row.locator(".spell-link")).toBeHidden();
   const tog = row.getByRole("button", { name: "Show full rules text of Bless" });
   await tog.click();
   const panel = row.locator(".cf-srd-row");
   await expect(panel.locator(".cf-srd-meta")).toContainText("1st-level enchantment · Casting time 1 action · Range 30 feet");
   await expect(panel).toContainText("add the number rolled to the attack roll or saving throw");
   // the panel spans the row, under the name and the buttons
-  const [p, line] = [await panel.boundingBox(), await row.locator(".spell-line").boundingBox()];
+  const [p, line] = [await panel.boundingBox(), await row.locator(".txt").boundingBox()];
   expect(p.y).toBeGreaterThan(line.y + line.height - 1);
   await row.getByRole("button", { name: "Hide full rules text of Bless" }).click();
   await expect(panel).toHaveCount(0);
