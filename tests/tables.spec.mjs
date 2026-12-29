@@ -201,7 +201,8 @@ test("invites end after 12 hours, when the room closes, or after 5 minutes witho
   const t = await dm(),
     a = await prof("ea", "Bors");
   const ended = async () => {
-    expect(await tinv(a)).toEqual([]);
+    // A row another test's clean-up holds is skipped until the next read.
+    await expect.poll(() => tinv(a)).toEqual([]);
     expect((await t.read()).invites[0].status).toBe("expired");
     const id = sql(`select id from cf_table_invites where hero_id = '${a.h}'`);
     expect((await answer(a, Number(id))).body.message).toBe("cf:no-invite");
