@@ -31664,6 +31664,7 @@ const CF_CLASS = {
     "mage-hand": "A ghostly hand fetches things for you.",
     "minor-illusion": "Makes a small sound or picture.",
     "fire-bolt": "120 feet. 1d10 fire damage.",
+    "eldritch-blast": "120 feet. 1d10 force damage.",
     "acid-splash": "60 feet. 1d6 acid damage.",
     "chill-touch": "120 feet. 1d8 damage and stops healing.",
     "ray-of-frost": "60 feet. 1d8 cold damage and slows.",
