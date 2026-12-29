@@ -42287,6 +42287,7 @@ function CfLevelLine({ c }) {
     { className: "cf-lvline no-print" },
     cfXpOn(c) && !up && l.jsx("span", { children: `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` }),
     l.jsx("button", { type: "button", className: up ? "cf-lvl ready" : "cf-lvl link", onClick: () => cfAct("level"), children: up ? `Level Up to ${c.level + 1}` : "Level Up" }),
+    !cfXpOn(c) && l.jsx("span", { children: "when your DM says so" }),
   );
 }
 // The six stats. Tap one to roll a check.
