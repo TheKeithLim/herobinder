@@ -9,7 +9,7 @@ for (const colorScheme of ["light", "dark"]) {
       await page.goto("./");
       const found = await contrastFailures(page);
       const id = await startHero(page);
-      for (const hash of [`#/build/${id}/details`, `#/build/${id}/class`, "#/", `#/sheet/${id}`]) {
+      for (const hash of [...["class", "race", "background", "abilities", "skills", "equipment", "details", "review"].map((q) => `#/build/${id}/${q}`), "#/", `#/sheet/${id}`]) {
         await go(page, hash);
         await page.waitForTimeout(250);
         found.push(...(await contrastFailures(page)));

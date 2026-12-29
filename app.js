@@ -23129,6 +23129,7 @@ function b0() {
       return (
         N.abilityMethod === "pointbuy" &&
           (N.base = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }),
+        cfSetReached(N.id, []),
         o((x) => [N, ...x]),
         N.id
       );
@@ -23144,9 +23145,7 @@ function b0() {
       );
     }, []),
     m = Z.useCallback((y) => {
-      try {
-        localStorage.removeItem("cfp.left." + y);
-      } catch {}
+      cfSetReached(y, null);
       o((N) => N.filter((x) => x.id !== y));
     }, []),
     b = Z.useCallback((y) => {
@@ -23321,7 +23320,7 @@ const Je = ["str", "dex", "con", "int", "wis", "cha"],
   },
   C0 = {
     races:
-      "A new playable race: ability bonuses, speed, senses, traits, languages and proficiencies. It appears on the Race step.",
+      "A new playable race: ability bonuses, speed, senses, traits, languages and proficiencies. It appears with the other peoples in the builder.",
     subclasses:
       "A new path for an existing class, with features at the levels you choose. It appears with that class’s subclasses.",
     backgrounds:
@@ -23459,13 +23458,13 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
             className: "btn",
             disabled: !Zl(n),
             onClick: () => lc("homebrew.json", { homebrew: n }),
-            children: "⤓ Export homebrew file",
+            children: "⤓ Export Homebrew File",
           }),
           l.jsx("button", {
             type: "button",
             className: "btn",
             onClick: () => y.current?.click(),
-            children: "⤒ Import homebrew file",
+            children: "⤒ Import Homebrew File",
           }),
           l.jsx("input", {
             ref: y,
@@ -23530,7 +23529,7 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
                     type: "button",
                     className: "btn primary",
                     onClick: () => x(h),
-                    children: ["Save ", Pi[c][1]],
+                    children: ["Save ", cfTitle(Pi[c][1])],
                   }),
                 ],
               }),
@@ -23542,7 +23541,7 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
                 type: "button",
                 className: "btn primary",
                 onClick: () => m(Xy[c]()),
-                children: ["+ New ", Pi[c][1]],
+                children: ["+ New ", cfTitle(Pi[c][1])],
               }),
               N.length === 0
                 ? l.jsxs("p", {
@@ -23731,7 +23730,7 @@ function xy({ value: n, set: o, withLevel: u }) {
         className: "btn small ghost",
         onClick: () =>
           o([...n, { name: "", summary: "", ...(u ? { level: 3 } : {}) }]),
-        children: ["+ Add ", u ? "feature" : "trait"],
+        children: ["+ Add ", u ? "Feature" : "Trait"],
       }),
     ],
   });
@@ -24007,7 +24006,7 @@ function O0({ kind: n, entry: o, onChange: u }) {
                         { level: m.subclassLevel, names: [] },
                       ],
                     }),
-                  children: "+ Add spell row",
+                  children: "+ Add Spell Row",
                 }),
                 b.length > 0 &&
                   l.jsxs("p", {
@@ -25913,22 +25912,6 @@ function ov({ parts: n }) {
     ),
   });
 }
-function Rt({ children: n, show: o = !0 }) {
-  return o
-    ? l.jsxs("div", {
-        className: "help",
-        role: "note",
-        children: [
-          l.jsx("span", {
-            className: "help-icon",
-            "aria-hidden": !0,
-            children: "?",
-          }),
-          l.jsx("div", { children: n }),
-        ],
-      })
-    : null;
-}
 function va({ page: n }) {
   return n
     ? l.jsxs("span", {
@@ -25987,16 +25970,6 @@ function as({ kind: n }) {
       mark: !1,
       children: em[n].label,
     }),
-  });
-}
-function Am({ title: n = "Rules & PHB reference", children: o, open: u = !1 }) {
-  return l.jsxs("details", {
-    className: "rules-drawer",
-    open: u,
-    children: [
-      l.jsxs("summary", { children: ["📖 ", n] }),
-      l.jsx("div", { className: "rules-drawer-body", children: o }),
-    ],
   });
 }
 function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
@@ -26170,40 +26143,6 @@ function Cm({ ch: n, onChange: o, guided: u, ctx: c }) {
     ],
   });
 }
-function pm({ issues: n, onGo: o }) {
-  return n.length
-    ? l.jsx("ul", {
-        className: "issues",
-        children: n.map((u, c) =>
-          l.jsxs(
-            "li",
-            {
-              className: u.severity,
-              children: [
-                l.jsx("span", {
-                  className: "sev",
-                  "aria-label": u.severity,
-                  children: u.severity === "error" ? "!" : "⚠",
-                }),
-                l.jsx("span", { children: u.message }),
-                o &&
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link",
-                    onClick: () => (
-                      (cfSpellFocus = u.cls ? { cls: u.cls, cantrip: /Cantrip/.test(u.message) } : null),
-                      o(u.step)
-                    ),
-                    children: "Fix",
-                  }),
-              ],
-            },
-            c,
-          ),
-        ),
-      })
-    : null;
-}
 function W0({ rules: n, setRules: o, onBack: u }) {
   const [c, d] = Z.useState(""),
     h = Z.useRef(null),
@@ -26260,13 +26199,13 @@ function W0({ rules: n, setRules: o, onBack: u }) {
             type: "button",
             className: "btn",
             onClick: () => lc("table-rules.json", { houseRules: n }),
-            children: "⤓ Export rules file",
+            children: "⤓ Export Rules File",
           }),
           l.jsx("button", {
             type: "button",
             className: "btn",
             onClick: () => h.current?.click(),
-            children: "⤒ Import rules file",
+            children: "⤒ Import Rules File",
           }),
           l.jsx("input", {
             ref: h,
@@ -26285,7 +26224,7 @@ function W0({ rules: n, setRules: o, onBack: u }) {
               (o({ ...Gn, notes: n.notes }),
                 d("Back to the official rules (your notes were kept)."));
             },
-            children: "Reset to official",
+            children: "Reset to Official",
           }),
           c &&
             l.jsx("span", { className: "notice", role: "status", children: c }),
@@ -28064,42 +28003,6 @@ const ai = (n, o) =>
     ]);
     return (c) => u.has(c);
   };
-function fc({
-  step: n,
-  c: o,
-  d: u,
-  update: c,
-  guided: d,
-  goto: h,
-  exclude: m = [],
-}) {
-  const b = u.choices.filter(
-    (N) =>
-      N.step === n && !m.includes(N.spec.id) && !N.spec.id.startsWith("feat-"),
-  );
-  if (!b.length) return null;
-  const p = (N, x) => c((j) => ({ choices: { ...j.choices, [N]: x } })),
-    y = { knows: dj(o, u), goto: h };
-  return l.jsx("div", {
-    className: "choices",
-    children: b.map((N) =>
-      l.jsx(
-        Cm,
-        { ch: N, guided: d, ctx: y, onChange: (x) => p(N.spec.id, x) },
-        N.spec.id,
-      ),
-    ),
-  });
-}
-function pl({ issues: n, step: o }) {
-  const u = n.filter((c) => c.step === o && (!cfLeftNow || cfLeftNow.has(o)));
-  return u.length
-    ? l.jsx("div", {
-        className: "step-issues",
-        children: l.jsx(pm, { issues: u }),
-      })
-    : null;
-}
 function fr(n) {
   return n.race
     ? n.race.id === "dragonborn"
@@ -29820,7 +29723,7 @@ function Dm(n, o, u = ia()) {
         !D.has(T.needsSpell) &&
         h(
           g.step,
-          `${T.name} only works if you know ${T.needsSpell}. Pick it on the Spells step.`,
+          `${T.name} only works if you know ${T.needsSpell}. Pick it with your spells.`,
         );
   const k = ai(n, o);
   for (const g of k)
@@ -30030,171 +29933,6 @@ function jj(n, o) {
     ...structuredClone(o.patch),
     details: { ...n.details, alignment: n.details.alignment || "Neutral Good" },
   };
-}
-function wj(n) {
-  const { c: o, update: u, guided: c } = n,
-    [d, h] = pc(u),
-    m = ia(),
-    b = In(m),
-    p = !!(o.raceId || o.classId);
-  return l.jsxs("div", {
-    children: [
-      l.jsxs(Rt, {
-        show: c,
-        children: [
-          l.jsx("p", {
-            className: "help-p",
-            children:
-              "Making a character takes about 15 minutes. You’ll go through seven short steps, and a summary of your character fills in as you go. Anything with a dotted underline explains itself when you hover or tap it.",
-          }),
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Choices marked ",
-              l.jsx(as, { kind: "core" }),
-              " change your numbers. Choices marked ",
-              l.jsx(as, { kind: "flavor" }),
-              " are about story, so pick what you like.",
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("div", {
-        className: "row-fields",
-        children: [
-          l.jsxs("label", {
-            className: "field",
-            children: [
-              l.jsx("span", { children: "Character name" }),
-              l.jsx("input", {
-                value: o.name,
-                placeholder: "You can decide later",
-                onChange: (y) => u({ name: y.target.value }),
-                autoComplete: "off",
-              }),
-            ],
-          }),
-          l.jsxs("label", {
-            className: "field",
-            children: [
-              l.jsx("span", { children: "Player name" }),
-              l.jsx("input", {
-                value: o.player,
-                onChange: (y) => u({ player: y.target.value }),
-              }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("h3", {
-        children: [
-          "Quick start ",
-          l.jsx("span", { className: "muted small", children: "(optional)" }),
-        ],
-      }),
-      l.jsx("p", {
-        className: "muted small",
-        children:
-          "New to D&D? Start from a ready-made level 1 hero. Everything is filled in with good choices; you can still change any of it afterwards.",
-      }),
-      d,
-      l.jsx("div", {
-        className: "card-grid preset-grid",
-        children: xj.map((y) =>
-          l.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "opt-card preset-card has-ic",
-              onClick: () =>
-                h(`to the ${y.title} preset`, {
-                  lost: p
-                    ? [
-                        "Your race, class, ability scores, skills, gear and spells (name and story are kept)",
-                      ]
-                    : [],
-                  patch: jj(o, y),
-                }),
-              children: [
-                (() => {
-                  const s = cfStarters[y.id];
-                  return l.jsx("img", { className: "opt-ic", src: `img/${s[0]}.webp`, alt: "", style: { objectFit: "cover", objectPosition: s[1] } });
-                })(),
-                l.jsxs("span", {
-                  className: "opt-title",
-                  children: [
-                    y.title,
-                    (() => {
-                      const s = cfStarters[y.id];
-                      return l.jsx("span", { className: "cf-diff", children: s[4] });
-                    })(),
-                  ],
-                }),
-                l.jsx("span", { className: "opt-meta", children: y.blurb }),
-                l.jsx("span", { className: "opt-body", children: y.playstyle }),
-              ],
-            },
-            y.id,
-          ),
-        ),
-      }),
-      l.jsxs("p", {
-        className: "muted small",
-        children: [
-          "Or build your own: press ",
-          l.jsx("strong", { children: "Next" }),
-          " to choose a class.",
-        ],
-      }),
-      l.jsx("h3", {
-        children: l.jsx($, {
-          id: "override",
-          entry: {
-            title: "Table rules",
-            text: "House rules your DM uses, like how hit points are rolled or whether feats are allowed. They change what the builder offers.",
-          },
-          children: "Your table’s rules",
-        }),
-      }),
-      l.jsxs("div", {
-        className: "table-rules-box",
-        children: [
-          b.length
-            ? l.jsx("ul", {
-                className: "small",
-                children: b.map((y) => l.jsx("li", { children: y }, y)),
-              })
-            : l.jsxs("p", {
-                className: "small",
-                children: [
-                  "Official Player’s Handbook rules",
-                  m.feats && m.multiclass
-                    ? ", with feats and multiclassing allowed"
-                    : "",
-                  ".",
-                ],
-              }),
-          m.notes &&
-            l.jsxs("p", {
-              className: "small prewrap",
-              children: [
-                l.jsx("strong", { children: "DM notes:" }),
-                " ",
-                m.notes,
-              ],
-            }),
-          l.jsx("button", {
-            type: "button",
-            className: "link",
-            onClick: () => {
-              window.location.hash = "#/rules";
-            },
-            children: "See or change table rules",
-          }),
-        ],
-      }),
-    ],
-  });
 }
 const bm = (n, o) => {
   const u = { ...n.feats };
@@ -30449,219 +30187,6 @@ function kj(n, o) {
       multiclass: n.multiclass.filter((y) => y.classId !== o),
     },
   };
-}
-function Nj(n, o) {
-  const u = Je.some(
-      (d) =>
-        n.base[d] !== null &&
-        !(n.abilityMethod === "pointbuy" && n.base[d] === 8),
-    ),
-    c =
-      o === "pointbuy"
-        ? { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 }
-        : o === "manual"
-          ? Object.fromEntries(Je.map((d) => [d, n.base[d] ?? 10]))
-          : {
-              str: null,
-              dex: null,
-              con: null,
-              int: null,
-              wis: null,
-              cha: null,
-            };
-  return {
-    lost:
-      o === "manual" || !u
-        ? []
-        : [
-            `Your assigned ${n.abilityMethod === "roll" ? "rolled " : ""}ability scores`,
-          ],
-    patch: { abilityMethod: o, base: c },
-  };
-}
-function Aj(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = u.L.race,
-    [m, b] = pc(c);
-  return l.jsxs("div", {
-    children: [
-      l.jsx(CfFullSwitch, {}),
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Your race adds a few points to some ",
-              l.jsx($, { id: "abilityScore", children: "ability scores" }),
-              ", and sets your ",
-              l.jsx($, { id: "speed", children: "speed" }),
-              ", senses like ",
-              l.jsx($, { id: "darkvision", children: "darkvision" }),
-              ", languages and some special traits.",
-            ],
-          }),
-          l.jsx("p", {
-            className: "help-p",
-            children:
-              "It matters less than your class: almost any race works with any class. Pick what you’d enjoy roleplaying. If you want a small boost, look for the ★: those races add to your class’s key ability.",
-          }),
-        ],
-      }),
-      m,
-      l.jsx("div", {
-        className: `card-grid ${d ? "" : "compact"}`,
-        children: Zo.map((p) =>
-          l.jsx(
-            CfFullCard,
-            {
-              kind: "race",
-              a: p,
-              name: p.name,
-              shown: d,
-              children: l.jsx(zs, {
-                selected: o.raceId === p.id,
-                onSelect: () =>
-                  o.raceId !== p.id && b(`your race to ${p.name}`, Sj(o, p.id)),
-                title: l.jsxs(l.Fragment, {
-                  children: [
-                    p.name,
-                    p.homebrew &&
-                      l.jsx("span", {
-                        className: "tag hb",
-                        children: "homebrew",
-                      }),
-                  ],
-                }),
-                meta: cfRaceMeta(p, u),
-                icon: cfRaceIc[p.id] || ["⭐", "#5A4A36"],
-                children: d && p.summary,
-              }),
-            },
-            p.id,
-          ),
-        ),
-      }),
-      h &&
-        h.subraces.length > 0 &&
-        l.jsxs(l.Fragment, {
-          children: [
-            l.jsxs("h3", {
-              children: [
-                h.subraceLabel ?? "Subrace",
-                " ",
-                l.jsx(as, { kind: "core" }),
-              ],
-            }),
-            l.jsx("div", {
-              className: `card-grid ${d || h.id !== "dragonborn" ? "" : "compact"}`,
-              children: h.subraces
-                .filter(
-                  (p) =>
-                    !p.bonusFeat || ia().variantHuman || o.subraceId === p.id,
-                )
-                .map((p) =>
-                  l.jsx(
-                    CfFullCard,
-                    {
-                      kind: "subrace",
-                      a: p,
-                      b: h,
-                      name: p.name,
-                      children: l.jsx(zs, {
-                        selected: o.subraceId === p.id,
-                        onSelect: () => c({ subraceId: p.id }),
-                        title: p.name,
-                        meta: cfSubMeta(p, u),
-                        children: p.summary,
-                      }),
-                    },
-                    p.id,
-                  ),
-                ),
-            }),
-          ],
-        }),
-      h &&
-        l.jsxs("div", {
-          className: "trait-list",
-          children: [
-            l.jsxs("h3", {
-              children: [
-                u.L.subrace?.name ?? h.name,
-                " traits ",
-                l.jsx(as, { kind: "core" }),
-              ],
-            }),
-            l.jsx("p", {
-              className: "small",
-              children: [...h.traits, ...(u.L.subrace?.traits ?? [])]
-                .map((p) => p.name)
-                .join(" · "),
-            }),
-            l.jsx(CfFullDrawer, {
-              title: `What each trait does (PHB p. ${h.page})`,
-              children: [l.jsx("ul", {
-                children: [...h.traits, ...(u.L.subrace?.traits ?? [])].map(
-                  (p) =>
-                    l.jsxs(
-                      "li",
-                      {
-                        children: [
-                          l.jsxs("strong", { children: [p.name, "."] }),
-                          " ",
-                          p.summary,
-                          " ",
-                          l.jsx(va, { page: p.page }),
-                          !h.homebrew &&
-                            l.jsx(CfFull, {
-                              kind: "trait",
-                              a: p,
-                              b: h.traits.includes(p) ? h.name : u.L.subrace.name,
-                              name: p.name,
-                            }),
-                        ],
-                      },
-                      p.name,
-                    ),
-                ),
-              }, "list"),
-              ],
-            }),
-            l.jsxs("p", {
-              className: "muted",
-              children: [
-                l.jsx($, { id: "languages", children: "Languages" }),
-                ": ",
-                [
-                  ...(h.grants.languages ?? []),
-                  ...(u.L.subrace?.grants?.languages ?? []),
-                ].join(", "),
-                " · ",
-                l.jsx($, { id: "size", children: "Size" }),
-                " ",
-                h.size,
-              ],
-            }),
-          ],
-        }),
-      l.jsx(fc, { ...n, step: "race" }),
-      u.L.subrace?.bonusFeat &&
-        l.jsxs("section", {
-          className: "asi-section",
-          children: [
-            l.jsxs("h3", {
-              children: [
-                "Variant human: your ",
-                l.jsx($, { id: "feat", children: "feat" }),
-              ],
-            }),
-            l.jsx(hv, { c: o, d: u, slot: "race", update: c, guided: d }),
-          ],
-        }),
-      l.jsx(pl, { issues: n.issues, step: "race" }),
-    ],
-  });
 }
 const pv = [4, 6, 8, 10, 12, 20, 100],
   Cj = {
@@ -31234,7 +30759,7 @@ function Hj({ c: n, d: o, update: u, guided: c }) {
             l.jsxs("label", {
               className: "field small inline",
               children: [
-                l.jsx("span", { children: "Add a class" }),
+                l.jsx("span", { children: "Add a Class" }),
                 l.jsx("select", {
                   value: N,
                   onChange: (j) => m(j.target.value),
@@ -31255,12 +30780,14 @@ function Hj({ c: n, d: o, update: u, guided: c }) {
               type: "button",
               className: "btn small",
               onClick: () => u(ym(n, N)),
-              children: ["+ Add 1 level of ", Dt[N]?.name],
+              children: ["Add 1 Level of ", Dt[N]?.name],
             }),
             l.jsxs("p", {
-              className: `small ${x.ok ? "muted" : "warn-text"}`,
+              className: `small ${x.ok || Je.some((k) => n.base[k] === null) ? "muted" : "warn-text"}`,
               children: [
-                x.ok
+                Je.some((k) => n.base[k] === null)
+                  ? `Needs ${sc(N)}. You set your stats in question 4.`
+                  : x.ok
                   ? "You meet the ability requirements."
                   : `Requirements not met: ${x.missing.join("; ")}. Only add it if your DM allows.`,
                 " ",
@@ -31342,387 +30869,6 @@ function CfLevelling({ c, update, guided }) {
 // A feature of a homebrew subclass: its summary is all there is.
 const cfHbFeat = (g, T) =>
   !!g.subclass?.homebrew && g.subclass.features.some((f) => f.id === T.id);
-function Lj(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = ia(),
-    m = u.L.cls,
-    b = Pn(o, u.L),
-    p = m?.hitDie ?? 8,
-    y = es(o),
-    N = o.multiclass.length > 0,
-    x = o.level - y,
-    [j, C] = pc(c),
-    [A, B] = Z.useState(!1),
-    D = _s.filter((g) => !A || g.complexity === "Low" || g.id === o.classId),
-    k = (g, T) =>
-      c((q) => {
-        const ee = [...q.hpRolls];
-        return ((ee[g] = T), { hpRolls: ee });
-      });
-  return l.jsxs("div", {
-    children: [
-      l.jsx(CfFullSwitch, {}),
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Your class is the most important choice: it decides what you do in a fight and how you solve problems. For a first character, try a ",
-              l.jsx("strong", { children: "Low" }),
-              " ",
-              l.jsx($, { id: "complexity", children: "complexity" }),
-              " class such as Fighter, Barbarian or Rogue.",
-            ],
-          }),
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Each card shows its ",
-              l.jsx($, { id: "hitDie", children: "hit die" }),
-              " (toughness), its ",
-              l.jsx($, { id: "keyAbility", children: "key ability" }),
-              ", and how complex it is.",
-            ],
-          }),
-        ],
-      }),
-      j,
-      l.jsxs("label", {
-        className: "check-inline beginner-toggle",
-        children: [
-          l.jsx("input", {
-            type: "checkbox",
-            checked: A,
-            onChange: (g) => B(g.target.checked),
-          }),
-          " Show only beginner-recommended classes",
-        ],
-      }),
-      l.jsx("div", {
-        className: `card-grid ${d ? "" : "compact"}`,
-        children: D.map((g) =>
-          l.jsx(
-            CfFullCard,
-            {
-              kind: "class",
-              a: g,
-              name: g.name,
-              shown: d,
-              children: l.jsxs(zs, {
-                selected: o.classId === g.id,
-                disabled: o.multiclass.some((T) => T.classId === g.id),
-                onSelect: () =>
-                  o.classId !== g.id &&
-                  C(`your class to ${g.name}`, kj(o, g.id)),
-                icon: cfAvList.find((a) => a[2] === g.id) || ["⭐", "#5A4A36"],
-                title: l.jsxs(l.Fragment, {
-                  children: [
-                    g.name,
-                    " ",
-                    l.jsx("span", {
-                      className: `cx cx-${g.complexity.toLowerCase()}`,
-                      children:
-                        g.complexity === "Low"
-                          ? "★ Beginner pick"
-                          : `${g.complexity} complexity`,
-                    }),
-                  ],
-                }),
-                meta: l.jsxs(l.Fragment, {
-                  children: [
-                    "Hit die d",
-                    g.hitDie,
-                    " · Key: ",
-                    g.primary.map((T) => je[T]).join(" or "),
-                  ],
-                }),
-                children: [
-                  l.jsx("span", { className: "class-role", children: g.role }),
-                  d &&
-                    l.jsx("span", {
-                      className: "small muted block",
-                      children: g.summary,
-                    }),
-                ],
-              }),
-            },
-            g.id,
-          ),
-        ),
-      }),
-      l.jsxs("div", {
-        className: "row-fields",
-        children: [
-          l.jsxs("label", {
-            className: "field",
-            children: [
-              l.jsx("span", {
-                children:
-                  N && m
-                    ? `${m.name} level`
-                    : l.jsx($, { id: "level", children: "Level" }),
-              }),
-              l.jsx("select", {
-                value: y,
-                onChange: (g) =>
-                  c(uv(o, o.classId ?? "", Number(g.target.value))),
-                children: Array.from({ length: Ls - x }, (g, T) => T + 1).map(
-                  (g) => l.jsx("option", { value: g, children: g }, g),
-                ),
-              }),
-            ],
-          }),
-          o.level > 1 &&
-            (h.hp === "choice"
-              ? l.jsxs("fieldset", {
-                  className: "field inline-radio",
-                  children: [
-                    l.jsxs("legend", {
-                      children: [
-                        l.jsx($, { id: "hp", children: "Hit points" }),
-                        " gained each level after 1st",
-                      ],
-                    }),
-                    l.jsxs("label", {
-                      children: [
-                        l.jsx("input", {
-                          type: "radio",
-                          checked: o.hpMethod === "average",
-                          onChange: () => c({ hpMethod: "average" }),
-                        }),
-                        " Average (",
-                        p / 2 + 1,
-                        ")",
-                      ],
-                    }),
-                    l.jsxs("label", {
-                      children: [
-                        l.jsx("input", {
-                          type: "radio",
-                          checked: o.hpMethod === "rolled",
-                          onChange: () => c({ hpMethod: "rolled" }),
-                        }),
-                        " Roll d",
-                        p,
-                      ],
-                    }),
-                  ],
-                })
-              : l.jsxs("p", {
-                  className: "small",
-                  children: [
-                    l.jsx($, { id: "hp", children: "Hit points" }),
-                    " per level after 1st: ",
-                    Bj[h.hp],
-                    " ",
-                    l.jsx("span", {
-                      className: "muted",
-                      children: "(table rule)",
-                    }),
-                  ],
-                })),
-          l.jsx(CfLevelling, { c: o, update: c, guided: d }),
-        ],
-      }),
-      d &&
-        l.jsxs("p", {
-          className: "muted small",
-          children: [
-            "Most campaigns start at level 1. Joining a game in progress? Ask your DM what level to start at. Already playing this character? Use ",
-            l.jsx("strong", { children: "Level up" }),
-            " on the sheet instead; it walks you through each new level.",
-          ],
-        }),
-      y > 1 &&
-        (Fn(o) === "rolled" || Fn(o) === "rolledMin") &&
-        l.jsx("div", {
-          className: "hp-rolls",
-          children: Array.from({ length: y - 1 }, (g, T) =>
-            l.jsxs(
-              "label",
-              {
-                className: "field small",
-                children: [
-                  l.jsxs("span", {
-                    children: ["Level ", T + 2, " (d", p, ")"],
-                  }),
-                  l.jsxs("span", {
-                    className: "input-with-btn",
-                    children: [
-                      l.jsx("input", {
-                        type: "number",
-                        min: 1,
-                        max: p,
-                        value: o.hpRolls[T] ?? "",
-                        onChange: (q) =>
-                          k(
-                            T,
-                            q.target.value
-                              ? Math.min(p, Math.max(1, Number(q.target.value)))
-                              : null,
-                          ),
-                      }),
-                      l.jsx("button", {
-                        type: "button",
-                        onClick: () => k(T, qs(p)),
-                        "aria-label": `Roll d${p} for level ${T + 2}`,
-                        children: l.jsx(Ot, { sides: p }),
-                      }),
-                    ],
-                  }),
-                ],
-              },
-              T,
-            ),
-          ),
-        }),
-      m &&
-        l.jsxs(l.Fragment, {
-          children: [
-            l.jsxs("h3", {
-              children: [
-                l.jsx($, { id: "subclass", children: m.subclassLabel }),
-                " ",
-                l.jsx(va, { page: m.page }),
-              ],
-            }),
-            y < m.subclassLevel
-              ? l.jsxs("p", {
-                  className: "muted",
-                  children: [
-                    "You choose your ",
-                    m.subclassLabel.toLowerCase(),
-                    " at level ",
-                    m.subclassLevel,
-                    ".",
-                  ],
-                })
-              : l.jsx("div", {
-                  className: `card-grid ${d ? "" : "compact"}`,
-                  children: m.subclasses.map((g) =>
-                    l.jsx(
-                      CfFullCard,
-                      {
-                        kind: "sub",
-                        a: g,
-                        b: m,
-                        name: g.name,
-                        children: l.jsx(zs, {
-                          selected: o.subclassId === g.id,
-                          onSelect: () => c({ subclassId: g.id }),
-                          title: l.jsxs(l.Fragment, {
-                            children: [
-                              g.name,
-                              g.homebrew &&
-                                l.jsx("span", {
-                                  className: "tag hb",
-                                  children: "homebrew",
-                                }),
-                            ],
-                          }),
-                          meta: l.jsx(va, { page: g.page }),
-                          children: g.summary,
-                        }),
-                      },
-                      g.id,
-                    ),
-                  ),
-                }),
-            d &&
-              l.jsxs("p", {
-                className: "muted small",
-                children: [
-                  l.jsx($, { id: "savingThrow", children: "Saving throws" }),
-                  ": ",
-                  m.saves.map((g) => je[g]).join(", "),
-                  ".",
-                  " ",
-                  l.jsx($, { id: "armorProf", children: "Armor" }),
-                  ": ",
-                  m.armor.length ? m.armor.join(", ") : "none",
-                  ".",
-                  " ",
-                  "Best abilities, in order: ",
-                  m.suggestedOrder
-                    .slice(0, 3)
-                    .map((g) => je[g])
-                    .join(", then "),
-                  ".",
-                ],
-              }),
-            l.jsx(Hj, { ...n }),
-            l.jsx(fc, { ...n, step: "class" }),
-            u.L.classes.map((g) =>
-              l.jsxs(
-                "div",
-                {
-                  className: "trait-list",
-                  children: [
-                    l.jsxs("h3", {
-                      children: [
-                        g.cls.name,
-                        " features up to level ",
-                        g.level,
-                        g.subclass ? ` (${g.subclass.name})` : "",
-                      ],
-                    }),
-                    l.jsx("p", {
-                      className: "small",
-                      children: b
-                        .filter((T) => T.classId === g.cls.id)
-                        .map((T) => T.name)
-                        .join(" · "),
-                    }),
-                    l.jsx(CfFullDrawer, {
-                      title: `What each feature does (PHB p. ${g.cls.page})`,
-                      children: [l.jsx("ul", {
-                        children: b
-                          .filter((T) => T.classId === g.cls.id)
-                          .map((T) =>
-                            l.jsxs(
-                              "li",
-                              {
-                                children: [
-                                  l.jsxs("span", {
-                                    className: "lvl",
-                                    children: ["L", T.level],
-                                  }),
-                                  " ",
-                                  l.jsxs("strong", { children: [T.name, "."] }),
-                                  " ",
-                                  T.summary,
-                                  T.scaling?.[T.classLevel - 1] &&
-                                    l.jsxs("em", {
-                                      children: [
-                                        " (",
-                                        T.scaling[T.classLevel - 1],
-                                        ")",
-                                      ],
-                                    }),
-                                  " ",
-                                  l.jsx(va, { page: T.page }),
-                                  !cfHbFeat(g, T) &&
-                                    l.jsx(CfFull, { kind: "feature", a: T, name: T.name }),
-                                ],
-                              },
-                              T.id,
-                            ),
-                          ),
-                      }, "list"),
-                      ],
-                    }),
-                  ],
-                },
-                g.cls.id,
-              ),
-            ),
-          ],
-        }),
-      l.jsx(pl, { issues: n.issues, step: "class" }),
-    ],
-  });
-}
 const nm = [
     {
       id: "standard",
@@ -31750,550 +30896,6 @@ const nm = [
     },
   ],
   zj = (n) => ({ str: n, dex: n, con: n, int: n, wis: n, cha: n });
-function _j(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = u.L.cls,
-    m = ia(),
-    b = m.pointBuyBudget,
-    p = nm.filter(
-      (k) =>
-        (m.abilityMethods.includes(k.id) && (k.id !== "manual" || !d)) ||
-        o.abilityMethod === k.id,
-    ),
-    [y, N] = pc(c),
-    x = (k) => {
-      k !== o.abilityMethod &&
-        N(`the method to ${nm.find((g) => g.id === k)?.name}`, Nj(o, k));
-    },
-    j = (k, g) => c((T) => ({ base: { ...T.base, [k]: g } })),
-    C =
-      o.abilityMethod === "standard"
-        ? hm
-        : o.abilityMethod === "roll"
-          ? o.rolls.map(fm)
-          : [],
-    A = o.abilityMethod === "pointbuy" && b === 27 ? hm : C,
-    B = () => {
-      const k = A;
-      if (!h || !k.length) return;
-      const g = [...k].sort((T, q) => q - T);
-      c({
-        base: Object.fromEntries(h.suggestedOrder.map((T, q) => [T, g[q]])),
-      });
-    },
-    D = iv(o.base);
-  return l.jsxs("div", {
-    children: [
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Your six abilities measure how strong, quick, tough, clever, wise and charming your character is. Each ",
-              l.jsx($, { id: "abilityScore", children: "score" }),
-              " gives a ",
-              l.jsx($, { id: "modifier", children: "modifier" }),
-              " (the last column), and the modifier is what you add to dice rolls.",
-            ],
-          }),
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              l.jsx("strong", { children: "Rule of thumb:" }),
-              " give your highest score to your class’s ",
-              l.jsx($, { id: "keyAbility", children: "key ability" }),
-              " (marked “key”), and your next highest to Constitution for extra hit points.",
-              h &&
-                l.jsxs(l.Fragment, {
-                  children: [
-                    " The button below does this for a ",
-                    h.name,
-                    " automatically.",
-                  ],
-                }),
-            ],
-          }),
-        ],
-      }),
-      y,
-      l.jsx("div", {
-        className: "seg",
-        role: "radiogroup",
-        "aria-label": "Ability score method",
-        children: p.map((k) =>
-          l.jsx(
-            "button",
-            {
-              type: "button",
-              role: "radio",
-              "aria-checked": o.abilityMethod === k.id,
-              className: o.abilityMethod === k.id ? "on" : "",
-              onClick: () => x(k.id),
-              children: k.name,
-            },
-            k.id,
-          ),
-        ),
-      }),
-      l.jsx("p", {
-        className: "muted small",
-        children: nm.find((k) => k.id === o.abilityMethod)?.blurb,
-      }),
-      d &&
-        l.jsxs("p", {
-          className: "muted small",
-          children: [
-            "Not sure which method? Ask your DM; if they don’t mind, pick ",
-            l.jsx("strong", { children: "Standard array" }),
-            ".",
-          ],
-        }),
-      o.abilityMethod === "roll" &&
-        l.jsxs("div", {
-          className: "rolls",
-          children: [
-            l.jsxs("button", {
-              type: "button",
-              className: "btn",
-              onClick: () =>
-                c({
-                  rolls: Array.from({ length: 6 }, () => Q0()),
-                  base: zj(null),
-                }),
-              children: [
-                l.jsx(Ot, { sides: 6 }),
-                " ",
-                o.rolls.length ? "Reroll all" : "Roll six scores",
-              ],
-            }),
-            o.rolls.length > 0 &&
-              l.jsx("ol", {
-                className: "roll-log",
-                "aria-label": "Roll log",
-                children: o.rolls.map((k, g) => {
-                  const T = k.indexOf(Math.min(...k));
-                  return l.jsxs(
-                    "li",
-                    {
-                      children: [
-                        k.map((q, ee) =>
-                          l.jsx(
-                            ur,
-                            {
-                              sides: 6,
-                              value: q,
-                              size: 28,
-                              animate: !0,
-                              state: ee === T ? "dropped" : "normal",
-                              title:
-                                ee === T
-                                  ? `d6: ${q} (lowest, dropped)`
-                                  : void 0,
-                            },
-                            `${g}-${ee}-${q}`,
-                          ),
-                        ),
-                        l.jsxs("strong", { children: ["= ", fm(k)] }),
-                      ],
-                    },
-                    g,
-                  );
-                }),
-              }),
-            d &&
-              o.rolls.length > 0 &&
-              l.jsx("p", {
-                className: "muted small",
-                children:
-                  "Your DM may limit rerolls. The log stays saved with the character.",
-              }),
-          ],
-        }),
-      o.abilityMethod === "pointbuy" &&
-        l.jsxs("p", {
-          className: `budget ${D > b ? "over" : ""}`,
-          "aria-live": "polite",
-          children: [
-            "Points remaining: ",
-            l.jsx("strong", { children: b - D }),
-            " / ",
-            b,
-          ],
-        }),
-      A.length > 0 &&
-        h &&
-        l.jsxs("div", {
-          className: "suggest-row",
-          children: [
-            l.jsxs("button", {
-              type: "button",
-              className: "btn",
-              onClick: B,
-              children: ["✨ Apply suggested order for a ", h.name],
-            }),
-            l.jsxs("span", {
-              className: "muted small",
-              children: [
-                "Highest to lowest: ",
-                h.suggestedOrder.map((k) => je[k]).join(" → "),
-              ],
-            }),
-          ],
-        }),
-      l.jsxs("table", {
-        className: "ability-table",
-        children: [
-          l.jsx("thead", {
-            children: l.jsxs("tr", {
-              children: [
-                l.jsx("th", { children: "Ability" }),
-                l.jsx("th", {
-                  children: l.jsx($, { id: "baseScore", children: "Base" }),
-                }),
-                l.jsx("th", {
-                  children: l.jsx($, { id: "racialBonus", children: "Bonus" }),
-                }),
-                l.jsx("th", {
-                  children: l.jsx($, { id: "abilityScore", children: "Score" }),
-                }),
-                l.jsx("th", {
-                  children: l.jsx($, { id: "modifier", children: "Mod" }),
-                }),
-              ],
-            }),
-          }),
-          l.jsx("tbody", {
-            children: Je.map((k) => {
-              const g = o.base[k],
-                T = u.scores[k],
-                q = T.value - (g ?? 10),
-                ee = h?.primary.includes(k);
-              return l.jsxs(
-                "tr",
-                {
-                  className: ee ? "primary" : "",
-                  children: [
-                    l.jsxs("th", {
-                      scope: "row",
-                      children: [
-                        l.jsx(CfAbIc, { ab: k, cls: "cf-abic-lg" }),
-                        l.jsx($, {
-                          entry: Xn[k],
-                          extra: l.jsxs(l.Fragment, {
-                            children: ["Key ability for ", Xn[k].usedBy],
-                          }),
-                          children: je[k],
-                        }),
-                        ee &&
-                          l.jsx("span", {
-                            className: "tag",
-                            title: `Key ability for a ${h?.name}: put a high score here`,
-                            children: "key",
-                          }),
-                        h &&
-                          l.jsxs("span", {
-                            className: `prio prio-${h.suggestedOrder.indexOf(k) + 1}`,
-                            title: `Suggested priority for a ${h.name}`,
-                            children: ["#", h.suggestedOrder.indexOf(k) + 1],
-                          }),
-                        d &&
-                          l.jsxs("span", {
-                            className: "ab-desc",
-                            children: [Xn[k].text.split(". ")[0], "."],
-                          }),
-                      ],
-                    }),
-                    l.jsxs("td", {
-                      children: [
-                        (o.abilityMethod === "standard" ||
-                          o.abilityMethod === "roll") &&
-                          l.jsxs("select", {
-                            "aria-label": `${je[k]} base score`,
-                            value: g ?? "",
-                            onChange: (W) =>
-                              j(
-                                k,
-                                W.target.value ? Number(W.target.value) : null,
-                              ),
-                            disabled: !C.length,
-                            children: [
-                              l.jsx("option", { value: "", children: "—" }),
-                              [...new Set(C)]
-                                .sort((W, U) => U - W)
-                                .map((W) => {
-                                  const U = C.filter((I) => I === W).length,
-                                    ae = Je.filter(
-                                      (I) => I !== k && o.base[I] === W,
-                                    ).length;
-                                  return l.jsx(
-                                    "option",
-                                    {
-                                      value: W,
-                                      disabled: ae >= U,
-                                      children: W,
-                                    },
-                                    W,
-                                  );
-                                }),
-                            ],
-                          }),
-                        o.abilityMethod === "pointbuy" &&
-                          l.jsxs("span", {
-                            className: "stepper",
-                            children: [
-                              l.jsx("button", {
-                                type: "button",
-                                "aria-label": `Decrease ${je[k]}`,
-                                disabled: (g ?? 8) <= 8,
-                                onClick: () => j(k, (g ?? 8) - 1),
-                                children: "−",
-                              }),
-                              l.jsx("span", {
-                                className: "num",
-                                children: g ?? 8,
-                              }),
-                              l.jsx("button", {
-                                type: "button",
-                                "aria-label": `Increase ${je[k]}`,
-                                disabled:
-                                  (g ?? 8) >= 15 ||
-                                  D - Ko[g ?? 8] + Ko[(g ?? 8) + 1] > b,
-                                onClick: () => j(k, (g ?? 8) + 1),
-                                children: "+",
-                              }),
-                              l.jsxs("span", {
-                                className: "muted small",
-                                children: [Ko[g ?? 8], " pt"],
-                              }),
-                            ],
-                          }),
-                        o.abilityMethod === "manual" &&
-                          l.jsx("input", {
-                            type: "number",
-                            min: 1,
-                            max: 30,
-                            "aria-label": `${je[k]} base score`,
-                            value: g ?? "",
-                            onChange: (W) =>
-                              j(
-                                k,
-                                W.target.value ? Number(W.target.value) : null,
-                              ),
-                          }),
-                      ],
-                    }),
-                    l.jsx("td", { children: q ? `+${q}` : "—" }),
-                    l.jsx("td", {
-                      children: l.jsx(ea, { calc: T, label: `${je[k]} score` }),
-                    }),
-                    l.jsx("td", {
-                      className: "mod",
-                      title: `(${T.value} − 10) ÷ 2, rounded down`,
-                      children: Pe(u.mods[k]),
-                    }),
-                    l.jsx("td", { className: "cf-src", children: cfSrc(T) }),
-                  ],
-                },
-                k,
-              );
-            }),
-          }),
-        ],
-      }),
-      u.L.race?.abilityChoice &&
-        l.jsxs("p", {
-          className: "muted small",
-          children: [
-            "Your ",
-            u.L.race.name,
-            " +1 choices are made on the Race step.",
-          ],
-        }),
-      fl(u.L).length > 0 &&
-        l.jsxs("p", {
-          className: "small muted",
-          children: [
-            "Ability Score Improvements and feats from levelling up are on the ",
-            l.jsx("button", {
-              type: "button",
-              className: "link",
-              onClick: () => n.goto("feats"),
-              children: "Feats step",
-            }),
-            ".",
-          ],
-        }),
-      l.jsx(pl, { issues: n.issues, step: "abilities" }),
-    ],
-  });
-}
-function Vj(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = u.L.bg;
-  return l.jsxs("div", {
-    children: [
-      l.jsx(CfFullSwitch, {}),
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Your ",
-              l.jsx($, { id: "background", children: "background" }),
-              " is who you were before adventuring: a priest, a soldier, a street kid. It gives you two ",
-              l.jsx($, { id: "skill", children: "skills" }),
-              ", some ",
-              l.jsx($, { id: "toolProf", children: "tools" }),
-              " or ",
-              l.jsx($, { id: "languages", children: "languages" }),
-              ", a little gear, and a ",
-              l.jsx($, { id: "bgFeature", children: "feature" }),
-              " that helps outside combat.",
-            ],
-          }),
-          l.jsx("p", {
-            className: "help-p",
-            children:
-              "Pick one that explains why your character became an adventurer. The card shows the two skills it gives.",
-          }),
-        ],
-      }),
-      l.jsx("div", {
-        className: `card-grid ${d ? "" : "compact"}`,
-        children: Po.map((m) =>
-          l.jsx(
-            CfFullCard,
-            {
-              kind: "bg",
-              a: m,
-              name: m.name,
-              shown: d,
-              children: l.jsx(zs, {
-                selected: o.backgroundId === m.id,
-                onSelect: () => c({ backgroundId: m.id }),
-                title: l.jsxs(l.Fragment, {
-                  children: [
-                    m.name,
-                    m.homebrew &&
-                      l.jsx("span", {
-                        className: "tag hb",
-                        children: "homebrew",
-                      }),
-                  ],
-                }),
-                meta: m.skills.map((b) => Ie[b].name).join(", "),
-                children: d && m.summary,
-              }),
-            },
-            m.id,
-          ),
-        ),
-      }),
-      h &&
-        l.jsxs("div", {
-          className: "trait-list",
-          children: [
-            l.jsx("h3", { children: h.name }),
-            l.jsxs("ul", {
-              children: [
-                l.jsxs("li", {
-                  children: [
-                    l.jsx(as, { kind: "core" }),
-                    " ",
-                    l.jsxs("strong", {
-                      children: [
-                        l.jsx($, { id: "skill", children: "Skills" }),
-                        ":",
-                      ],
-                    }),
-                    " ",
-                    h.skills.map((m, ix) =>
-                      l.jsxs(
-                        "span",
-                        {
-                          children: [
-                            ix ? ", " : "",
-                            l.jsx($, {
-                              entry: or[m],
-                              mark: !1,
-                              children: Ie[m].name,
-                            }),
-                          ],
-                        },
-                        m,
-                      ),
-                    ),
-                  ],
-                }),
-                h.tools.length > 0 &&
-                  l.jsxs("li", {
-                    children: [
-                      l.jsxs("strong", {
-                        children: [
-                          l.jsx($, { id: "toolProf", children: "Tools" }),
-                          ":",
-                        ],
-                      }),
-                      " ",
-                      h.tools.map(mr).join(", "),
-                    ],
-                  }),
-                l.jsxs("li", {
-                  children: [
-                    l.jsx(as, { kind: "flavor" }),
-                    " ",
-                    l.jsxs("strong", {
-                      children: [
-                        l.jsx($, { id: "bgFeature", children: "Feature" }),
-                        ": ",
-                        h.feature.name,
-                        ".",
-                      ],
-                    }),
-                    " ",
-                    h.feature.summary,
-                    !h.homebrew &&
-                      l.jsx(CfFull, { kind: "bgf", a: h, name: h.feature.name }),
-                  ],
-                }),
-                l.jsxs("li", {
-                  children: [
-                    l.jsx("strong", { children: "Starting coins:" }),
-                    " ",
-                    h.gold,
-                    " gp",
-                  ],
-                }),
-              ],
-            }),
-            l.jsx(Am, {
-              children: l.jsxs("p", {
-                className: "small",
-                children: [
-                  "Full background rules: PHB p. ",
-                  h.page,
-                  ". Background feature: PHB p. ",
-                  h.feature.page,
-                  ". Personality traits, ideals, bonds and flaws are on the Story & Review step.",
-                ],
-              }),
-            }),
-          ],
-        }),
-      l.jsx(fc, { ...n, step: "background" }),
-      d &&
-        h &&
-        l.jsx("p", {
-          className: "muted small",
-          children:
-            "Personality traits, ideals, bonds and flaws are on the Story & Review step.",
-        }),
-      l.jsx(pl, { issues: n.issues, step: "background" }),
-    ],
-  });
-}
 function yv({ d: n, open: o = !1 }) {
   const u = (N) =>
       Ft.filter((x) => n.skills[x].level === N).sort(
@@ -32471,135 +31073,6 @@ function yv({ d: n, open: o = !1 }) {
     ],
   });
 }
-const qj = { none: "", half: "½", prof: "●", expert: "◆" };
-function Uj(n) {
-  const { d: o, guided: u } = n;
-  return l.jsxs("div", {
-    children: [
-      l.jsxs(Rt, {
-        show: u,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "A ",
-              l.jsx($, { id: "skill", children: "skill" }),
-              " is something your character is good at, like sneaking or persuading. Being ",
-              l.jsx($, { id: "proficient", children: "trained" }),
-              " in a skill adds your ",
-              l.jsx($, {
-                id: "proficiencyBonus",
-                children: "proficiency bonus",
-              }),
-              " (+",
-              o.prof,
-              ") whenever you roll it.",
-            ],
-          }),
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              l.jsx("strong", { children: "How to pick:" }),
-              " choose skills that fit your character’s story, plus ones your abilities are good at.",
-              l.jsx("strong", { children: " Perception" }),
-              " is the most-rolled skill and a safe pick. Skills you already have from your race or background are hidden, so no pick is wasted.",
-            ],
-          }),
-        ],
-      }),
-      l.jsx(fc, { ...n, step: "skills" }),
-      l.jsx("h3", { children: "All skills" }),
-      l.jsxs("table", {
-        className: "skill-table",
-        children: [
-          l.jsx("thead", {
-            children: l.jsxs("tr", {
-              children: [
-                l.jsx("th", { children: "Skill" }),
-                l.jsx("th", { children: "Ability" }),
-                l.jsx("th", {
-                  children: l.jsx($, { id: "proficient", children: "Prof." }),
-                }),
-                l.jsx("th", { children: "Bonus" }),
-                l.jsx("th", { children: "From" }),
-              ],
-            }),
-          }),
-          l.jsx("tbody", {
-            children: Ft.map((c) => {
-              const d = o.skills[c],
-                h = [...d.from, ...d.expertFrom.map((m) => `expertise: ${m}`)];
-              return l.jsxs(
-                "tr",
-                {
-                  className: d.level !== "none" ? "prof" : "",
-                  children: [
-                    l.jsx("th", {
-                      scope: "row",
-                      children: l.jsx($, {
-                        entry: or[c],
-                        extra: l.jsxs(l.Fragment, {
-                          children: ["Uses ", je[Ie[c].ability], "."],
-                        }),
-                        children: Ie[c].name,
-                      }),
-                    }),
-                    l.jsx("td", { children: je[Ie[c].ability].slice(0, 3) }),
-                    l.jsx("td", {
-                      "aria-label": d.level,
-                      children: qj[d.level],
-                    }),
-                    l.jsx("td", {
-                      children: l.jsx(ea, {
-                        calc: d,
-                        signed: !0,
-                        label: Ie[c].name,
-                      }),
-                    }),
-                    l.jsx("td", {
-                      className: "muted small",
-                      children: h.join(", "),
-                    }),
-                  ],
-                },
-                c,
-              );
-            }),
-          }),
-        ],
-      }),
-      l.jsxs("p", {
-        className: "muted small",
-        children: [
-          "● trained · ◆ ",
-          l.jsx($, { id: "expertise", mark: !1, children: "expertise" }),
-          " · ½ Jack of All Trades",
-        ],
-      }),
-      l.jsx(yv, { d: o, open: u }),
-      l.jsxs("p", {
-        className: "small",
-        children: [
-          l.jsxs("strong", {
-            children: [l.jsx($, { id: "toolProf", children: "Tools" }), ":"],
-          }),
-          " ",
-          [...o.profs.tools].map(mr).join(", ") || "none",
-          " · ",
-          l.jsxs("strong", {
-            children: [
-              l.jsx($, { id: "languages", children: "Languages" }),
-              ":",
-            ],
-          }),
-          " ",
-          [...o.profs.languages].join(", ") || "none",
-        ],
-      }),
-      l.jsx(pl, { issues: n.issues, step: "skills" }),
-    ],
-  });
-}
 const $j = {
   title: "Magic items",
   text: "Your DM may give you magic items, like a +1 longsword (+1 to attack and damage) or a ring of protection (+1 AC and saves). Create them on the Homebrew page, then add them here; the sheet does the math.",
@@ -32745,500 +31218,6 @@ function Yj({ c: n, update: o, guided: u }) {
           ),
         ),
       }),
-    ],
-  });
-}
-function Gj({ c: n }) {
-  const o = Z.useMemo(() => hl({ ...n, equipmentMode: "package" }), [n]),
-    u = Z.useMemo(() => hl({ ...n, equipmentMode: "gold" }), [n]),
-    c = (h) =>
-      h.inventory.items
-        .filter((m) => m.itemId && ir[m.itemId])
-        .map((m) => `${m.name}${m.qty > 1 ? ` ×${m.qty}` : ""}`)
-        .join(", ") || "None",
-    d = [
-      [
-        "Armor Class",
-        `${o.ac.value} (${o.ac.label})`,
-        `${u.ac.value} (${u.ac.label})`,
-      ],
-      ["Weapons", c(o), c(u)],
-      [
-        "Gold left",
-        ei(o.inventory.coinsCp),
-        n.startingGold === null ? "Roll first" : ei(u.inventory.coinsCp),
-      ],
-      ["Items", `${o.inventory.items.length}`, `${u.inventory.items.length}`],
-    ];
-  return l.jsxs("table", {
-    className: "equip-compare",
-    "aria-label": "Starting package compared with starting gold",
-    children: [
-      l.jsx("thead", {
-        children: l.jsxs("tr", {
-          children: [
-            l.jsx("th", {}),
-            l.jsx("th", {
-              className: n.equipmentMode === "package" ? "on" : "",
-              children: "Starting package",
-            }),
-            l.jsx("th", {
-              className: n.equipmentMode === "gold" ? "on" : "",
-              children: "Starting gold",
-            }),
-          ],
-        }),
-      }),
-      l.jsx("tbody", {
-        children: d.map(([h, m, b]) =>
-          l.jsxs(
-            "tr",
-            {
-              children: [
-                l.jsx("th", { scope: "row", children: h }),
-                l.jsx("td", {
-                  className: n.equipmentMode === "package" ? "on" : "",
-                  children: m,
-                }),
-                l.jsx("td", {
-                  className: n.equipmentMode === "gold" ? "on" : "",
-                  children: b,
-                }),
-              ],
-            },
-            h,
-          ),
-        ),
-      }),
-    ],
-  });
-}
-function Ij(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = u.L.cls,
-    [m, b] = Z.useState("weapons");
-  if (!h)
-    return l.jsx("p", {
-      className: "muted",
-      children: "Choose a class first; your starting equipment depends on it.",
-    });
-  const p = (A, B) => c((D) => ({ equipment: { ...D.equipment, [A]: B } })),
-    y = (A) => !A || u.profs.armor.has(A) || u.profs.weapons.has(A),
-    N = (A, B, D, k) => {
-      let g = -1;
-      return A.filter(nc).map((T) => {
-        g += 1;
-        const q = g;
-        return l.jsxs(
-          "label",
-          {
-            className: "field small",
-            children: [
-              l.jsx("span", { children: T.label }),
-              l.jsxs("select", {
-                value: B?.picks[q] ?? "",
-                onChange: (ee) => {
-                  const W = [...(B?.picks ?? [])];
-                  ((W[q] = ee.target.value), p(D, { option: k, picks: W }));
-                },
-                children: [
-                  l.jsx("option", { value: "", children: "— choose —" }),
-                  J0(T.pick).map((ee) => {
-                    const W = wt.find((ae) => ae.id === ee.id),
-                      U =
-                        !W ||
-                        u.profs.weapons.has(W.category) ||
-                        u.profs.weapons.has(W.id);
-                    return l.jsxs(
-                      "option",
-                      {
-                        value: ee.id,
-                        children: [
-                          ee.name,
-                          W ? ` (${W.damage} ${W.damageType})` : "",
-                          U ? "" : " — not proficient",
-                        ],
-                      },
-                      ee.id,
-                    );
-                  }),
-                ],
-              }),
-            ],
-          },
-          q,
-        );
-      });
-    },
-    x = (A) => {
-      if ("item" in A) {
-        const B =
-          [...wt, ...Zn, ...St].find((D) => D.id === A.item)?.name ?? A.item;
-        return A.qty && A.qty > 1 ? `${B} ×${A.qty}` : B;
-      }
-      return "pick" in A || "fromChoice" in A ? A.label : A.text;
-    },
-    j =
-      m === "weapons"
-        ? wt.map((A) => ({
-            id: A.id,
-            name: A.name,
-            cost: A.cost,
-            info: `${A.damage} ${A.damageType} · ${A.category}`,
-          }))
-        : m === "armor"
-          ? Zn.map((A) => ({
-              id: A.id,
-              name: A.name,
-              cost: A.cost,
-              info: `${A.type} · AC ${A.type === "shield" ? "+2" : A.base}${A.dexCap === null ? " + DEX" : A.dexCap ? " + DEX (max 2)" : ""}`,
-            }))
-          : m === "packs"
-            ? St.filter((A) => A.category === "pack").map((A) => ({
-                id: A.id,
-                name: A.name,
-                cost: A.cost,
-                info: A.contents ?? "",
-              }))
-            : St.filter((A) => A.category !== "pack").map((A) => ({
-                id: A.id,
-                name: A.name,
-                cost: A.cost,
-                info: A.category,
-              })),
-    C = (A, B) =>
-      c((D) => {
-        const k = Math.max(0, (D.purchases[A] ?? 0) + B),
-          g = { ...D.purchases, [A]: k };
-        return (k || delete g[A], { purchases: g });
-      });
-  return l.jsxs("div", {
-    children: [
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "Take your class’s ",
-              l.jsx($, { id: "startingPackage", children: "starting package" }),
-              " (recommended: quick, and nothing important is forgotten), or roll ",
-              l.jsx($, { id: "startingGold", children: "starting gold" }),
-              " and shop item by item.",
-            ],
-          }),
-          l.jsxs("p", {
-            className: "help-p",
-            children: [
-              "In each choice, pick one option. Your ",
-              l.jsx($, { id: "ac", children: "Armor Class" }),
-              " and attacks update from what you carry. Avoid anything marked “not proficient”: your character isn’t trained with it. An ",
-              l.jsx($, { id: "equipmentPack", children: "equipment pack" }),
-              " is a bundle of basics; any one is fine.",
-            ],
-          }),
-        ],
-      }),
-      ia().startingEquipment === "choice" && l.jsx(Gj, { ...n }),
-      u.warnings.length > 0 &&
-        l.jsx("ul", {
-          className: "gentle-warnings",
-          "aria-label": "Things to check",
-          children: u.warnings.map((A) =>
-            l.jsxs(
-              "li",
-              {
-                children: [
-                  l.jsx("span", { "aria-hidden": !0, children: "⚠" }),
-                  " ",
-                  A,
-                ],
-              },
-              A,
-            ),
-          ),
-        }),
-      l.jsxs("div", {
-        className: "seg",
-        role: "radiogroup",
-        "aria-label": "Equipment method",
-        children: [
-          ia().startingEquipment !== "gold" &&
-            l.jsx("button", {
-              type: "button",
-              role: "radio",
-              "aria-checked": o.equipmentMode === "package",
-              className: o.equipmentMode === "package" ? "on" : "",
-              onClick: () => c({ equipmentMode: "package" }),
-              children: "Starting package",
-            }),
-          ia().startingEquipment !== "package" &&
-            l.jsx("button", {
-              type: "button",
-              role: "radio",
-              "aria-checked": o.equipmentMode === "gold",
-              className: o.equipmentMode === "gold" ? "on" : "",
-              onClick: () => c({ equipmentMode: "gold" }),
-              children: "Starting gold",
-            }),
-        ],
-      }),
-      o.equipmentMode === "package"
-        ? l.jsxs("div", {
-            className: "equip-choices",
-            children: [
-              h.startingEquipment.choices.map((A, B) => {
-                const D = String(B),
-                  k = o.equipment[D];
-                return l.jsxs(
-                  "fieldset",
-                  {
-                    className: `choice ${k ? "done" : "todo"}`,
-                    children: [
-                      l.jsx("legend", {
-                        children: l.jsxs("span", {
-                          children: ["Choice ", B + 1],
-                        }),
-                      }),
-                      l.jsx("div", {
-                        className: "chip-grid",
-                        children: A.map((g, T) =>
-                          l.jsxs(
-                            "button",
-                            {
-                              type: "button",
-                              className: `chip ${k?.option === T ? "on" : ""}`,
-                              "aria-pressed": k?.option === T,
-                              onClick: () =>
-                                k?.option !== T &&
-                                p(D, { option: T, picks: [] }),
-                              children: [
-                                l.jsx("span", {
-                                  className: "chip-name",
-                                  children: g.label,
-                                }),
-                                !y(g.needs) &&
-                                  l.jsx("span", {
-                                    className: "chip-sum warn-text",
-                                    children:
-                                      "Not proficient: your character isn’t trained to use this",
-                                  }),
-                              ],
-                            },
-                            T,
-                          ),
-                        ),
-                      }),
-                      k && A[k.option] && N(A[k.option].grants, k, D, k.option),
-                    ],
-                  },
-                  B,
-                );
-              }),
-              h.startingEquipment.fixed.length > 0 &&
-                l.jsxs("div", {
-                  className: "fixed-gear",
-                  children: [
-                    l.jsxs("strong", { children: ["Also from ", h.name, ":"] }),
-                    " ",
-                    h.startingEquipment.fixed.map(x).join(", "),
-                    N(h.startingEquipment.fixed, o.equipment.fixed, "fixed", 0),
-                  ],
-                }),
-              u.L.bg &&
-                l.jsxs("p", {
-                  className: "fixed-gear",
-                  children: [
-                    l.jsxs("strong", { children: ["From ", u.L.bg.name, ":"] }),
-                    " ",
-                    u.L.bg.equipment.map(x).join(", "),
-                    ", ",
-                    u.L.bg.gold,
-                    " gp",
-                  ],
-                }),
-            ],
-          })
-        : l.jsxs("div", {
-            className: "shop",
-            children: [
-              l.jsxs("div", {
-                className: "row-fields",
-                children: [
-                  l.jsxs("label", {
-                    className: "field",
-                    children: [
-                      l.jsxs("span", {
-                        children: [
-                          "Starting gold (",
-                          h.startingGold.dice,
-                          "d4",
-                          h.startingGold.mult > 1
-                            ? ` × ${h.startingGold.mult}`
-                            : "",
-                          " gp)",
-                        ],
-                      }),
-                      l.jsxs("span", {
-                        className: "input-with-btn",
-                        children: [
-                          l.jsx("input", {
-                            type: "number",
-                            min: 0,
-                            value: o.startingGold ?? "",
-                            onChange: (A) =>
-                              c({
-                                startingGold:
-                                  A.target.value === ""
-                                    ? null
-                                    : Math.max(0, Number(A.target.value)),
-                              }),
-                          }),
-                          l.jsx("button", {
-                            type: "button",
-                            onClick: () => {
-                              let A = 0;
-                              for (let B = 0; B < h.startingGold.dice; B++)
-                                A += qs(4);
-                              c({ startingGold: A * h.startingGold.mult });
-                            },
-                            "aria-label": "Roll starting gold",
-                            children: l.jsx(Ot, { sides: 4 }),
-                          }),
-                        ],
-                      }),
-                    ],
-                  }),
-                  l.jsxs("p", {
-                    className: `budget ${u.inventory.coinsCp < 0 ? "over" : ""}`,
-                    children: [
-                      "Remaining: ",
-                      l.jsx("strong", { children: ei(u.inventory.coinsCp) }),
-                    ],
-                  }),
-                ],
-              }),
-              d &&
-                l.jsx("p", {
-                  className: "muted small",
-                  children:
-                    "With starting gold you don't get your background's items either (PHB p.143).",
-                }),
-              l.jsx("div", {
-                className: "tabs",
-                role: "tablist",
-                children: ["weapons", "armor", "packs", "gear"].map((A) =>
-                  l.jsx(
-                    "button",
-                    {
-                      role: "tab",
-                      "aria-selected": m === A,
-                      className: m === A ? "on" : "",
-                      onClick: () => b(A),
-                      children: A[0].toUpperCase() + A.slice(1),
-                    },
-                    A,
-                  ),
-                ),
-              }),
-              l.jsx("ul", {
-                className: "shop-list",
-                children: j.map((A) =>
-                  l.jsxs(
-                    "li",
-                    {
-                      children: [
-                        l.jsxs("span", {
-                          className: "shop-name",
-                          children: [
-                            A.name,
-                            l.jsxs("span", {
-                              className: "muted small",
-                              children: [" ", A.info],
-                            }),
-                          ],
-                        }),
-                        l.jsx("span", {
-                          className: "shop-cost",
-                          children: i0(A.cost),
-                        }),
-                        l.jsxs("span", {
-                          className: "stepper",
-                          children: [
-                            l.jsx("button", {
-                              type: "button",
-                              "aria-label": `Remove one ${A.name}`,
-                              disabled: !o.purchases[A.id],
-                              onClick: () => C(A.id, -1),
-                              children: "−",
-                            }),
-                            l.jsx("span", {
-                              className: "num",
-                              children: o.purchases[A.id] ?? 0,
-                            }),
-                            l.jsx("button", {
-                              type: "button",
-                              "aria-label": `Add one ${A.name}`,
-                              onClick: () => C(A.id, 1),
-                              children: "+",
-                            }),
-                          ],
-                        }),
-                      ],
-                    },
-                    A.id,
-                  ),
-                ),
-              }),
-            ],
-          }),
-      l.jsx(Yj, { ...n }),
-      l.jsx("h3", { children: "Your inventory" }),
-      u.inventory.items.length === 0
-        ? l.jsx("p", { className: "muted", children: "Nothing yet." })
-        : l.jsx("ul", {
-            className: "inv-list",
-            children: u.inventory.items.map((A, B) =>
-              l.jsxs(
-                "li",
-                {
-                  children: [
-                    l.jsxs("span", {
-                      children: [A.name, A.qty > 1 ? ` ×${A.qty}` : ""],
-                    }),
-                    l.jsx("span", {
-                      className: "muted small",
-                      children: A.weight
-                        ? `${+(A.weight * A.qty).toFixed(2)} lb`
-                        : "",
-                    }),
-                  ],
-                },
-                B,
-              ),
-            ),
-          }),
-      l.jsxs("p", {
-        className: "small",
-        children: [
-          "Coins: ",
-          l.jsx("strong", { children: ei(u.inventory.coinsCp) }),
-          " · Weight: ",
-          l.jsxs("strong", { children: [u.inventory.totalWeight, " lb"] }),
-          " of ",
-          u.carrying.capacity,
-          " lb ",
-          l.jsx($, { id: "carrying", mark: !1, children: "capacity" }),
-          " · ",
-          l.jsx($, { id: "ac", children: "AC" }),
-          " with this gear: ",
-          l.jsx("strong", { children: u.ac.value }),
-          " (",
-          u.ac.label,
-          ")",
-        ],
-      }),
-      l.jsx(pl, { issues: n.issues, step: "equipment" }),
     ],
   });
 }
@@ -33410,460 +31389,6 @@ function vv({ s: n }) {
     ],
   });
 }
-// Set by a review Fix button: which caster's spells to open (multiclass), and whether at Cantrips.
-let cfSpellFocus = null;
-function Qj(n) {
-  const { c: o, d: u, update: c, guided: d } = n,
-    h = Z.useMemo(() => ai(o, u), [o, u]),
-    [cfF] = Z.useState(() => {
-      const f = cfSpellFocus;
-      return (cfSpellFocus = null), f;
-    }),
-    [m, b] = Z.useState(() => Math.max(0, cfF ? h.findIndex((x) => x.classId === cfF.cls) : 0)),
-    p = h[Math.min(m, h.length - 1)] ?? null,
-    [y, N] = Z.useState(0),
-    [x, j] = Z.useState("");
-  if (!p)
-    return l.jsx("p", {
-      className: "muted",
-      children: u.L.cls
-        ? `${u.L.cls.name}s${u.L.subclass ? ` (${u.L.subclass.name})` : ""} don’t cast spells at level ${o.level}.`
-        : "Choose a class first.",
-    });
-  const C = Array.from({ length: p.maxLevel + 1 }, (I, me) => me).filter(
-      (I) => I > 0 || p.cantripLimit > 0,
-    ),
-    A = C.includes(y) ? y : (C[0] ?? 0),
-    B = new Set(ev(u0[p.listClass] ?? [])),
-    D = new Set(p.always.map((I) => I.spell.id)),
-    k = new Set(p.bonusCantrips.map((I) => I.spell.id)),
-    g = vm(o, p),
-    T = (I, me) => g[I].includes(me),
-    q = (I, me) =>
-      c((oe) => {
-        const be = vm(oe, p),
-          Fe = be[I],
-          Na = Fe.includes(me) ? Fe.filter((_) => _ !== me) : [...Fe, me],
-          _e =
-            I === "known" && p.mode === "book" && Fe.includes(me)
-              ? be.prepared.filter((_) => _ !== me)
-              : be.prepared,
-          P = { ...be, prepared: _e, [I]: Na };
-        return p.primary
-          ? { spells: P }
-          : { mcSpells: { ...oe.mcSpells, [p.classId]: P } };
-      }),
-    ee = A === 0 ? "cantrips" : p.mode === "prepared" ? "prepared" : "known",
-    W =
-      A === 0
-        ? p.cantripLimit
-        : p.mode === "known"
-          ? p.knownLimit
-          : p.mode === "prepared"
-            ? p.preparedLimit
-            : void 0,
-    U =
-      A === 0
-        ? p.cantrips.length
-        : p.mode === "prepared"
-          ? p.prepared.length
-          : p.known.length,
-    ae = oj(p, A).filter(
-      (I) =>
-        !x ||
-        I.name.toLowerCase().includes(x.toLowerCase()) ||
-        I.summary.toLowerCase().includes(x.toLowerCase()),
-    );
-  const cfOffC = p.cantrips.filter((I) => !ic(p, I)).length,
-    cfOffS = p.known.filter((I) => !ic(p, I)).length,
-    cfOffUsed = cfOffS + Math.max(0, cfOffC - p.tomeCantrips),
-    cfOffRoom = cfOffUsed < p.anyClassAllowance,
-    cfOffRoomC = cfOffC < p.tomeCantrips || cfOffRoom,
-    cfSchoolUsed = p.schoolLimit
-      ? p.known.filter((I) => !p.schoolLimit.schools.includes(I.school)).length
-      : 0,
-    cfSchoolFull = !!p.schoolLimit && cfSchoolUsed >= p.schoolLimit.freePicks,
-    cfOffNote = [
-      p.anyClassAllowance > 0 &&
-        `Spells from other classes' lists: ${Math.min(cfOffUsed, p.anyClassAllowance)} of ${p.anyClassAllowance} used${cfOffRoom ? "" : " (the rest are locked)"}.`,
-      p.schoolLimit &&
-        A > 0 &&
-        `${p.schoolLimit.schools.join(" or ")} spells only, except ${p.schoolLimit.freePicks} from any school: ${Math.min(cfSchoolUsed, p.schoolLimit.freePicks)} of ${p.schoolLimit.freePicks} used${cfSchoolFull ? " (other schools are locked)" : ""}.`,
-    ]
-      .filter(Boolean)
-      .join(" ");
-  return (
-    ae.sort(
-      (I, me) =>
-        Number(B.has(me.id)) - Number(B.has(I.id)) ||
-        I.name.localeCompare(me.name),
-    ),
-    l.jsxs("div", {
-      children: [
-        l.jsx(CfFullSwitch, {}),
-        h.length > 1 &&
-          l.jsx("div", {
-            className: "seg",
-            role: "tablist",
-            "aria-label": "Caster class",
-            children: h.map((I, me) =>
-              l.jsxs(
-                "button",
-                {
-                  type: "button",
-                  role: "tab",
-                  "aria-selected": I === p,
-                  className: I === p ? "on" : "",
-                  onClick: () => b(me),
-                  children: [I.className, " spells"],
-                },
-                I.classId,
-              ),
-            ),
-          }),
-        h.length > 1 &&
-          d &&
-          l.jsx("p", {
-            className: "muted small",
-            children:
-              "Each class keeps its own spell list, but they all share your spell slots.",
-          }),
-        l.jsx(Rt, { show: d, children: l.jsx(Kj, { info: p }) }),
-        l.jsxs("div", {
-          className: "spell-counters",
-          children: [
-            p.cantripLimit > 0 &&
-              l.jsx(Go, {
-                label: "Cantrips",
-                n: p.cantrips.length,
-                of: p.cantripLimit,
-              }),
-            p.mode === "known" &&
-              l.jsx(Go, {
-                label: "Spells known",
-                n: p.known.length,
-                of: p.knownLimit ?? 0,
-              }),
-            p.mode === "book" &&
-              l.jsx(Go, {
-                label: "Spellbook",
-                n: p.known.length,
-                of: p.bookMinimum ?? 0,
-                atLeast: !0,
-              }),
-            p.mode !== "known" &&
-              l.jsx(Go, {
-                label: "Prepared",
-                n: p.prepared.length,
-                of: p.preparedLimit ?? 0,
-              }),
-            l.jsxs("span", {
-              className: "muted small",
-              children: [
-                "Highest ",
-                l.jsx($, { id: "spellLevel", children: "spell level" }),
-                " you can take: ",
-                ar(p.maxLevel),
-              ],
-            }),
-          ],
-        }),
-        (p.always.length > 0 || p.bonusCantrips.length > 0) &&
-          l.jsxs("div", {
-            className: "trait-list",
-            children: [
-              l.jsx("h3", { children: "Spells you already have" }),
-              l.jsxs("ul", {
-                className: "spell-free",
-                children: [
-                  p.bonusCantrips.map((I) =>
-                    l.jsxs(
-                      "li",
-                      {
-                        children: [
-                          l.jsx(tr, { s: I.spell, source: I.source, inBuilder: !0 }),
-                          " ",
-                          l.jsxs("span", {
-                            className: "muted small",
-                            children: ["cantrip · ", I.source],
-                          }),
-                          l.jsx(CfFull, { kind: "spell", a: I.spell, name: I.spell.name, shown: !1, place: "have-" }),
-                        ],
-                      },
-                      `c-${I.spell.id}`,
-                    ),
-                  ),
-                  p.always.map((I) =>
-                    l.jsxs(
-                      "li",
-                      {
-                        children: [
-                          l.jsx(tr, { s: I.spell, source: I.source, inBuilder: !0 }),
-                          " ",
-                          l.jsxs("span", {
-                            className: "muted small",
-                            children: [ar(I.spell.level), " · ", I.source],
-                          }),
-                          l.jsx(CfFull, { kind: "spell", a: I.spell, name: I.spell.name, shown: !1, place: "have-" }),
-                        ],
-                      },
-                      I.spell.id,
-                    ),
-                  ),
-                ],
-              }),
-              l.jsx("p", {
-                className: "muted small",
-                children: "These don’t count against your limits.",
-              }),
-            ],
-          }),
-        l.jsx("div", {
-          className: "tabs",
-          role: "tablist",
-          "aria-label": "Spell level",
-          children: C.map((I) =>
-            l.jsx(
-              "button",
-              {
-                role: "tab",
-                type: "button",
-                "aria-selected": A === I,
-                className: A === I ? "on" : "",
-                onClick: () => N(I),
-                children: I === 0 ? "Cantrips" : ar(I),
-              },
-              I,
-            ),
-          ),
-        }),
-        l.jsxs("div", {
-          className: "spell-toolbar",
-          children: [
-            l.jsx("input", {
-              type: "search",
-              placeholder: "Search spells…",
-              "aria-label": "Search spells",
-              value: x,
-              onChange: (I) => j(I.target.value),
-            }),
-            W !== void 0 &&
-              l.jsxs("span", {
-                className: "small",
-                children: [
-                  l.jsx("strong", { children: U }),
-                  " / ",
-                  W,
-                  " ",
-                  A === 0
-                    ? "cantrips"
-                    : p.mode === "prepared"
-                      ? "prepared"
-                      : "known",
-                ],
-              }),
-            l.jsxs("span", {
-              className: "muted small",
-              children: [
-                "★ = good first pick · ",
-                l.jsx("span", {
-                  className: "tag conc",
-                  children: "Concentration",
-                }),
-                " ",
-                l.jsx($, {
-                  id: "concentration",
-                  mark: !1,
-                  children: "one at a time",
-                }),
-                " · ",
-                l.jsx("span", { className: "tag rit", children: "Ritual" }),
-                " ",
-                l.jsx($, {
-                  id: "ritual",
-                  mark: !1,
-                  children: "castable without a slot",
-                }),
-              ],
-            }),
-          ],
-        }),
-        cfOffNote &&
-          l.jsx("p", { className: "small cf-pick-rule", role: "note", children: cfOffNote }),
-        l.jsxs("ul", {
-          className: "spell-pick",
-          children: [
-            ae.map((I) => {
-              const me = D.has(I.id) || (A === 0 && k.has(I.id)),
-                oe = me || T(ee, I.id),
-                Fe = !ic(p, I),
-                // Off-list picks (Magical Secrets, Pact of the Tome) and the Eldritch Knight /
-                // Arcane Trickster school rule: block a new pick once the allowance is used.
-                cfBlock =
-                  !oe &&
-                  ((Fe && !(A === 0 ? cfOffRoomC : cfOffRoom)) ||
-                    (cfSchoolFull && A > 0 && !p.schoolLimit.schools.includes(I.school))),
-                be = (W !== void 0 && U >= W) || cfBlock;
-              return l.jsxs(
-                "li",
-                {
-                  className: oe ? "on" : "",
-                  children: [
-                    l.jsx("label", {
-                      className: "spell-check",
-                      children: l.jsx("input", {
-                        type: "checkbox",
-                        checked: oe,
-                        disabled: me || (!oe && be),
-                        onChange: () => q(ee, I.id),
-                        "aria-label": `${oe ? "Remove" : "Choose"} ${I.name}`,
-                      }),
-                    }),
-                    l.jsxs("div", {
-                      className: "spell-main",
-                      children: [
-                        l.jsxs("div", {
-                          className: "spell-line",
-                          children: [
-                            B.has(I.id) &&
-                              l.jsx("span", {
-                                className: "star",
-                                title: "Good first pick",
-                                children: "★",
-                              }),
-                            l.jsx(tr, { s: I, inBuilder: !0 }),
-                            " ",
-                            l.jsx(vv, { s: I }),
-                            Fe &&
-                              l.jsx("span", {
-                                className: "tag other",
-                                title:
-                                  "Not on your class list: uses a Magical Secrets or Pact of the Tome pick",
-                                children: "other class",
-                              }),
-                            me &&
-                              l.jsx("span", {
-                                className: "muted small",
-                                children: "always prepared",
-                              }),
-                            l.jsxs("span", {
-                              className: "muted small spell-meta",
-                              children: [
-                                I.school,
-                                " · ",
-                                I.time,
-                                " · ",
-                                I.range,
-                              ],
-                            }),
-                          ],
-                        }),
-                        d &&
-                          l.jsx("div", {
-                            className: "small muted",
-                            children: I.summary,
-                          }),
-                      ],
-                    }),
-                    p.mode === "book" &&
-                      A > 0 &&
-                      l.jsxs("label", {
-                        className: "small prep-toggle",
-                        children: [
-                          l.jsx("input", {
-                            type: "checkbox",
-                            checked: T("prepared", I.id),
-                            disabled:
-                              !T("known", I.id) ||
-                              (!T("prepared", I.id) &&
-                                p.prepared.length >= (p.preparedLimit ?? 0)),
-                            onChange: () => q("prepared", I.id),
-                          }),
-                          " Prepared",
-                        ],
-                      }),
-                    l.jsx(CfFull, { kind: "spell", a: I, name: I.name, shown: d }),
-                  ],
-                },
-                I.id,
-              );
-            }),
-            ae.length === 0 &&
-              l.jsx("li", { className: "muted", children: "No spells match." }),
-          ],
-        }),
-        l.jsx(pl, { issues: n.issues, step: "spells" }),
-      ],
-    })
-  );
-}
-function Go({ label: n, n: o, of: u, atLeast: c }) {
-  const d = c ? o >= u : o === u;
-  return l.jsxs("span", {
-    className: `counter ${d ? "ok" : o > u && !c ? "over" : ""}`,
-    children: [
-      n,
-      ": ",
-      l.jsx("strong", { children: o }),
-      " / ",
-      c ? `${u}+` : u,
-    ],
-  });
-}
-function Kj({ info: n }) {
-  const o = n.className;
-  return l.jsxs(l.Fragment, {
-    children: [
-      n.mode === "known" &&
-        l.jsxs("p", {
-          className: "help-p",
-          children: [
-            "As a ",
-            o,
-            ", you ",
-            l.jsx("strong", { children: "learn" }),
-            " a set list of spells and can cast any of them using your ",
-            l.jsx($, { id: "spellSlots", children: "spell slots" }),
-            ". When you level up you learn more, and you may swap one.",
-          ],
-        }),
-      n.mode === "prepared" &&
-        l.jsxs("p", {
-          className: "help-p",
-          children: [
-            "As a ",
-            o,
-            ", you can use ",
-            l.jsx("strong", { children: "any" }),
-            " spell on your class list. Each morning (after a ",
-            l.jsx($, { id: "longRest", children: "long rest" }),
-            ") you ",
-            l.jsx("strong", { children: "prepare" }),
-            " a number of them; those are the ones you can cast that day. You can change them every long rest, so don’t worry about getting it perfect.",
-          ],
-        }),
-      n.mode === "book" &&
-        l.jsxs("p", {
-          className: "help-p",
-          children: [
-            "As a wizard, first fill your ",
-            l.jsx($, { id: "spellbook", children: "spellbook" }),
-            " (6 spells at 1st level, 2 more each level, plus any you find). Then each day ",
-            l.jsx("strong", { children: "prepare" }),
-            " some of them with the “Prepared” box. Ritual spells in your book can be cast as rituals even when not prepared.",
-          ],
-        }),
-      l.jsxs("p", {
-        className: "help-p",
-        children: [
-          l.jsx($, { id: "cantrip", children: "Cantrips" }),
-          " are free to cast as often as you like. Pick at least one that deals damage. Tap “Full description” under a spell to read all of it. ",
-          l.jsx(va, { page: 201 }),
-        ],
-      }),
-    ],
-  });
-}
 function bv({ c: n, d: o, at: u, update: c, guided: d = !0 }) {
   const h = u.slot,
     [m, b] = Z.useState(!1),
@@ -34001,109 +31526,6 @@ function bv({ c: n, d: o, at: u, update: c, guided: d = !0 }) {
     ],
   });
 }
-function Fj({ c: n, d: o, update: u, guided: c }) {
-  const d = fl(o.L);
-  return d.length
-    ? l.jsxs("section", {
-        className: "asi-section",
-        children: [
-          l.jsxs("h3", {
-            children: [
-              l.jsx($, {
-                entry: {
-                  title: "Ability Score Improvement",
-                  page: 15,
-                  text: "At certain levels your class lets you raise your ability scores: two +1s, or +2 to one ability. Raising your key ability makes almost everything you do better.",
-                },
-                children: "Ability Score Improvements",
-              }),
-              " ",
-              l.jsx(va, { page: 15 }),
-            ],
-          }),
-          c &&
-            l.jsxs("p", {
-              className: "muted small",
-              children: [
-                "You get these at levels ",
-                (o.L.cls?.asiLevels ?? [4, 8, 12, 16, 19]).join(", "),
-                ". ",
-                Xn[o.L.cls?.primary[0] ?? "con"].title,
-                " is a safe choice for a ",
-                o.L.cls?.name ?? "character",
-                ".",
-              ],
-            }),
-          d.map((h) =>
-            l.jsx(bv, { c: n, d: o, at: h, update: u, guided: c }, h.slot),
-          ),
-        ],
-      })
-    : null;
-}
-function Wj(n) {
-  const { c: o, d: u, update: c, guided: d, goto: h } = n,
-    m = fl(u.L),
-    b = u.L.cls
-      ? mc(u.L.cls).find((y) => y > (u.L.classes[0]?.level ?? 1))
-      : void 0,
-    p = u.L.subrace?.bonusFeat;
-  return l.jsxs("div", {
-    children: [
-      l.jsx(Rt, {
-        show: d,
-        children: l.jsxs("p", {
-          className: "help-p",
-          children: [
-            "At certain levels your class gives an ",
-            l.jsx("strong", { children: "Ability Score Improvement" }),
-            ": +2 to your abilities, or, if your table allows ",
-            " ",
-            l.jsx($, { id: "feat", children: "feats" }),
-            ", a special talent instead.",
-          ],
-        }),
-      }),
-      m.length > 0 && ia().feats && l.jsx(CfFullSwitch, {}),
-      m.length === 0 &&
-        l.jsxs("p", {
-          className: "small",
-          children: [
-            "Nothing to choose yet. ",
-            b
-              ? l.jsxs(l.Fragment, {
-                  children: [
-                    "Your first improvement comes at ",
-                    u.L.cls?.name,
-                    " level ",
-                    b,
-                    "; use ",
-                    l.jsx("strong", { children: "Level up" }),
-                    " on the sheet when you get there.",
-                  ],
-                })
-              : null,
-            p &&
-              l.jsxs(l.Fragment, {
-                children: [
-                  " Your variant human feat is chosen on the ",
-                  l.jsx("button", {
-                    type: "button",
-                    className: "link",
-                    onClick: () => h("race"),
-                    children: "Race step",
-                  }),
-                  ".",
-                ],
-              }),
-            !ia().feats && " Your table doesn’t use feats.",
-          ],
-        }),
-      l.jsx(Fj, { c: o, d: u, update: c, guided: d }),
-      l.jsx(pl, { issues: n.issues, step: "feats" }),
-    ],
-  });
-}
 // Portraits are stored at most 600px on their longest side (sharp at the 260px
 // Features column on high-density screens). A PNG that comes out too big for the
 // cloud's 400 KB limit is redone smaller.
@@ -34149,1186 +31571,1466 @@ async function Zj(n, o = 600) {
   }
 }
 const Pj = (n) => n[Math.floor(Math.random() * n.length)];
-function Jj(n) {
-  const { c: o, update: u, guided: c } = n,
-    d = (b, p) => u((y) => ({ details: { ...y.details, [b]: p } })),
-    h = (b, p) =>
-      l.jsxs("label", {
-        className: "field small",
-        children: [
-          l.jsx("span", { children: p }),
-          l.jsx("input", {
-            value: o.details[b],
-            onChange: (y) => d(b, y.target.value),
-          }),
-        ],
-      }),
-    m = (b, p) =>
-      l.jsxs("label", {
-        className: "field",
-        children: [
-          l.jsxs("span", {
-            children: [
-              p,
-              c &&
-                l.jsx("button", {
-                  type: "button",
-                  className: "btn small cf-idea",
-                  onClick: () => d(b, Pj(R1[b])),
-                  children: "🎲 Roll idea",
-                }),
-            ],
-          }),
-          l.jsx("textarea", {
-            rows: 2,
-            value: o.details[b],
-            onChange: (y) => d(b, y.target.value),
-          }),
-        ],
-      });
-  return l.jsxs("div", {
-    children: [
-      l.jsx(Rt, {
-        show: c,
-        children:
-          "This is where your character becomes a person. Only a name is required; everything else can be filled in later. Personality traits, ideals, bonds and flaws give you hooks for roleplay (and your DM hooks for the story).",
-      }),
-      l.jsxs("div", {
-        className: "details-grid",
-        children: [
-          l.jsxs("div", {
-            children: [
-              l.jsxs("p", {
-                className: "small",
-                children: [
-                  l.jsx(as, { kind: "flavor" }),
-                  " Everything on this step is story and personality. None of it changes your numbers, so have fun with it.",
-                ],
-              }),
-              l.jsxs("label", {
-                className: "field",
-                children: [
-                  l.jsx("span", { children: "Character name *" }),
-                  l.jsx("input", {
-                    value: o.name,
-                    onChange: (b) => u({ name: b.target.value }),
-                    autoComplete: "off",
-                  }),
-                ],
-              }),
-              l.jsxs("label", {
-                className: "field",
-                children: [
-                  l.jsx("span", { children: "Player name" }),
-                  l.jsx("input", {
-                    value: o.player,
-                    onChange: (b) => u({ player: b.target.value }),
-                  }),
-                ],
-              }),
-              l.jsxs("label", {
-                className: "field",
-                children: [
-                  l.jsx("span", { children: "Alignment" }),
-                  l.jsxs("select", {
-                    value: o.details.alignment,
-                    onChange: (b) => d("alignment", b.target.value),
-                    children: [
-                      l.jsx("option", { value: "", children: "—" }),
-                      D1.map((b) => l.jsx("option", { children: b }, b)),
-                    ],
-                  }),
-                ],
-              }),
-              l.jsxs("details", {
-                className: "cf-acc",
-                open: !["age", "height", "weight", "eyes", "hair", "skin"].some(
-                  (k2) => o.details[k2],
-                )
-                  ? void 0
-                  : !0,
-                children: [
-                  l.jsx("summary", { children: "Physical details (optional)" }),
-                  l.jsxs("div", {
-                    className: "row-fields wrap",
-                    children: [
-                      h("age", "Age"),
-                      h("height", "Height"),
-                      h("weight", "Weight"),
-                      h("eyes", "Eyes"),
-                      h("hair", "Hair"),
-                      h("skin", "Skin"),
-                    ],
-                  }),
-                ],
-              }),
-            ],
-          }),
-          l.jsxs("div", {
-            className: "portrait-box",
-            children: [
-              o.details.portrait
-                ? l.jsx("img", {
-                    src: o.details.portrait,
-                    alt: "Character portrait",
-                  })
-                : l.jsx("div", {
-                    className: "portrait-empty",
-                    "aria-hidden": !0,
-                    children: "🛡️",
-                  }),
-              l.jsxs("label", {
-                className: "btn ghost",
-                children: [
-                  "Upload portrait",
-                  l.jsx("input", {
-                    type: "file",
-                    accept: "image/*",
-                    className: "sr-only",
-                    onChange: async (b) => {
-                      const p = b.target.files?.[0];
-                      (p && d("portrait", await Zj(p)), (b.target.value = ""));
-                    },
-                  }),
-                ],
-              }),
-              o.details.portrait &&
-                l.jsx("button", {
-                  type: "button",
-                  className: "link",
-                  onClick: () => d("portrait", ""),
-                  children: "Remove",
-                }),
-              l.jsx(CfAvatars, {
-                cls: n.d?.L?.cls?.id,
-                set: (v) => d("portrait", v),
-              }),
-            ],
-          }),
-        ],
-      }),
-      m("traits", "Personality traits"),
-      m("ideals", "Ideals"),
-      m("bonds", "Bonds"),
-      m("flaws", "Flaws"),
-      l.jsxs("details", {
-        className: "cf-acc",
-        open: o.details.appearance || o.details.backstory ? !0 : void 0,
-        children: [
-          l.jsx("summary", { children: "Appearance and backstory (optional)" }),
-          l.jsxs("label", {
-            className: "field",
-            children: [
-              l.jsx("span", { children: "Appearance" }),
-              l.jsx("textarea", {
-                rows: 2,
-                value: o.details.appearance,
-                onChange: (b) => d("appearance", b.target.value),
-              }),
-            ],
-          }),
-          l.jsxs("label", {
-            className: "field",
-            children: [
-              l.jsx("span", { children: "Backstory" }),
-              l.jsx("textarea", {
-                rows: 5,
-                value: o.details.backstory,
-                onChange: (b) => d("backstory", b.target.value),
-              }),
-            ],
-          }),
-        ],
-      }),
-      l.jsx(pl, { issues: n.issues, step: "details" }),
-    ],
-  });
+// ---- The builder: seven questions, one page each ----
+// Every question starts with a sensible answer, so a new Player can press Next as far as the name.
+const CF_Q = ["class", "race", "background", "abilities", "skills", "equipment", "details"],
+  CF_QNAME = { class: "Class", race: "Race", background: "Background", abilities: "Stats", skills: "Training", equipment: "Gear", details: "Name" };
+// Issues, to-dos and links still name the builder's old steps: the question each one is asked on now.
+function cfQuestion(step, target) {
+  if (step === "spells" || step === "feats" || (step === "class" && target?.startsWith("choice-"))) return "skills";
+  return step === "review" || CF_Q.includes(step) ? step : "class";
 }
-// The review step's one summary of the character: who they are, the numbers
-// used most at the table, and what they're trained in.
-function CfReviewCard({ c: o, d: u, bg: x, go }) {
-  const sub = [
-      u.L.classes.length > 1 ? `Level ${u.level} · ${Us(u.L, !0)}` : u.L.classes.length ? Us(u.L, !0) : "",
-      fr(u.L),
-      x?.name,
-      o.details.alignment,
-    ].filter(Boolean),
-    skills = Ft.filter((k) => u.skills[k].level === "prof" || u.skills[k].level === "expert"),
-    tile = (id, lbl, val, cls = "") =>
-      l.jsxs("div", {
-        className: "rv-tile " + cls,
-        children: [
-          l.jsx("span", { className: "rv-lbl", children: l.jsx($, { id, mark: !1, children: lbl }) }),
-          l.jsx("strong", { children: val }),
-        ],
-      });
-  return l.jsxs("section", {
-    className: "rv-card",
-    "aria-label": "Character summary",
-    children: [
-      l.jsxs("header", {
-        className: "rv-id",
-        children: [
-          o.details.portrait
-            ? l.jsx("img", { className: "rv-portrait", src: o.details.portrait, alt: "" })
-            : l.jsx("span", { className: "rv-portrait rv-initial", "aria-hidden": !0, children: (o.name || "?").trim()[0] }),
-          l.jsxs("div", {
-            children: [
-              l.jsx("h2", { className: "rv-name", children: o.name || "Unnamed hero" }),
-              l.jsx("p", { className: "rv-sub", children: sub.join(" · ") || "Not started" }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("div", {
-        className: "rv-body",
-        children: [
-          l.jsxs("section", {
-            className: "rv-block",
-            "aria-label": "Combat",
-            children: [
-              l.jsx("h3", { className: "rv-h", children: "Combat" }),
-              l.jsxs("div", {
-                className: "rv-combat",
-                children: [
-                  tile("ac", "Armor Class", l.jsx(ea, { calc: u.ac, what: "ac", label: "Armor Class" }), "key"),
-                  tile("hp", "Hit Points", l.jsx(ea, { calc: u.maxHp, what: "hp", label: "Max HP" }), "key"),
-                  tile("speed", "Speed", l.jsx(ea, { calc: u.speed, what: "speed", label: "Speed", suffix: " ft" })),
-                  tile("initiative", "Initiative", l.jsx(ea, { calc: u.initiative, what: "initiative", signed: !0, label: "Initiative" })),
-                  tile("proficiencyBonus", "Proficiency", Pe(u.prof)),
-                  tile("passive", "Passive Perc.", u.passives.perception.value),
-                ],
-              }),
-            ],
-          }),
-          l.jsxs("section", {
-            className: "rv-block",
-            "aria-label": "Abilities",
-            children: [
-              l.jsx("h3", { className: "rv-h", children: "Abilities" }),
-              l.jsx("div", {
-                className: "rv-abil",
-                children: Je.map((D) => {
-                  const sv = u.saves[D];
-                  return l.jsxs(
-                    "div",
-                    {
-                      className: "rv-ab" + (sv.proficient ? " save" : ""),
-                      "data-ab": D,
-                      title: aw(u, D),
-                      children: [
-                        l.jsxs("span", {
-                          className: "rv-ab-top",
-                          children: [
-                            l.jsx("span", { className: "rv-lbl", children: D.toUpperCase() }),
-                            l.jsx("span", { className: "rv-score", children: u.scores[D].value }),
-                          ],
-                        }),
-                        l.jsx("strong", { children: Pe(u.mods[D]) }),
-                        l.jsxs("span", {
-                          className: "rv-save",
-                          children: [
-                            l.jsx("span", { className: "rv-dot", "aria-hidden": !0 }),
-                            `Save ${Pe(sv.value)}`,
-                          ],
-                        }),
-                        l.jsx("span", {
-                          className: "sr-only",
-                          children: `${je[D]}: score ${u.scores[D].value}, modifier ${Pe(u.mods[D])}, saving throw ${Pe(sv.value)}${sv.proficient ? ", proficient" : ""}.`,
-                        }),
-                      ],
-                    },
-                    D,
-                  );
-                }),
-              }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("section", {
-        className: "rv-block",
-        "aria-label": "Skills",
-        children: [
-          l.jsx("h3", { className: "rv-h", children: "Trained skills" }),
-          skills.length
-            ? l.jsx("ul", {
-                className: "rv-chips",
-                children: skills.map((k) =>
-                  l.jsxs(
-                    "li",
-                    {
-                      className: u.skills[k].level === "expert" ? "expert" : "",
-                      children: [
-                        Ie[k].name,
-                        " ",
-                        l.jsx("b", { children: Pe(u.skills[k].value) }),
-                        u.skills[k].level === "expert" &&
-                          l.jsx("span", { className: "rv-exp", title: "Expertise", children: " ★" }),
-                      ],
-                    },
-                    k,
-                  ),
-                ),
-              })
-            : l.jsx("p", { className: "muted small", children: "None yet." }),
-        ],
-      }),
-      l.jsx(CfReviewChoices, { c: o, d: u, go }),
-    ],
-  });
+// A hero being made on this device has a list of the questions reached so far. Only such a hero gets
+// suggestions by turning pages. Without the list a hero counts as finished, and is never filled in.
+const cfNewKey = (id) => `cfp.new.${id}`;
+function cfReached(id) {
+  try {
+    const v = JSON.parse(localStorage.getItem(cfNewKey(id)) || "null");
+    return Array.isArray(v) ? v : null;
+  } catch {
+    return null;
+  }
 }
-// Review: what the player picked (spells, feats, class options, languages and tools).
-// Automatic traits and features are only counted; the sheet has them in full.
-const CF_RV_CAP = 8;
-function cfRvRows(o, u) {
-  const rows = [],
-    shown = new Set(),
-    nm = cfOptName,
-    src = (t) => String(t || "").replace(/ background$/, "").replace(/ · .*$/, "");
-  // Spells, merged across classes, cantrips first then by level.
-  const casters = ai(o, u),
-    lv = new Map(),
-    add = (s, tag, prepared = !0) => {
-      if (!s || shown.has(s.name)) return;
-      shown.add(s.name);
-      const k = s.level || 0;
-      lv.has(k) || lv.set(k, { on: [], book: [] });
-      lv.get(k)[prepared ? "on" : "book"].push({ name: s.name, tag });
+function cfSetReached(id, qs) {
+  try {
+    qs ? localStorage.setItem(cfNewKey(id), JSON.stringify(qs)) : localStorage.removeItem(cfNewKey(id));
+  } catch {}
+}
+
+// Per class: icon, one line, a few words more, background to suggest, skills to suggest.
+const CF_CLASS = {
+    fighter: ["shield", "Hits hard and is hard to kill.", "You’re trained with every weapon and all armor. Once between rests, **Second Wind** heals you as a **Bonus Action**. Most of your turns are simple: walk up and swing.", "soldier", ["perception", "survival", "athletics"]],
+    barbarian: ["axe", "Flies into a rage and shrugs off blows.", "Start a **Rage** as a **Bonus Action**: you hit harder, and weapons hurt you only half as much. You need no armor. Run in first and keep swinging.", "outlander", ["perception", "intimidation", "athletics"]],
+    rogue: ["dagger", "Sneaks, picks locks, strikes from hiding.", "**Sneak Attack** adds extra dice when you strike with **Advantage**, or when a friend stands next to your target. Outside a fight, you’re the one for locks, traps and quiet feet.", "criminal", ["stealth", "perception", "sleightOfHand", "acrobatics", "investigation"]],
+    bard: ["lute", "Plays music that heals and charms.", "Hand a friend a **Bardic Inspiration** die to add to a roll. Your spells heal, charm and confuse, and you’re good at talking.", "entertainer", ["persuasion", "perception", "deception", "insight"]],
+    cleric: ["sun", "Heals friends and fights in armor.", "You ask your god for a new set of spells every morning. You heal, protect, and still fight in good armor.", "acolyte", ["medicine", "persuasion", "insight"]],
+    druid: ["leaf", "Commands nature, turns into animals.", "Your spells use plants, weather and beasts. From level 2, **Wild Shape** turns you into an animal.", "hermit", ["perception", "nature", "survival"]],
+    monk: ["fist", "Fast. Fights with bare hands.", "You strike with a weapon, then again with a fist as a **Bonus Action**. You wear no armor and rely on being quick.", "hermit", ["stealth", "acrobatics", "insight"]],
+    paladin: ["hammer", "Holy knight with healing and big hits.", "You wear heavy armor and heal with a touch: **Lay on Hands**. From level 2, **Divine Smite** turns a hit into a big one.", "noble", ["persuasion", "athletics", "insight"]],
+    ranger: ["bow", "Hunts with a bow and a little magic.", "You track, scout and shoot. You know one kind of enemy and one kind of land very well. Spells come at level 2.", "outlander", ["stealth", "perception", "survival", "nature"]],
+    sorcerer: ["flame", "Born with magic. Big blasts.", "You know only a few spells, and you never prepare them: just cast. From level 2, **Sorcery Points** let you bend them.", "charlatan", ["persuasion", "arcana", "insight"]],
+    warlock: ["eye", "Got magic from a dangerous bargain.", "**Eldritch Blast** is your bow, and it never runs out. You have few spells a day, but they come back after a **Short Rest**.", "charlatan", ["arcana", "intimidation", "investigation"]],
+    wizard: ["star", "A spell for almost any problem, but easily hurt.", "Your spells live in a book, and each morning you choose which ones to have ready. Stay behind your friends.", "sage", ["investigation", "insight", "arcana"]],
+  },
+  CF_FIRST = ["fighter", "barbarian", "rogue"],
+  CF_RACE = {
+    human: ["Good at a bit of everything.", "+1 to every stat"],
+    dragonborn: ["Breathes fire, frost or lightning.", "+2 Strength, +1 Charisma"],
+    dwarf: ["Sturdy. Hard to poison.", "+2 Constitution. Sees in the dark"],
+    elf: ["Graceful, keen eyes, never sleeps.", "+2 Dexterity. Sees in the dark"],
+    gnome: ["Small, clever, resists magic.", "+2 Intelligence. Sees in the dark"],
+    "half-elf": ["Charming. Two extra skills.", "+2 Charisma, +1 to two others"],
+    "half-orc": ["Refuses to fall. Fierce hits.", "+2 Strength, +1 Constitution"],
+    halfling: ["Small, brave and very lucky.", "+2 Dexterity"],
+    tiefling: ["A touch of the infernal. Resists fire.", "+2 Charisma, +1 Intelligence"],
+  },
+  CF_KIND = {
+    "standard-human": ["Standard", "+1 to every stat. Simple."],
+    "variant-human": ["Variant", "+1 to two stats and a feat. Ask your DM first."],
+  },
+  CF_BG = {
+    soldier: "You served in an army.",
+    acolyte: "You served in a temple.",
+    charlatan: "You lied for a living.",
+    criminal: "You lived outside the law.",
+    entertainer: "You lived for the crowd.",
+    "folk-hero": "You stood up for your village.",
+    "guild-artisan": "You made things and sold them.",
+    hermit: "You lived alone and found something.",
+    noble: "You were born to wealth and a title.",
+    outlander: "You grew up in the wilds.",
+    sage: "You spent years among books.",
+    sailor: "You crewed a ship.",
+    urchin: "You grew up poor on the streets.",
+  },
+  CF_STAT = {
+    str: "Swing, lift, break",
+    con: "Take a beating",
+    dex: "Dodge, aim, sneak",
+    wis: "Notice, sense, resist",
+    cha: "Charm, bluff, lead",
+    int: "Know, recall, solve",
+  },
+  CF_STYLE = {
+    defense: "+1 Armor while you wear armor.",
+    archery: "+2 to hit with bows and crossbows.",
+    dueling: "+2 damage with one weapon in one hand.",
+    "great-weapon": "Reroll 1s and 2s on two-handed damage.",
+    protection: "Use your **Reaction** and shield to guard a friend.",
+    "two-weapon": "Your second weapon hits harder.",
+  },
+  CF_SPELL = {
+    light: "Makes an object glow like a torch.",
+    "mage-hand": "A ghostly hand fetches things for you.",
+    "minor-illusion": "Makes a small sound or picture.",
+    "fire-bolt": "120 feet. 1d10 fire damage.",
+    "eldritch-blast": "120 feet. 1d10 force damage.",
+    "acid-splash": "60 feet. 1d6 acid damage.",
+    "chill-touch": "120 feet. 1d8 damage and stops healing.",
+    "ray-of-frost": "60 feet. 1d8 cold damage and slows.",
+    "detect-magic": "See magic around you.",
+    "find-familiar": "Call a small animal to scout for you.",
+    "mage-armor": "Raises your Armor to 13 plus Dexterity.",
+    "magic-missile": "Three darts that never miss.",
+    shield: "+5 Armor just when you’re hit.",
+    sleep: "Weak enemies drop off to sleep.",
+  },
+  // What to pick first, where the first of the list isn't the best start. By choice id.
+  CF_LIKE = {
+    "human-language": ["Orc"],
+    "high-elf-cantrip": ["Fire Bolt"],
+    "fighter-fighting-style": ["defense"],
+    "ranger-fighting-style": ["archery"],
+    "favored-enemy": ["monstrosities"],
+    "favored-enemy-6": ["undead"],
+    "favored-enemy-14": ["dragons"],
+    "favored-terrain": ["forest"],
+    "favored-terrain-6": ["mountain"],
+    "favored-terrain-10": ["underdark"],
+    "land-type": ["forest"],
+    "dragon-ancestor": ["red"],
+    maneuvers: ["precision-attack", "trip-attack", "riposte"],
+    metamagic: ["quickened", "twinned", "empowered"],
+    invocations: ["agonizing-blast", "devils-sight", "repelling-blast"],
+    "warlock-pact-boon": ["blade"],
+  },
+  CF_SUB = { cleric: "life", wizard: "evocation", warlock: "fiend" },
+  CF_LANGS = ["Elvish", "Dwarvish", "Goblin", "Celestial", "Draconic"],
+  CF_KIT = ["dice-set", "lute", "flute", "drum", "smiths-tools", "cooks-utensils"],
+  CF_SKILLS = ["perception", "insight", "persuasion", "stealth", "athletics", "investigation"],
+  CF_WEAPONS = ["longsword", "shortsword", "quarterstaff", "handaxe", "lute"];
+
+// ---- Suggestions ----
+// `want` first, then the rest of `ids`, `n` of them.
+const cfPrefer = (want, ids, n) => [...new Set([...want.filter((x) => ids.includes(x)), ...ids])].slice(0, n);
+const cfChoiceBad = (ch) => ch.selected.filter((x) => ![...ch.options, ...ch.locked].some((o) => o.id === x));
+const cfChoiceOpen = (ch) => !Nm(ch) || cfChoiceBad(ch).length > 0;
+function cfSuggestPick(ch, cls) {
+  const ids = ch.options.map((o) => o.id),
+    keep = ch.selected.filter((x) => ids.includes(x)),
+    skills = [...(CF_CLASS[cls?.id]?.[4] ?? []), ...CF_SKILLS],
+    want = [...(CF_LIKE[ch.spec.id] ?? []), ...(ch.spec.effect === "ability" ? (cls?.suggestedOrder ?? []) : []), ...skills, ...CF_LANGS, ...CF_KIT];
+  return [...cfPrefer([...keep, ...want], ids, Math.min(ch.spec.choose, ids.length)), ...ch.selected.filter((x) => ch.locked.some((o) => o.id === x))];
+}
+/** Scores the way most heroes of the class like them, for the hero's method and rolls. */
+// The class's own order, with what its other classes ask for (13) moved up front.
+function cfStatOrder(c) {
+  const order = Dt[c.classId]?.suggestedOrder ?? Je,
+    asks = c.multiclass.length ? [c.classId, ...c.multiclass.map((x) => x.classId)].map((x) => hr[x]?.prereq) : [],
+    need = asks.flatMap((x) => [...(x?.all ?? []), ...(x?.any ? [order.find((k) => x.any.includes(k))] : [])]);
+  return [...order].sort((a, b) => need.includes(b) - need.includes(a));
+}
+function cfSuggestBase(c, order = cfStatOrder(c), budget = ia().pointBuyBudget) {
+  const place = (v) => Object.fromEntries(order.map((k, i) => [k, v[i]])),
+    top = [...hm].sort((a, b) => b - a);
+  if (c.abilityMethod === "roll") return place(c.rolls.map(fm).sort((a, b) => b - a));
+  if (c.abilityMethod !== "pointbuy") return place(top);
+  const base = place([8, 8, 8, 8, 8, 8]),
+    raise = (k, to) => {
+      while (base[k] < to && iv({ ...base, [k]: base[k] + 1 }) <= budget) base[k]++;
     };
-  u.cantrips.forEach((s) => add(s, s.source));
-  for (const c of casters) {
-    c.bonusCantrips.forEach((j) => add(j.spell, j.source));
-    c.cantrips.forEach((s) => add(s));
-  }
-  for (const c of casters) {
-    c.always.forEach((j) => add(j.spell, src(j.source)));
-    if (c.mode === "book") {
-      c.castable.forEach((s) => add(s));
-      c.known.forEach((s) => add(s, null, !1));
-    } else (c.mode === "prepared" ? c.castable : c.known).forEach((s) => add(s));
-  }
-  const prep = casters.filter((c) => c.mode !== "known"),
-    limit = prep.reduce((a, c) => a + (c.preparedLimit || 0), 0);
-  [...lv.keys()]
-    .sort((a, b) => a - b)
-    .forEach((k, i, all) => {
-      const g = lv.get(k),
-        slots = k ? (u.slots[k - 1] || 0) + (u.pact && u.pact.level === k ? u.pact.slots : 0) : 0,
-        sub = k
-          ? [slots ? `${slots} slot${slots > 1 ? "s" : ""}` : "no slots yet", prep.length && k === all.find((x) => x > 0) ? `${limit} prepared a day` : ""]
-          : [`${g.on.length} known`];
-      rows.push({
-        key: "sp" + k,
-        k: k ? `${sm[k]} level` : "Cantrips",
-        sub: sub.filter(Boolean).join(" · "),
-        chips: g.on,
-        book: g.book.map((x) => x.name),
-        step: "spells",
-        what: k ? `${sm[k]}-level spells` : "cantrips",
-      });
-    });
-  // Feats, with what was picked inside them.
-  for (const f of hc(o, u.L)) {
-    const sel = u.choices
-      .filter((c) => c.spec.id.startsWith(`feat-${f.slot}-`) && c.selected?.length)
-      .map((c) => `${c.spec.label}: ${c.selected.map((v) => nm(c, v)).join(", ")}`);
-    rows.push({
-      key: "ft" + f.slot,
-      k: "Feats",
-      chips: [{ name: f.feat.name, tag: f.slot === "race" ? f.label : f.label.replace(/^.* (\d+)$/, "level $1") }],
-      lines: sel,
-      step: f.slot === "race" ? "race" : "feats",
-      what: `feat ${f.feat.name}`,
-    });
-  }
-  // Other choices. Skills and expertise are already in Trained skills, cantrips in the spells above.
-  const rest = u.choices.filter(
-    (c) =>
-      !c.spec.id.startsWith("feat-") &&
-      c.selected?.length &&
-      !["skill", "expertise", "cantrip"].includes(c.spec.effect) &&
-      !c.selected.every((v) => shown.has(nm(c, v))),
-  );
-  const line = (c, tag) => {
-    const lbl = c.spec.effect === "language" ? (c.selected.length > 1 ? "Languages" : "Language") : c.spec.label.replace(/ \(\d+\)$/, "");
-    return { lbl, val: c.selected.map((v) => nm(c, v)).join(", "), tag };
-  };
-  rest
-    .filter((c) => c.step === "class")
-    .forEach((c) => rows.push({ key: "co" + c.spec.id, k: "Class options", line: line(c), step: "class", what: c.spec.label }));
-  rest
-    .filter((c) => c.step !== "class")
-    .forEach((c) =>
-      rows.push({ key: "op" + c.spec.id, k: "Other picks", line: line(c, /^Duplicate/.test(c.source || "") ? null : src(c.source)), step: c.step, what: c.spec.label }),
-    );
-  return rows;
+  order.forEach((k, i) => raise(k, top[i]));
+  order.forEach((k) => raise(k, 15));
+  return base;
 }
-function CfReviewChoices({ c: o, d: u, go }) {
-  const rows = cfRvRows(o, u),
-    race = u.traits.filter((t) => !/ background$/.test(t.source || "") && !/\(feat\)$/.test(t.name)).length,
-    bgf = u.traits.some((t) => / background$/.test(t.source || "")),
-    cls = u.features.filter((t) => !/\(feat\)$/.test(t.name) && t.source !== "custom feat").length,
-    plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`,
-    also = [race && plural(race, "racial trait"), cls && plural(cls, "class feature"), bgf && "a background feature"].filter(Boolean);
-  if (!rows.length && !also.length) return null;
-  const chip = (x, i) =>
-    l.jsxs(
-      "li",
-      {
-        className: x.tag ? "src" : "",
-        children: [x.name, x.tag && l.jsx("small", { children: x.tag })],
-      },
-      x.name + i,
+// The same picks, in whatever order they were made.
+const cfSame = (a, b) => {
+  const f = (x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().map((k) => [k, f(x[k])]) : x);
+  return JSON.stringify(f(a)) === JSON.stringify(f(b));
+};
+const cfPointsOk = (r = ia()) => r.abilityMethods.includes("pointbuy") && r.pointBuyBudget >= 27;
+// The pick in each "any … weapon" of a gear option: what was picked, else a common one.
+const cfGearPicks = (grants, have = []) => {
+  const used = [];
+  return grants.filter(nc).map((g, i) => {
+    const ids = J0(g.pick).map((x) => x.id);
+    return (used[i] = have[i] || cfPrefer(CF_WEAPONS.filter((x) => !used.includes(x)), ids, 1)[0]);
+  });
+};
+function cfSuggestGear(c, cls) {
+  const eq = { ...c.equipment },
+    { choices, fixed } = cls.startingEquipment;
+  choices.forEach((opts, i) => {
+    const o = eq[i]?.option ?? 0;
+    eq[i] = { option: o, picks: cfGearPicks(opts[o].grants, eq[i]?.picks) };
+  });
+  fixed.some(nc) && (eq.fixed = { option: 0, picks: cfGearPicks(fixed, eq.fixed?.picks) });
+  return eq;
+}
+const cfRollGold = (cls) => cls.startingGold.mult * Array.from({ length: cls.startingGold.dice }, () => qs(4)).reduce((a, b) => a + b, 0);
+// With gold only: the class's usual gear, as far as the money goes.
+function cfSuggestShop(c, cls, gold) {
+  let left = gold * 100;
+  const buy = {};
+  for (const it of hl({ ...c, equipmentMode: "package", equipment: cfSuggestGear({ equipment: {} }, cls), backgroundId: null }).inventory.items) {
+    const x = Jl(it.itemId),
+      cost = (x?.cost ?? 0) * it.qty;
+    cost > 0 && cost <= left && ((left -= cost), (buy[x.id] = it.qty));
+  }
+  return buy;
+}
+// Spells for one caster, by the rules of its list: `fill` up to the limits, otherwise only what no longer fits.
+function cfSuggestSpells(c, s, fill) {
+  const free = new Set([...s.bonusCantrips, ...s.always].map((x) => x.spell.id)),
+    star = ev(u0[s.listClass] ?? []),
+    byLevel = {},
+    own = Wn.filter((x) => x.level <= s.maxLevel && ic(s, x) && !free.has(x.id))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      // An even spread over the spell levels, after the good first picks.
+      .map((x) => [x, star.includes(x.id) ? star.indexOf(x.id) - 100 : (byLevel[x.level] = (byLevel[x.level] ?? 0) + 1)])
+      .sort((a, b) => a[1] - b[1] || b[0].level - a[0].level)
+      .map((x) => x[0]),
+    take = (have, pool, limit) => {
+      const out = have.filter((x) => !free.has(x.id)).slice(0, limit),
+        n = fill ? limit : Math.min(limit, have.length),
+        other = (x) => s.schoolLimit && x.level && !s.schoolLimit.schools.includes(x.school);
+      for (const x of pool)
+        out.length < n && !out.includes(x) && !(other(x) && out.filter(other).length >= s.schoolLimit.freePicks) && out.push(x);
+      return out;
+    },
+    first = s.className.includes("Arcane Trickster") ? "mage-hand" : null,
+    cantrips = take(
+      s.cantrips,
+      own.filter((x) => !x.level).sort((a, b) => (b.id === first) - (a.id === first)),
+      s.cantripLimit,
+    ),
+    lists = own.filter((x) => x.level),
+    known = s.mode === "known" ? take(s.known, lists, s.knownLimit ?? 0) : s.mode === "book" ? take(s.known, lists, Math.max(s.bookMinimum ?? 0, s.known.length)) : [],
+    prepared =
+      s.mode === "known"
+        ? []
+        : take(
+            s.mode === "book" ? s.prepared.filter((x) => known.includes(x)) : s.prepared,
+            // A ritual in the book can be cast without preparing it.
+            s.mode === "book" ? [...known].sort((a, b) => a.ritual - b.ritual) : lists,
+            s.preparedLimit ?? 0,
+          ),
+    ids = (l) => l.map((x) => x.id),
+    lst = { cantrips: ids(cantrips), known: ids(known), prepared: ids(prepared) };
+  return s.primary ? { spells: lst } : { mcSpells: { ...c.mcSpells, [s.classId]: lst } };
+}
+/** The hero with an answer for everything still open in the questions `asked`. With `was`, the hero just
+ *  before a change of class, race or background: then only what that change opened or broke. */
+function cfSuggest(c, asked, was) {
+  const r = ia(),
+    has = (q) => asked.includes(q),
+    set = (p) => (c = { ...c, ...p }),
+    newCls = !was || was.classId !== c.classId,
+    newRace = !was || was.raceId !== c.raceId,
+    dice = ["rolled", "rolledMin"].includes(Fn(c, r)),
+    rolls = (have, n, d) => Array.from({ length: Math.max(n, have.length) }, (_, i) => have[i] || (i < n ? qs(d) : null));
+  if (has("class")) {
+    !was && !Dt[c.classId] && set({ classId: "fighter", subclassId: null });
+    const pickSub = (k) => (k.subclasses.find((s) => s.id === CF_SUB[k.id]) ?? k.subclasses[0])?.id ?? null,
+      k = Dt[c.classId];
+    k && newCls && es(c) >= k.subclassLevel && !k.subclasses.some((s) => s.id === c.subclassId) && set({ subclassId: pickSub(k) });
+    if (!was) {
+      set({
+        multiclass: c.multiclass.map((x) => {
+          const y = Dt[x.classId];
+          return y ? { ...x, subclassId: x.subclassId ?? (x.level >= y.subclassLevel ? pickSub(y) : null), hpRolls: dice ? rolls(x.hpRolls, x.level, y.hitDie) : x.hpRolls } : x;
+        }),
+      });
+      k && dice && set({ hpRolls: rolls(c.hpRolls, es(c) - 1, k.hitDie) });
+    }
+  }
+  const cls = Dt[c.classId],
+    order = cls?.suggestedOrder ?? Je;
+  if (has("race")) {
+    !was && !sr[c.raceId] && set({ raceId: "human", subraceId: null });
+    const race = sr[c.raceId],
+      subs = race?.subraces.filter((s) => !s.bonusFeat || r.variantHuman) ?? [],
+      // The kind whose bonuses suit the class best.
+      worth = (s) => order.reduce((t, k, i) => t + (s.abilityBonuses?.[k] ?? 0) * (6 - i), 0);
+    newRace && subs.length && !subs.some((s) => s.id === c.subraceId) && set({ subraceId: subs.reduce((a, b) => (worth(b) > worth(a) ? b : a)).id });
+    if (race?.subraces.find((s) => s.id === c.subraceId)?.bonusFeat && !c.feats.race && (!was || was.subraceId !== c.subraceId)) set({ feats: { ...c.feats, race: "tough" } });
+  }
+  has("background") && !was && !Po.some((b) => b.id === c.backgroundId) && set({ backgroundId: CF_CLASS[c.classId]?.[3] ?? "soldier" });
+  if (has("abilities")) {
+    const same = (a, b) => Je.every((k) => a[k] === b[k]);
+    if (!was) {
+      r.abilityMethods.includes(c.abilityMethod) || set({ abilityMethod: ["standard", "pointbuy", "roll", "manual"].find((x) => r.abilityMethods.includes(x)), base: zj(null) });
+      c.abilityMethod === "roll" && c.rolls.length !== 6 && set({ rolls: Array.from({ length: 6 }, () => Q0()), base: zj(null) });
+      (Je.some((k) => c.base[k] === null) || (c.abilityMethod === "pointbuy" && same(c.base, zj(8)))) && set({ base: cfSuggestBase(c) });
+    } else if (newCls && was.classId && same(was.base, cfSuggestBase(was))) set({ base: cfSuggestBase(c) });
+  }
+  if (has("skills") && newCls)
+    for (const s of fl(hl(c).L)) {
+      if (H0(c, s.slot)) continue;
+      const v = hl(c).scores,
+        room = (k, n) => v[k].value + n <= 20,
+        k = order.find((x) => room(x, 1)) ?? order[0];
+      set({ asi: { ...c.asi, [s.slot]: [k, room(k, 2) ? k : (order.find((x) => x !== k && room(x, 1)) ?? k)] } });
+    }
+  // One pick can open another choice or take an option from it, so look again after each.
+  const left = was ? Object.fromEntries(hl(was).choices.filter(cfChoiceOpen).map((x) => [x.spec.id, 0])) : {};
+  for (;;) {
+    const ch = hl(c).choices.find((x) => left[x.spec.id] !== 0 && has(cfQuestion(x.step, `choice-${x.spec.id}`)) && cfChoiceOpen(x));
+    if (!ch) break;
+    const pick = cfSuggestPick(ch, cls);
+    left[ch.spec.id] = (left[ch.spec.id] ?? 3) - 1;
+    set({ choices: { ...c.choices, [ch.spec.id]: pick } });
+  }
+  if (has("skills")) for (const id of ai(c, hl(c)).map((s) => s.classId)) set(cfSuggestSpells(c, dv(c, hl(c), id), newCls));
+  if (has("equipment") && cls && newCls) {
+    r.startingEquipment !== "choice" && set({ equipmentMode: r.startingEquipment });
+    if (c.equipmentMode === "package") set({ equipment: cfSuggestGear(c, cls) });
+    // Shopping of the Player's own stays; what was suggested for the old class goes.
+    else if (was ? was.classId && JSON.stringify(was.purchases) === JSON.stringify(cfSuggestShop(was, Dt[was.classId], was.startingGold ?? 0)) : c.startingGold === null) {
+      const g = cfRollGold(cls);
+      set({ startingGold: g, purchases: cfSuggestShop(c, cls, g) });
+    }
+  }
+  return c;
+}
+
+// ---- The parts every question is made of ----
+const CF_SVG = {
+  shield: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z",
+  axe: "M5 21L15 7M11 5c4-3 9-1 10 5-3-1-5 0-7 2z",
+  dagger: "M20 4l-9 9M8 11l5 5M10.500 13.500L4 20",
+  lute: "M13 11l7-7M18 2l4 4M13.500 10.500a4 4 0 0 0-6 0A5.500 5.500 0 1 0 14 17a4 4 0 0 0-.5-6.500z",
+  sun: "M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+  leaf: "M5 19C4 9 10 4 20 4c0 10-5 16-15 15zM5 19l8-8",
+  fist: "M6 11V8a2 2 0 0 1 4 0V6a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 7c-4 0-6-3-6-6v-2h6",
+  hammer: "M4 20.500l8.500-8.500M9 7.500L13.500 3 21 10.500 16.500 15z",
+  bow: "M7 3c9 3 9 15 0 18M7 3v18M3 12h17M17 9l3 3-3 3",
+  flame: "M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 1-5 1-8z",
+  eye: "M2 12c5-7 15-7 20 0-5 7-15 7-20 0zM12 9a3 3 0 1 0 .01 0",
+  star: "M12 3l2 6.500 6.500 2.500-6.500 2.500L12 21l-2-6.500L3.500 12 10 9.500z",
+  tick: "M5 12.500l4.500 4.500L19 7",
+  down: "M5 9l7 7 7-7",
+  find: "M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500L21 21",
+};
+const CfSvg = ({ k, s = 24, w = 1.8 }) =>
+  l.jsx("svg", { width: s, height: s, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: w, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": !0, children: l.jsx("path", { d: CF_SVG[k] }) });
+const CfChev = () => cfH("span", { className: "cf-cv" }, l.jsx(CfSvg, { k: "down", s: 20, w: 2.6 }));
+// **words** in bold: the key terms.
+const cfBold = (t) => String(t).split("**").map((x, i) => (i % 2 ? l.jsx("strong", { children: x }, i) : x));
+// Capitals on the main words, for headings and buttons made from the app's own names.
+const cfTitle = (t) =>
+  String(t)
+    .replace(/'/g, "’")
+    .split(" ")
+    .map((w, i) => (i && /^(a|an|and|or|of|the|with|for|to|in|from|per|by)$/.test(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+const cfFirstSentence = (t = "") => t.split(/(?<=[a-z0-9)”]\.)\s+(?=[A-Z])/)[0];
+const CfTag = ({ children }) => l.jsx("span", { className: "cf-tag", children });
+const CfHd = ({ id, children, right }) => cfH("div", { className: "cf-qhd", id }, l.jsx("h2", { children }), right && l.jsx("span", { children: right }));
+const CfBox = ({ cls = "", ...p }) => l.jsx("div", { className: `cf-box ${cls}`, ...p });
+const cfCount = (n, of) => cfH("span", { className: n === of ? "cf-n" : "cf-n short" }, `${n} of ${of}`);
+// The short description, and the whole text behind a link.
+function CfRead({ text, facts, ...full }) {
+  return cfH(
+    Z.Fragment,
+    null,
+    facts && l.jsx("p", { className: "cf-facts", children: facts }),
+    text && l.jsx("p", { children: cfBold(text) }),
+    full.kind && l.jsx(CfFull, { ...full, label: "Read Everything" }),
+  );
+}
+/** One answer: tap the row to pick it, the arrow to read about it. `follow`: what it asks next. */
+function CfOpt({ group, many, on, off, pick, name, title = name, text, sub, icon, tag, read, follow }) {
+  const [open, setOpen] = Z.useState(!1),
+    tick = l.jsx(CfSvg, { k: "tick", s: 14, w: 3.3 });
+  return cfH(
+    "div",
+    { className: `cf-op ${on ? "on" : ""} ${off ? "off" : ""}` },
+    cfH(
+      "div",
+      { className: "rw" },
+      cfH(
+        "label",
+        null,
+        l.jsx("input", { type: many ? "checkbox" : "radio", name: group, className: "sr-only", "aria-label": name, checked: !!on, disabled: off, onChange: pick }),
+        icon ? cfH("span", { className: "cf-md" }, l.jsx(CfSvg, { k: icon }), l.jsx("i", { children: tick })) : l.jsx("span", { className: "cf-tick", children: tick }),
+        cfH(
+          "span",
+          { className: "tx" },
+          cfH("span", { className: "hd" }, l.jsx("strong", { children: title }), tag && l.jsx(CfTag, { children: tag })),
+          text && l.jsx("span", { className: "ds", children: cfBold(text) }),
+          sub && l.jsx("span", { className: "bl", children: sub }),
+        ),
+      ),
+      read && l.jsx("button", { type: "button", className: `cf-more ${open ? "open" : ""}`, "aria-expanded": open, "aria-label": `Read about ${name}`, onClick: () => setOpen(!open), children: l.jsx(CfChev, {}) }),
+    ),
+    open && read && l.jsx("div", { className: "bd", children: l.jsx(CfRead, { name, ...read }) }),
+    on && follow && l.jsx("div", { className: "fu", children: follow }),
+  );
+}
+/** The big questions (class, race, background). On paper the chosen row opens; on a wide page the
+ *  choices are a grid, and the chosen one has a card below it. */
+function CfOptList({ groups, value, wide, follow }) {
+  const group = Z.useId(),
+    chosen = groups.flatMap((g) => g.items).find((x) => x.id === value);
+  return cfH(
+    Z.Fragment,
+    null,
+    groups.map((g) =>
+      cfH(
+        Z.Fragment,
+        { key: g.title ?? "all" },
+        g.title && l.jsx(CfHd, { children: g.title }),
+        l.jsx(CfBox, {
+          cls: wide ? "grid" : "",
+          role: "radiogroup",
+          "aria-label": g.title ?? "Answers",
+          children: g.items.map(({ id, read, ...x }) => l.jsx(CfOpt, { group, on: id === value, ...x, tag: wide && x.tag === "Suggested" ? void 0 : x.tag, read: !wide && read, follow: !wide && id === value && follow }, id)),
+        }),
+      ),
+    ),
+    wide &&
+      chosen &&
+      cfH(
+        "div",
+        { className: "cf-qcard" },
+        l.jsx("h2", { children: chosen.title ?? chosen.name }),
+        l.jsx(CfRead, { name: chosen.name, ...chosen.read }, value),
+        follow && l.jsx("div", { className: "fu", children: follow }),
+      ),
+  );
+}
+const cfHbTag = (x) => (x.homebrew ? "Homebrew" : void 0);
+function CfSel({ label, value, opts, onPick, empty = "Choose one" }) {
+  return cfH(
+    "label",
+    { className: "cf-sel" },
+    label && l.jsx("span", { children: label }),
+    cfH(
+      "select",
+      { value: value ?? "", "aria-label": label || empty, onChange: (e) => onPick(e.target.value) },
+      !value && l.jsx("option", { value: "", children: empty }),
+      opts.map(([v, t, off]) => l.jsx("option", { value: v, disabled: off, children: t }, v)),
+    ),
+  );
+}
+/** Part of a page that folds. `open`: how it starts. */
+function CfFoldRow({ title, sub, right, open = !1, children, id }) {
+  const [on, set] = Z.useState(open);
+  return cfH(
+    "div",
+    { className: "cf-frow", id },
+    cfH("button", { type: "button", "aria-expanded": on, className: on ? "open" : "", onClick: () => set(!on) }, cfH("span", { className: "tx" }, l.jsx("strong", { children: title }), sub && l.jsx("span", { children: sub })), right, l.jsx(CfChev, {})),
+    on && l.jsx("div", { className: "bd", children }),
+  );
+}
+const CF_CHOICE = { "half-elf-skills": "Two Extra Skills", "variant-human-skill": "One Extra Skill", "human-language": "One Extra Language", "half-elf-language": "One Extra Language", "high-elf-language": "One Extra Language", "soldier-gaming": "Your Favorite Game", "criminal-gaming": "Your Favorite Game", "noble-gaming": "Your Favorite Game" },
+  cfChoiceName = (ch) =>
+    CF_CHOICE[ch.spec.id] ??
+    (ch.spec.effect === "ability" ? `+1 to ${["", "One Stat", "Two Stats"][ch.spec.choose] ?? "Your Stats"}` : null) ??
+    cfTitle(ch.spec.label.replace(/ \(\d+\)$/, "").replace(/ \(multiclass\)/, "")),
+  cfIsSkill = (ch) => ["skill", "expertise", "skillAndExpertise", "skillOrTool"].includes(ch.spec.effect);
+/** One choice from a list: menus for bare names, a grid for skills, rows for the rest. */
+function CfPicks({ ch, c, m, update, goto, title = !0 }) {
+  const { spec } = ch,
+    n = Math.min(spec.choose, ch.options.length),
+    group = Z.useId(),
+    got = ch.selected.filter((x) => ch.options.some((o) => o.id === x)),
+    wait = ch.selected.filter((x) => !got.includes(x)),
+    from = (x) => ch.locked.find((o) => o.id === x)?.minLevel,
+    // Picks that only need a higher level stay until the Player removes them.
+    save = (ids) => update((h) => ({ choices: { ...h.choices, [spec.id]: [...ids.filter(Boolean), ...wait.filter(from)] } })),
+    flip = (x) => save(n === 1 ? [x] : got.includes(x) ? got.filter((y) => y !== x) : [...got, x]),
+    full = got.length >= n && n > 1,
+    named = ch.options.some((o) => (o.summary ?? "").length > 20),
+    menus = !named && !cfIsSkill(ch) && spec.effect !== "ability" && n <= 3,
+    name = cfChoiceName(ch),
+    knows = dj(c, m),
+    lacks = ch.options.filter((o) => got.includes(o.id) && o.needsSpell && !knows(o.needsSpell));
+  let body;
+  if (!ch.options.length) body = l.jsx("p", { className: "cf-say", children: spec.source.kind === "expertise" ? "Pick your skills first." : "Nothing to pick from yet." });
+  else if (menus)
+    body = Array.from({ length: n }, (_, i) =>
+      l.jsx(CfSel, {
+        label: n > 1 ? `${name}, ${i + 1} of ${n}` : title === "menu" ? name : "",
+        empty: n > 1 || title === "menu" ? "Choose one" : name,
+        value: got[i],
+        opts: ch.options.map((o) => [o.id, o.name, got.includes(o.id) && got[i] !== o.id]),
+        onPick: (v) => save(Object.assign([...got], { [i]: v })),
+      }, i),
     );
-  return l.jsxs("section", {
-    className: "rv-block",
-    "aria-label": "Your choices",
-    children: [
-      rows.length > 0 && l.jsx("h3", { className: "rv-h", children: "Your choices" }),
-      rows.length > 0 &&
-        l.jsx("div", {
-          className: "rv-ch",
-          children: rows.map((r, i) => {
-            const first = i === 0 || rows[i - 1].k !== r.k,
-              more = r.chips ? r.chips.length - CF_RV_CAP : 0;
-            return l.jsxs(
-              "div",
-              {
-                className: "rv-ch-row" + (first ? " first" : ""),
-                children: [
-                  l.jsx("div", {
-                    className: "k",
-                    "aria-hidden": !first,
-                    children: first ? [r.k, r.sub && l.jsx("small", { children: r.sub }, "s")] : r.sub && l.jsx("small", { children: r.sub }),
-                  }),
-                  l.jsxs("div", {
-                    className: "v",
-                    children: [
-                      r.chips &&
-                        (r.chips.length
-                          ? l.jsx("ul", {
-                              className: "rv-chips",
-                              "aria-label": r.k,
-                              children: [
-                                ...r.chips.slice(0, CF_RV_CAP).map(chip),
-                                more > 0 && l.jsx("li", { className: "more", children: `+${more} more` }, "more"),
-                              ],
-                            })
-                          : l.jsx("p", { className: "rv-more", children: "None prepared yet." })),
-                      r.book?.length > 0 &&
-                        l.jsxs("p", { className: "rv-more", children: ["Also in your spellbook: ", r.book.join(", ")] }),
-                      r.lines?.map((t) => l.jsx("p", { className: "rv-more", children: t }, t)),
-                      r.line &&
-                        l.jsxs("p", {
-                          className: "rv-opt",
-                          children: [
-                            l.jsxs("b", { children: [r.line.lbl, ":"] }),
-                            " ",
-                            r.line.val,
-                            r.line.tag && l.jsxs("span", { children: [" (", r.line.tag, ")"] }),
-                          ],
-                        }),
-                    ],
-                  }),
-                  go &&
-                    l.jsx("button", {
-                      type: "button",
-                      className: "rv-chg",
-                      onClick: () => go(r.step),
-                      "aria-label": `Change ${r.what}`,
-                      children: "Change",
-                    }),
-                ],
-              },
-              r.key,
+  else if (cfIsSkill(ch)) {
+    const pool = spec.source.from ?? Ft,
+      // Skills the hero has from somewhere else stay in sight, with where they come from.
+      rest = spec.effect === "expertise" ? [] : pool.filter((k) => m.skills[k].from.length && !ch.options.some((o) => o.id === k)),
+      all = [...ch.options.map((o) => [o.id, o.name]), ...rest.map((k) => [k, Ie[k].name, m.skills[k].from[0].replace(/ background$|( class)? \(your pick\)$/, "")])].sort((a, b) => a[1].localeCompare(b[1]));
+    body = l.jsx(CfBox, {
+      cls: "two",
+      children: all.map(([id, t, src]) => l.jsx(CfOpt, { many: n > 1 || src, group, name: t, on: src || got.includes(id), off: src || (full && !got.includes(id)), text: src && `from ${src}`, pick: () => flip(id) }, id)),
+    });
+  } else
+    body = l.jsx(CfBox, {
+      cls: named ? "" : "two",
+      children: [...cfPrefer(CF_LIKE[spec.id] ?? [], ch.options.map((o) => o.id)).map((x) => ch.options.find((o) => o.id === x)), ...ch.locked].map((o) =>
+        l.jsx(
+          CfOpt,
+          {
+            many: n > 1,
+            group,
+            name: o.name,
+            on: got.includes(o.id),
+            off: !!from(o.id) || (full && !got.includes(o.id)),
+            tag: from(o.id) ? `From level ${o.minLevel}` : o.needsSpell && !knows(o.needsSpell) ? `Needs ${o.needsSpell}` : (CF_LIKE[spec.id] ?? []).slice(0, spec.choose).includes(o.id) ? "Suggested" : void 0,
+            text: (/fighting-style/.test(spec.id) && CF_STYLE[o.id]) || cfFirstSentence(o.summary),
+            read: named && { text: o.summary, kind: /^(record|cantrip)$/.test(spec.effect) && "opt", a: o, b: spec.id },
+            pick: () => flip(o.id),
+          },
+          o.id,
+        ),
+      ),
+    });
+  return cfH(
+    "section",
+    { className: "cf-pick", id: `choice-${spec.id}`, "aria-label": name },
+    title === !0 && l.jsx(CfHd, { right: menus && n === 1 ? null : n === 1 ? "pick one" : `${got.length} of ${n} picked`, children: name }),
+    spec.help && /^overlap/.test(spec.id) && l.jsx("p", { className: "cf-say", children: spec.help }),
+    lacks.length > 0 && l.jsx("p", { className: "cf-warn", role: "status", children: `${lacks.map((o) => o.name).join(", ")} only works with the cantrip ${[...new Set(lacks.map((o) => o.needsSpell))].join(", ")}, which you don’t know yet.` }),
+    wait.length > 0 &&
+      cfH("p", { className: "cf-warn" }, `No longer available: ${wait.map((x) => cfOptName(ch, x) + (from(x) ? ` (from level ${from(x)})` : "")).join(", ")}. `, l.jsx("button", { type: "button", className: "link", onClick: () => update((h) => ({ choices: { ...h.choices, [spec.id]: got } })), children: "Remove" })),
+    body,
+  );
+}
+// The choices a race or a background brings, inside its row.
+const cfFollow = (p, step) => p.m.choices.filter((x) => x.step === step && !x.spec.id.startsWith("feat-")).map((ch) => l.jsx(CfPicks, { ...p, ch, title: ch.spec.effect === "ability" || cfIsSkill(ch) || (ch.options[0]?.summary ?? "").length > 20 ? !0 : "menu" }, ch.spec.id));
+
+// ---- 1. Class ----
+function CfHigher({ c, m, update, change, quick }) {
+  const r = ia(),
+    cls = m.L.cls,
+    die = cls?.hitDie ?? 8,
+    own = es(c),
+    setRoll = (i, v) => update((h) => ({ hpRolls: Object.assign([...h.hpRolls], { [i]: v }) }));
+  return cfH(
+    "div",
+    { className: "cf-higher" },
+    cfH(
+      "div",
+      { className: "row-fields" },
+      l.jsx(CfSel, { label: c.multiclass.length && cls ? `${cls.name} Level` : "Level", value: own, opts: Array.from({ length: Ls - c.level + own }, (_, i) => [i + 1, i + 1]), onPick: (v) => change(uv(c, c.classId ?? "", Number(v))) }),
+      c.level > 1 &&
+        (r.hp === "choice"
+          ? cfH(
+              "fieldset",
+              { className: "field inline-radio" },
+              l.jsx("legend", { children: "Hit Points per Level" }),
+              [["average", `Average (${die / 2 + 1})`], ["rolled", `Roll a d${die}`]].map(([v, t]) =>
+                cfH("label", { key: v }, l.jsx("input", { type: "radio", checked: c.hpMethod === v, onChange: () => update({ hpMethod: v }) }), " ", t),
+              ),
+            )
+          : l.jsx("p", { className: "cf-say", children: `Hit points per level after the first: ${Bj[r.hp]} That’s your table’s rule.` })),
+      l.jsx(CfLevelling, { c, update, guided: !quick }),
+    ),
+    own > 1 &&
+      ["rolled", "rolledMin"].includes(Fn(c)) &&
+      l.jsx("div", {
+        className: "hp-rolls",
+        children: Array.from({ length: own - 1 }, (_, i) => l.jsx(CfHitDie, { label: `Level ${i + 2} (d${die})`, die, value: c.hpRolls[i], set: (v) => setRoll(i, v) }, i)),
+      }),
+    l.jsx(Hj, { c, d: m, update: change, guided: !quick }),
+  );
+}
+// A hit die: type a real roll, or let the app roll.
+function CfHitDie({ label, die, value, set }) {
+  return cfH(
+    "label",
+    { className: "field small" },
+    l.jsx("span", { children: label }),
+    cfH(
+      "span",
+      { className: "input-with-btn" },
+      l.jsx("input", { type: "number", min: 1, max: die, value: value ?? "", onChange: (e) => set(e.target.value ? Math.min(die, Math.max(1, Number(e.target.value))) : null) }),
+      l.jsx("button", { type: "button", onClick: () => set(qs(die)), "aria-label": `Roll: ${label}`, children: l.jsx(Ot, { sides: die }) }),
+    ),
+  );
+}
+const CfSubs = ({ cls, value, pick }) => {
+  const group = Z.useId();
+  return cfH(
+    "section",
+    { "aria-label": `Your ${cls.name}’s ${cls.subclassLabel}` },
+    l.jsx(CfHd, { right: "pick one", children: `Which ${cfTitle(cls.subclassLabel)}?` }),
+    l.jsx(CfBox, {
+      children: cls.subclasses.map((s) =>
+        l.jsx(CfOpt, { group, on: value === s.id, name: s.name, tag: cfHbTag(s), text: cfFirstSentence(s.summary), read: { text: s.summary, kind: "sub", a: s, b: cls }, pick: () => pick(s.id) }, s.id),
+      ),
+    }),
+  );
+};
+function CfQClass(p) {
+  const { c, m, change, ask, wide, quick } = p,
+    cls = m.L.cls,
+    r = ia(),
+    [higher, setHigher] = Z.useState(c.level > 1 || c.multiclass.length > 0),
+    row = (x) => {
+      const k = CF_CLASS[x.id];
+      return {
+        id: x.id,
+        name: x.name,
+        icon: k?.[0] ?? "shield",
+        text: k?.[1] ?? x.role,
+        tag: x.id === "fighter" ? "Suggested" : cfHbTag(x),
+        read: { text: k?.[2] ?? x.summary, kind: "class", a: x },
+        off: c.multiclass.some((y) => y.classId === x.id),
+        pick: () => ask(`Change to ${x.name}?`, kj(c, x.id), kj(c, c.classId)),
+      };
+    },
+    first = (x) => CF_FIRST.includes(x.id);
+  return cfH(
+    Z.Fragment,
+    null,
+    l.jsx(CfOptList, {
+      wide,
+      value: c.classId,
+      groups: [
+        { title: "Good for a First Hero", items: CF_FIRST.map((id) => row(Dt[id])) },
+        { title: "More to Learn", items: _s.filter((x) => !first(x)).map(row) },
+      ],
+      follow: cls && es(c) >= cls.subclassLevel && l.jsx(CfSubs, { cls, value: c.subclassId, pick: (id) => change({ subclassId: id }) }),
+    }),
+    (In(r).length > 0 || r.notes) &&
+      cfH("div", { className: "cf-say cf-table-note" }, r.notes && l.jsx("p", { className: "prewrap", children: `From your DM: ${r.notes}` }), cfH("p", null, "Your table has its own rules. ", l.jsx("a", { className: "link", href: "#/rules", children: "See the Table Rules" }))),
+    cfH(
+      "div",
+      { className: "cf-line" },
+      l.jsx("span", { children: `You start at level ${c.level}.` }),
+      l.jsx("button", { type: "button", className: "link", "aria-expanded": higher, onClick: () => setHigher(!higher), children: higher ? "Hide Levels" : c.level > 1 ? "Change Level" : "Start Higher" }),
+    ),
+    (higher || quick) && l.jsx(CfHigher, p),
+  );
+}
+
+// ---- 2. Race ----
+function CfQRace(p) {
+  const { c, m, change, ask, wide, update } = p,
+    race = m.L.race,
+    group = Z.useId(),
+    subs = race?.subraces.filter((s) => !s.bonusFeat || ia().variantHuman || c.subraceId === s.id) ?? [],
+    human = ({ id }) => (id === "human" ? 0 : 1);
+  return l.jsx(CfOptList, {
+    wide,
+    value: c.raceId,
+    groups: [
+      {
+        items: [...Zo].sort((a, b) => human(a) - human(b) || a.name.localeCompare(b.name)).map((x) => ({
+          id: x.id,
+          name: x.name,
+          text: CF_RACE[x.id]?.[0] ?? x.summary,
+          sub: CF_RACE[x.id]?.[1] ?? lm(x.abilityBonuses),
+          tag: x.id === "human" ? "Suggested" : cfHbTag(x),
+          read: { text: x.summary, kind: "race", a: x },
+          pick: () => ask(`Change to ${x.name}?`, Sj(c, x.id), Sj(c, c.raceId)),
+        })),
+      },
+    ],
+    follow:
+      race &&
+      cfH(
+        Z.Fragment,
+        null,
+        (subs.length > 1 || (subs.length === 1 && !c.subraceId)) &&
+          cfH(
+            Z.Fragment,
+            null,
+            l.jsx(CfHd, { children: "Which Kind?" }),
+            l.jsx(CfBox, {
+              children: subs.map((s) => {
+                const k = CF_KIND[s.id];
+                return l.jsx(CfOpt, { group, on: c.subraceId === s.id, name: k?.[0] ?? cfTitle(s.name), text: k?.[1] ?? s.summary, sub: !k && lm(s.abilityBonuses), read: { text: s.traits?.map((t) => `**${t.name}.** ${t.summary}`).join(" "), kind: "subrace", a: s, b: race }, pick: () => change({ subraceId: s.id }) }, s.id);
+              }),
+            }),
+          ),
+        cfFollow(p, "race"),
+        m.L.subrace?.bonusFeat && cfH("section", { "aria-label": "Your feat" }, l.jsx(CfHd, { right: "pick one", children: "Your Feat" }), l.jsx(hv, { c, d: m, slot: "race", update, guided: !0 })),
+      ),
+  });
+}
+
+// ---- 3. Background ----
+function CfQBg(p) {
+  const { c, m, change, wide } = p,
+    like = CF_CLASS[c.classId]?.[3] ?? "soldier",
+    bg = m.L.bg,
+    picks = cfFollow(p, "background");
+  return l.jsx(CfOptList, {
+    wide,
+    value: c.backgroundId,
+    groups: [
+      {
+        items: [...Po].sort((a, b) => (b.id === like) - (a.id === like) || a.name.localeCompare(b.name)).map((x) => ({
+          id: x.id,
+          name: x.name,
+          text: CF_BG[x.id] ?? x.summary,
+          sub: x.skills.map((k) => Ie[k].name).join(", "),
+          tag: x.id === like ? "Suggested" : cfHbTag(x),
+          read: { text: `${x.summary} **${x.feature.name}:** ${x.feature.summary}`, kind: "bg", a: x },
+          pick: () => change({ backgroundId: x.id }),
+        })),
+      },
+    ],
+    follow: bg && picks.length > 0 && picks,
+  });
+}
+
+// ---- 4. Stats ----
+function CfQStats({ c, m, change, ask, quick }) {
+  const r = ia(),
+    budget = r.pointBuyBudget,
+    order = m.L.cls?.suggestedOrder ?? Je,
+    method = c.abilityMethod,
+    allowed = (x) => r.abilityMethods.includes(x),
+    // The set scores cost exactly 27 points, so with that budget they can be changed point by point.
+    points = method === "pointbuy" || (method === "standard" && cfPointsOk(r)),
+    swaps = !points && method !== "manual",
+    empty = Je.every((k) => c.base[k] === null),
+    base = points ? Object.fromEntries(Je.map((k) => [k, c.base[k] ?? 8])) : c.base,
+    left = points ? budget - iv(base) : 0,
+    bonus = (k) => m.scores[k].value - (c.base[k] ?? 10),
+    [draft, setDraft] = Z.useState({}),
+    [note, setNote] = Z.useState(""),
+    others = (k) => Je.filter((x) => x !== k && base[x] !== null),
+    // The next number up or down that another ability has.
+    near = (k, up) => {
+      const v = others(k).filter((x) => (up ? base[x] > base[k] : base[x] < base[k]));
+      return v.sort((a, b) => (up ? base[a] - base[b] : base[b] - base[a]))[0];
+    },
+    save = (b) => change({ base: b, ...(points && { abilityMethod: allowed("standard") && jy(Je.map((k) => b[k]), hm) ? "standard" : "pointbuy" }) }),
+    swap = (k, x) => save({ ...base, [k]: base[x], [x]: base[k] }),
+    can = (k, up) => (swaps ? !!near(k, up) : points ? (up ? base[k] < 15 && iv({ ...base, [k]: base[k] + 1 }) <= budget : base[k] > 8) : up ? (base[k] ?? 0) < 30 : base[k] > 1),
+    step = (k, up) => {
+      (setDraft({}), setNote(""));
+      swaps ? swap(k, near(k, up)) : save({ ...base, [k]: (base[k] ?? 10) + (up ? 1 : -1) });
+    },
+    // A typed number is the whole score, with what the race adds.
+    typed = (k) => {
+      const t = draft[k];
+      setDraft({});
+      if (t === void 0 || t.trim() === "" || !Number.isFinite(Number(t))) return;
+      const want = Math.round(Number(t)) - bonus(k);
+      if (want === base[k]) return setNote("");
+      if (swaps) {
+        const x = others(k).find((y) => base[y] === want);
+        return x ? (setNote(""), swap(k, x)) : setNote(`Your numbers are ${Je.map((y) => base[y]).sort((a, b) => b - a).join(", ")}. Pick one of those${bonus(k) ? `, plus ${bonus(k)}` : ""}.`);
+      }
+      let v = points ? Math.min(15, Math.max(8, want)) : Math.min(30, Math.max(1, want));
+      while (points && v > 8 && iv({ ...base, [k]: v }) > budget) v--;
+      setNote(v === want ? "" : `${je[k]} can be ${v + bonus(k)} at most right now.`.replace("at most", v > want ? "at least" : "at most"));
+      save({ ...base, [k]: v });
+    },
+    roll = () => {
+      const h = { ...c, abilityMethod: "roll", rolls: Array.from({ length: 6 }, () => Q0()) };
+      return { abilityMethod: "roll", rolls: h.rolls, base: cfSuggestBase(h) };
+    },
+    to = (x) => {
+      const h = { ...c, abilityMethod: x };
+      return x === "roll" ? roll() : { abilityMethod: x, base: x === "manual" && !empty ? c.base : cfSuggestBase(h) };
+    },
+    own = !empty && !Je.every((k) => c.base[k] === cfSuggestBase(c)[k]),
+    go = (x, t) => () => (setNote(""), ask(t, { lost: x !== "manual" && (own || method === "roll") ? ["The stats you have now"] : [], patch: to(x) })),
+    link = (t, f) => l.jsx("button", { type: "button", className: "link", onClick: f, children: t }, t);
+  return cfH(
+    Z.Fragment,
+    null,
+    method === "roll" &&
+      c.rolls.length > 0 &&
+      l.jsx("ol", {
+        className: "roll-log",
+        "aria-label": "Your rolls",
+        children: c.rolls.map((d, i) => {
+          const low = d.indexOf(Math.min(...d));
+          return cfH("li", { key: i }, d.map((v, j) => l.jsx(ur, { sides: 6, value: v, size: 24, animate: !0, state: j === low ? "dropped" : "normal", title: j === low ? `d6: ${v} (lowest, dropped)` : void 0 }, `${i}-${j}-${v}`)), l.jsxs("strong", { children: ["= ", fm(d)] }));
+        }),
+      }),
+    l.jsx(CfBox, {
+      cls: "cf-stat",
+      children: order.map((k) =>
+        cfH(
+          "div",
+          { key: k, className: "cf-st", id: `stat-${k}` },
+          cfH("div", { className: "tx" }, l.jsx("strong", { children: je[k] }), l.jsx("span", { children: CF_STAT[k] })),
+          l.jsx("button", { type: "button", className: "cf-knob", "aria-label": `Lower ${je[k]}`, disabled: !can(k, !1), onClick: () => step(k, !1), children: "−" }),
+          l.jsx("input", {
+            "aria-label": je[k],
+            inputMode: "numeric",
+            autoComplete: "off",
+            value: draft[k] ?? (c.base[k] === null ? "" : m.scores[k].value),
+            onFocus: (e) => e.target.select(),
+            onChange: (e) => setDraft({ [k]: e.target.value.replace(/[^\d]/g, "").slice(0, 2) }),
+            onBlur: () => typed(k),
+            onKeyDown: (e) => e.key === "Enter" && typed(k),
+          }),
+          l.jsx("button", { type: "button", className: "cf-knob", "aria-label": `Raise ${je[k]}`, disabled: !can(k, !0), onClick: () => step(k, !0), children: "+" }),
+          l.jsx("b", { "aria-label": `${je[k]} modifier`, children: c.base[k] === null ? "" : Pe(m.mods[k]) }),
+        ),
+      ),
+    }),
+    cfH(
+      "p",
+      { className: "cf-say", "aria-live": "polite" },
+      note && l.jsx("span", { className: "cf-warn", children: note + " " }),
+      points && l.jsx("strong", { children: `${left} point${left === 1 ? "" : "s"} left. ` }),
+      points ? (left > 0 ? "Raise a number to spend them. " : left < 0 ? "Lower a number to get back to 0. " : "Lower one number to raise another. ") : swaps ? "Raising a number trades it with another. " : "",
+      "The blue number is what you add to your dice.",
+      method === "roll" && " Your DM may limit how often you roll.",
+    ),
+    cfH(
+      "div",
+      { className: "cf-links" },
+      allowed("roll") && link(method === "roll" ? "Roll Again" : "Roll for These Instead", go("roll", "Roll New Stats?")),
+      !["standard"].includes(method) && allowed("standard") && !(method === "pointbuy" && cfPointsOk(r)) && link("Use the Usual Numbers", go("standard", "Use the Usual Numbers?")),
+      !points && allowed("pointbuy") && !(allowed("standard") && cfPointsOk(r)) && link("Spend Points Instead", go("pointbuy", "Spend Points Instead?")),
+      quick && method !== "manual" && allowed("manual") && link("Type Any Number", go("manual", "Type Any Number?")),
+      link("Start Over", () => (setDraft({}), setNote(""), change(allowed("standard") && points ? { abilityMethod: "standard", base: cfSuggestBase({ ...c, abilityMethod: "standard" }) } : { base: cfSuggestBase(c) }))),
+    ),
+  );
+}
+
+// ---- 5. Training: class picks, skills, improvements and spells ----
+const cfSpellFacts = (x) => [x.level ? `${sm[x.level]} level` : "Cantrip", x.time, x.range, x.concentration && "Concentration", x.ritual && "Ritual"].filter(Boolean).join(" · ");
+// Spells the hero has anyway, each one opening its full text.
+const CfFreeSpells = ({ list, how }) =>
+  l.jsx(Z.Fragment, {
+    children: [...new Set(list.map((x) => x.source))].map((src) =>
+      cfH(
+        "p",
+        { key: src, className: "cf-say" },
+        `You also ${how} `,
+        list.filter((x) => x.source === src).map((x, i) => cfH(Z.Fragment, { key: x.spell.id }, i > 0 && ", ", l.jsx("button", { type: "button", className: "link cf-key", onClick: () => cfSrdOpen({ spell: x.spell }), children: x.spell.name }))),
+        `, from ${src}.`,
+      ),
+    ),
+  });
+function CfSpellList({ c, s, what, update }) {
+  const [q, setQ] = Z.useState(""),
+    list = what === "cantrips" ? s.cantrips : what === "known" ? s.known : s.prepared,
+    ids = vm(c, s)[what],
+    free = new Set([...s.bonusCantrips, ...s.always].map((x) => x.spell.id)),
+    star = ev(u0[s.listClass] ?? []),
+    pool = (what === "cantrips" ? oj(s, 0) : what === "prepared" && s.mode === "book" ? s.known : Array.from({ length: s.maxLevel }, (_, i) => oj(s, i + 1)).flat()).filter((x) => !free.has(x.id)),
+    // Picked ones first, as they were when the list was opened, so rows don't jump about.
+    [top] = Z.useState(() => new Set(ids)),
+    rank = (x) => (top.has(x.id) ? 0 : star.includes(x.id) ? 1 : 2),
+    rows = pool
+      .filter((x) => !q || `${x.name} ${x.summary}`.toLowerCase().includes(q.toLowerCase()))
+      .sort((a, b) => a.level - b.level || rank(a) - rank(b) || a.name.localeCompare(b.name)),
+    limit = what === "cantrips" ? s.cantripLimit : what === "prepared" ? s.preparedLimit : s.mode === "known" ? s.knownLimit : void 0,
+    full = limit !== void 0 && list.length >= limit,
+    // Picks from other lists (Magical Secrets, Pact of the Tome) and other schools
+    // (Eldritch Knight, Arcane Trickster) are locked once the allowance is used.
+    offC = s.cantrips.filter((x) => !ic(s, x)).length,
+    offUsed = s.known.filter((x) => !ic(s, x)).length + Math.max(0, offC - s.tomeCantrips),
+    offRoom = offUsed < s.anyClassAllowance,
+    school = (x) => s.schoolLimit && what !== "cantrips" && !s.schoolLimit.schools.includes(x.school),
+    schoolUsed = s.known.filter(school).length,
+    locked = (x) => (!ic(s, x) && !(offRoom || (what === "cantrips" && offC < s.tomeCantrips))) || (school(x) && schoolUsed >= s.schoolLimit.freePicks),
+    flip = (id) =>
+      update((h) => {
+        const v = vm(h, s),
+          on = v[what].includes(id),
+          n = { ...v, [what]: on ? v[what].filter((x) => x !== id) : [...v[what], id] };
+        what === "known" && on && (n.prepared = v.prepared.filter((x) => x !== id));
+        return s.primary ? { spells: n } : { mcSpells: { ...h.mcSpells, [s.classId]: n } };
+      }),
+    word = what === "cantrips" ? "cantrips" : "spells";
+  return cfH(
+    Z.Fragment,
+    null,
+    pool.length > 8 && cfH("label", { className: "cf-find2" }, l.jsx(CfSvg, { k: "find", s: 20 }), l.jsx("input", { type: "search", placeholder: `Search ${pool.length} ${word}`, "aria-label": `Search ${word}`, value: q, onChange: (e) => setQ(e.target.value) })),
+    what === "cantrips" && l.jsx(CfFreeSpells, { list: s.bonusCantrips, how: "know" }),
+    what === (s.mode === "known" ? "known" : "prepared") && l.jsx(CfFreeSpells, { list: s.always, how: s.mode === "known" ? "know" : "have ready" }),
+    full && l.jsx("p", { className: "cf-say", children: "To swap one, tap one you’ve picked to take it out first." }),
+    s.anyClassAllowance > 0 && what !== "prepared" && l.jsx("p", { className: "cf-say", role: "note", children: `Spells from other classes’ lists: ${Math.min(offUsed, s.anyClassAllowance)} of ${s.anyClassAllowance} used.` }),
+    s.schoolLimit && what === "known" && l.jsx("p", { className: "cf-say", role: "note", children: `Only ${s.schoolLimit.schools.join(" and ")}, except ${s.schoolLimit.freePicks} from any school: ${Math.min(schoolUsed, s.schoolLimit.freePicks)} of ${s.schoolLimit.freePicks} used.` }),
+    rows.map((x, i) => {
+      const on = ids.includes(x.id);
+      return cfH(
+        Z.Fragment,
+        { key: x.id },
+        s.maxLevel > 1 && x.level > 0 && rows[i - 1]?.level !== x.level && l.jsx("h3", { className: "cf-lvl", children: cfTitle(ar(x.level)) }),
+        l.jsx(CfOpt, {
+          many: !0,
+          on,
+          off: !on && (full || locked(x)),
+          name: x.name,
+          title: x.homebrew ? cfH(Z.Fragment, null, x.name) : x.name,
+          tag: cfHbTag(x) ?? (ic(s, x) ? void 0 : "Other class"),
+          text: CF_SPELL[x.id] ?? cfFirstSentence(x.summary),
+          read: { facts: cfSpellFacts(x), text: [x.summary, ...cfSpellRules(x)].join(" "), kind: "spell", a: x },
+          pick: () => flip(x.id),
+        }),
+      );
+    }),
+    rows.length === 0 && l.jsx("p", { className: "cf-say", children: q ? "No spells match." : "Put spells in your book first." }),
+  );
+}
+// The folds for one caster: title, line, list, how many of how many.
+const cfSpellFolds = (s) =>
+  [
+    s.cantripLimit > 0 && ["cantrips", "Cantrips", "Small spells, free any time", s.cantrips.length, s.cantripLimit],
+    s.mode === "known" && ["known", "Spells You Know", "Stronger spells. Each one uses a spell slot", s.known.length, s.knownLimit ?? 0],
+    s.mode === "book" && ["known", "Spellbook", "Stronger spells you’ve learned", s.known.length, Math.max(s.bookMinimum ?? 0, s.known.length)],
+    s.mode !== "known" && ["prepared", "Ready Today", "The ones you can cast. Change them after a rest", s.prepared.length, s.preparedLimit ?? 0],
+  ].filter(Boolean);
+const cfIsCaster = (c, m) => ai(c, m).some((s) => s.primary && rj.includes(s.classId));
+function CfQTrain(p) {
+  const { c, m, update, want, quick } = p,
+    cls = m.L.cls,
+    casters = ai(c, m),
+    magic = cfIsCaster(c, m),
+    picks = m.choices.filter((x) => !x.spec.id.startsWith("feat-") && cfQuestion(x.step, `choice-${x.spec.id}`) === "skills"),
+    skills = picks.filter(cfIsSkill),
+    rest = picks.filter((x) => !cfIsSkill(x)),
+    slots = fl(m.L),
+    folds = casters.flatMap((s) => cfSpellFolds(s).map(([what, t, sub, n, of]) => ({ key: s.classId + what, s, what, t: casters.length > 1 ? `${s.className}: ${t}` : t, sub, n, of }))),
+    // Which list starts open: what the Player came for, else the first one that isn't done.
+    [open] = Z.useState(() => {
+      if (quick) return "";
+      if (want.target) return want.target;
+      const mine = (f) => (!want.cls || f.s.classId === want.cls) && f.n !== f.of,
+        f = folds.find((x) => mine(x) && (!want.message || /Cantrip/.test(want.message) === (x.what === "cantrips"))) ?? folds.find(mine);
+      return want.step === "skills" && f?.what !== "cantrips" && picks.some(cfChoiceOpen) ? "skills" : (f?.key ?? (magic ? folds[0]?.key : ""));
+    });
+  if (!cls) return l.jsx("p", { className: "cf-say", children: "Pick a class first." });
+  const shoot = magic && [...casters.flatMap((s) => [...s.bonusCantrips.map((x) => x.spell), ...s.cantrips])].find((x) => x.roll && x.rollKind !== "heal"),
+    one = (ch) => l.jsx(CfPicks, { ...p, ch }, ch.spec.id),
+    count = (ch) => cfCount(ch.selected.filter((x) => ch.options.some((o) => o.id === x)).length, Math.min(ch.spec.choose, ch.options.length)),
+    spells = folds.map((f) => l.jsx(CfFoldRow, { title: f.t, sub: f.sub, right: cfCount(f.n, f.of), open: open === f.key, children: l.jsx(CfSpellList, { c, s: f.s, what: f.what, update }) }, f.key));
+  return cfH(
+    Z.Fragment,
+    null,
+    magic
+      ? l.jsx(CfBox, {
+          children: [
+            ...spells,
+            ...rest.map((ch) => l.jsx(CfFoldRow, { title: cfChoiceName(ch), sub: ch.source, right: count(ch), open: open === `choice-${ch.spec.id}` || cfChoiceOpen(ch), children: l.jsx(CfPicks, { ...p, ch, title: !1 }) }, ch.spec.id)),
+            ...skills.map((ch, i) => l.jsx(CfFoldRow, { title: i || skills.length > 1 ? cfChoiceName(ch) : "Skills", sub: ch.spec.effect === "expertise" ? "Count double on the dice" : "Things you’re trained in", right: count(ch), open: open === "skills" || open === `choice-${ch.spec.id}`, children: l.jsx(CfPicks, { ...p, ch, title: !1 }) }, ch.spec.id)),
+          ],
+        })
+      : cfH(Z.Fragment, null, rest.map(one), skills.map((ch) => (ch.spec.id === `${cls.id}-skills` ? l.jsx(CfPicks, { ...p, ch: { ...ch, spec: { ...ch.spec, label: "Skills" } } }, ch.spec.id) : one(ch))), l.jsx("p", { className: "cf-say", children: "Trained skills get a bonus on the dice." }), spells.length > 0 && cfH("section", { "aria-label": "Magic" }, l.jsx(CfHd, { children: "Magic" }), l.jsx(CfBox, { children: spells }))),
+    shoot && !quick && l.jsx("p", { className: "cf-say", children: `Your first turn: cast ${shoot.name}. It’s free every time.` }),
+    slots.length > 0 && cfH("section", { id: "cf-sec-feats", "aria-label": "Better stats or a feat" }, l.jsx(CfHd, { children: ia().feats ? "Better Stats or a Feat" : "Better Stats" }), ia().feats && l.jsx(CfFullSwitch, {}), slots.map((at) => l.jsx(bv, { c, d: m, at, update, guided: !quick }, at.slot))),
+  );
+}
+
+// ---- 6. Gear ----
+const CF_GEAR = {
+    "A martial weapon and a shield": ["A Weapon and a Shield", "The shield adds 2 Armor."],
+    "Two martial weapons": ["Two Weapons", "More ways to hit, less Armor."],
+    "Leather armor, longbow and 20 arrows": ["Leather Armor and a Longbow", "Lighter, for fighting from far away."],
+    "Light crossbow and 20 bolts": ["Light Crossbow", "Up to 80 feet away. 20 bolts."],
+    "Shortbow and quiver of 20 arrows": ["Shortbow", "Up to 80 feet away. 20 arrows."],
+  },
+  CF_ITEM = {
+    "chain-mail": "Heavy and strong. Sneaking is harder.",
+    "scale-mail": "Strong. Sneaking is harder.",
+    leather: "Light and quiet.",
+    "wooden-shield": "Adds 2 Armor.",
+    handaxe: "Throw them up to 20 feet.",
+    javelin: "Throw them up to 30 feet.",
+    "explorers-pack": "Bedroll, rations, rope, torches.",
+    "dungeoneers-pack": "Crowbar, hammer, spikes, torches.",
+    "burglars-pack": "Bell, candles, crowbar, rope.",
+    "priests-pack": "Blanket, candles, incense, alms box.",
+    "scholars-pack": "Book of lore, ink, pen, parchment.",
+    "diplomats-pack": "Fine clothes, ink, perfume, a chest.",
+    "entertainers-pack": "Costumes, candles, a disguise kit.",
+    "component-pouch": "A belt bag with bits for every spell.",
+    "arcane-focus": "A wand, staff or crystal to cast with.",
+    lute: "Strings and a good tune.",
+  };
+const cfWeapon = (id) => wt.find((x) => x.id === id);
+function cfGearText(o) {
+  if (CF_GEAR[o.label]) return CF_GEAR[o.label];
+  const g = o.grants[0],
+    w = cfWeapon(g.item);
+  return [cfTitle(o.label.replace(/ \(if proficient\)/, "")), CF_ITEM[g.item] ?? (w ? `${w.damage} ${w.damageType} damage.` : nc(g) ? "You choose which one." : "")];
+}
+function cfGearHead(opts, before) {
+  const x = Jo[opts[0].grants[0].item],
+    w = cfWeapon(opts[0].grants[0].item),
+    h =
+      x?.category === "pack" ? "Travel Pack"
+      : opts[0].grants.some((g) => g.item && Zn.some((a) => a.id === g.item && a.type !== "shield")) ? "Armor"
+      : x?.category === "focus" || /pouch|focus/.test(x?.id) ? "For Your Spells"
+      : x?.category === "instrument" ? "Your Instrument"
+      : w?.range ? "For Far-Off Enemies"
+      : "In Your Hands";
+  return before.includes(h) ? "And Another" : h;
+}
+function CfQGear(p) {
+  const { c, m, update, quick } = p,
+    cls = m.L.cls,
+    rule = ia().startingEquipment,
+    group = Z.useId();
+  if (!cls) return l.jsx("p", { className: "cf-say", children: "Pick a class first." });
+  const pack = c.equipmentMode === "package",
+    setEq = (k, v) => update((h) => ({ equipment: { ...h.equipment, [k]: v } })),
+    trained = (x) => !x || m.profs.armor.has(x) || m.profs.weapons.has(x),
+    menus = (grants, k, option) =>
+      grants.filter(nc).map((g, i) => {
+        const have = c.equipment[k]?.picks ?? [],
+          many = grants.filter(nc).length > 1;
+        return l.jsx(CfSel, {
+          label: /instrument/.test(g.pick) ? "Which Instrument?" : many ? `Which Weapon? ${i + 1} of ${grants.filter(nc).length}` : "Which Weapon?",
+          value: have[i],
+          opts: J0(g.pick).map((x) => {
+            const w = cfWeapon(x.id);
+            return [x.id, `${x.name}${w ? `, ${w.damage}` : ""}${!w || m.profs.weapons.has(w.category) || m.profs.weapons.has(w.id) ? "" : " (not trained)"}`];
+          }),
+          onPick: (v) => setEq(k, { option, picks: Object.assign([...have], { [i]: v }) }),
+        }, i);
+      }),
+    heads = [],
+    names = (l0) => l0.map((g) => (g.item ? (Jl(g.item)?.name ?? g.item) + (g.qty > 1 ? ` ×${g.qty}` : "") : (g.label ?? g.text))).join(", ");
+  return cfH(
+    Z.Fragment,
+    null,
+    pack
+      ? cfH(
+          Z.Fragment,
+          null,
+          cls.startingEquipment.choices.map((opts, i) => {
+            const head = cfGearHead(opts, heads);
+            heads.push(head);
+            return cfH(
+              "section",
+              { key: i, "aria-label": head },
+              l.jsx(CfHd, { children: head }),
+              l.jsx(CfBox, {
+                children: opts.map((o, j) => {
+                  const [t, d] = cfGearText(o);
+                  return l.jsx(CfOpt, {
+                    group: `${group}${i}`,
+                    on: c.equipment[i]?.option === j,
+                    name: t,
+                    text: trained(o.needs) ? d : "You’re not trained to use this.",
+                    pick: () => setEq(String(i), { option: j, picks: cfGearPicks(o.grants) }),
+                    follow: o.grants.some(nc) && menus(o.grants, String(i), j),
+                  }, j);
+                }),
+              }),
             );
           }),
-        }),
-      also.length > 0 &&
-        l.jsxs("p", {
-          className: "rv-also",
-          children: [
-            "Also: ",
-            also.length > 1 ? `${also.slice(0, -1).join(", ")} and ${also[also.length - 1]}` : also[0],
-            " come with your choices. They’re all on the sheet.",
-          ],
-        }),
-    ],
-  });
+          (cls.startingEquipment.fixed.length > 0 || m.L.bg) &&
+            cfH(
+              "div",
+              { className: "cf-say cf-also" },
+              cls.startingEquipment.fixed.length > 0 && l.jsx("p", { children: `You also get: ${names(cls.startingEquipment.fixed.filter((g) => !nc(g)))}.` }),
+              cls.startingEquipment.fixed.some(nc) && menus(cls.startingEquipment.fixed, "fixed", 0),
+              m.L.bg && l.jsx("p", { children: `From being ${/^[AEIOU]/.test(m.L.bg.name) ? "an" : "a"} ${m.L.bg.name}: ${names(m.L.bg.equipment)}.` }),
+            ),
+        )
+      : l.jsx(CfShop, p),
+    cfH(
+      "div",
+      { className: "cf-line" },
+      cfH("span", null, l.jsx("strong", { children: `Armor ${m.ac.value}` }), `, ${m.inventory.coinsCp < 0 ? "too much spent" : ei(m.inventory.coinsCp).replace(/\bgp\b/, "gold")}`),
+      (pack ? rule !== "package" : rule !== "gold") && l.jsx("button", { type: "button", className: "link", onClick: () => update(pack ? { equipmentMode: "gold", startingGold: c.startingGold ?? cfRollGold(cls) } : { equipmentMode: "package", equipment: cfSuggestGear(c, cls) }), children: pack ? "Shop with Gold Instead" : `Take the ${cls.name}’s Gear Instead` }),
+    ),
+    l.jsx(CfBox, {
+      cls: "cf-extra",
+      children: [
+        l.jsx(CfFoldRow, { title: "Everything You Carry", sub: `${m.inventory.items.length} things, ${m.inventory.totalWeight} of ${m.carrying.capacity} pounds`, children: l.jsx("ul", { className: "inv-list", children: m.inventory.items.map((x, i) => l.jsx("li", { children: x.name + (x.qty > 1 ? ` ×${x.qty}` : "") }, i)) }) }, "all"),
+        l.jsx(CfFoldRow, { title: "Add Other Items", sub: "Loot, gifts and magic items. These are free", children: l.jsx(Yj, { c, update }) }, "more"),
+      ],
+    }),
+  );
 }
-function ew(n) {
-  const {
-      c: o,
-      d: u,
-      update: c,
-      guided: d,
-      issues: h,
-      goto: m,
-    } = n,
-    p = h.filter((D) => D.severity === "error"),
-    y = h.filter((D) => D.severity === "warning"),
-    { bg: x } = u.L,
-    j = (D, k) =>
-      c((g) => {
-        const T = { ...g.overrides };
-        return (k === "" ? delete T[D] : (T[D] = Number(k)), { overrides: T });
-      }),
-    C = !d || Object.keys(o.overrides).length > 0,
-    A = Z.useMemo(() => hl({ ...o, overrides: {} }), [o]),
-    B = {
-      ac: A.ac.value,
-      maxHp: A.maxHp.value,
-      speed: A.speed.value,
-      initiative: A.initiative.value,
-    };
-  return l.jsxs("div", {
-    children: [
-      l.jsxs(Rt, {
-        show: d,
-        children: [
-          "Almost done! Anything marked ",
-          l.jsx("strong", { children: "!" }),
-          " still needs a choice; tap ",
-          l.jsx("em", { children: "Fix" }),
-          " to jump there. Warnings are fine to leave.",
-        ],
-      }),
-      p.length === 0
-        ? l.jsxs("p", {
-            className: "ok-banner",
-            children: [
-              "✓ ",
-              o.name || "Your character",
-              " is complete and ready to play.",
-            ],
-          })
-        : l.jsxs("p", {
-            className: "todo-banner",
-            children: [
-              p.length,
-              " thing",
-              p.length > 1 ? "s" : "",
-              " left to choose.",
-            ],
-          }),
-      l.jsx(pm, { issues: p, onGo: (D) => m(D) }),
-      l.jsx(pm, { issues: y, onGo: (D) => m(D) }),
-      l.jsx(CfReviewCard, { c: o, d: u, bg: x, go: m }),
-      C &&
-        l.jsxs("fieldset", {
-          className: "choice overrides",
-          children: [
-            l.jsx("legend", {
-              children: l.jsx("span", {
-                children: l.jsx($, {
-                  id: "override",
-                  children: "Manual overrides",
-                }),
-              }),
-            }),
-            l.jsx("p", {
-              className: "muted small",
-              children:
-                "For magic items, house rules or anything not modeled yet. Overridden values are flagged ⚑ on the sheet. Leave blank to use the calculated value.",
-            }),
-            l.jsx("div", {
-              className: "row-fields wrap",
-              children: Object.keys(oy).map((D) =>
-                l.jsxs(
-                  "label",
-                  {
-                    className: "field small",
-                    children: [
-                      l.jsxs("span", {
-                        children: [
-                          oy[D],
-                          " ",
-                          l.jsxs("span", {
-                            className: "muted",
-                            children: ["(calculated ", B[D], ")"],
-                          }),
-                        ],
-                      }),
-                      l.jsx("input", {
-                        type: "number",
-                        value: o.overrides[D] ?? "",
-                        onChange: (k) => j(D, k.target.value),
-                        placeholder: "auto",
-                      }),
-                    ],
-                  },
-                  D,
-                ),
-              ),
-            }),
-          ],
-        }),
-    ],
-  });
+// Starting gold: buy item by item.
+function CfShop({ c, m, update }) {
+  const [tab, setTab] = Z.useState("weapons"),
+    g = m.L.cls.startingGold,
+    items = {
+      weapons: () => wt.map((x) => [x, `${x.damage} ${x.damageType} · ${x.category}`]),
+      armor: () => Zn.map((x) => [x, `${x.type} · Armor ${x.type === "shield" ? "+2" : x.base}${x.dexCap === null ? " + Dexterity" : x.dexCap ? " + Dexterity (2 at most)" : ""}`]),
+      packs: () => St.filter((x) => x.category === "pack").map((x) => [x, x.contents ?? ""]),
+      gear: () => St.filter((x) => x.category !== "pack").map((x) => [x, x.category]),
+    },
+    add = (id, n) =>
+      update((h) => {
+        const v = { ...h.purchases, [id]: Math.max(0, (h.purchases[id] ?? 0) + n) };
+        return (v[id] || delete v[id], { purchases: v });
+      });
+  return cfH(
+    "div",
+    { className: "shop" },
+    cfH(
+      "div",
+      { className: "row-fields" },
+      cfH(
+        "label",
+        { className: "field" },
+        l.jsx("span", { children: `Starting Gold (${g.dice}d4${g.mult > 1 ? ` × ${g.mult}` : ""})` }),
+        cfH(
+          "span",
+          { className: "input-with-btn" },
+          l.jsx("input", { type: "number", min: 0, value: c.startingGold ?? "", onChange: (e) => update({ startingGold: e.target.value === "" ? null : Math.max(0, Number(e.target.value)) }) }),
+          l.jsx("button", { type: "button", onClick: () => update({ startingGold: cfRollGold(m.L.cls) }), "aria-label": "Roll starting gold", children: l.jsx(Ot, { sides: 4 }) }),
+        ),
+      ),
+      cfH("p", { className: `budget ${m.inventory.coinsCp < 0 ? "over" : ""}` }, "Left to spend: ", l.jsx("strong", { children: ei(m.inventory.coinsCp) })),
+    ),
+    l.jsx("p", { className: "cf-say", children: "Shopping with gold replaces your background’s things too." }),
+    l.jsx("div", { className: "tabs", role: "tablist", children: Object.keys(items).map((k) => l.jsx("button", { type: "button", role: "tab", "aria-selected": tab === k, className: tab === k ? "on" : "", onClick: () => setTab(k), children: cfTitle(k) }, k)) }),
+    l.jsx("ul", {
+      className: "shop-list",
+      children: items[tab]().map(([x, info]) =>
+        cfH(
+          "li",
+          { key: x.id },
+          cfH("span", { className: "shop-name" }, x.name, l.jsx("span", { className: "muted small", children: " " + info })),
+          l.jsx("span", { className: "shop-cost", children: i0(x.cost) }),
+          cfH(
+            "span",
+            { className: "stepper" },
+            l.jsx("button", { type: "button", "aria-label": `Remove one ${x.name}`, disabled: !c.purchases[x.id], onClick: () => add(x.id, -1), children: "−" }),
+            l.jsx("span", { className: "num", children: c.purchases[x.id] ?? 0 }),
+            l.jsx("button", { type: "button", "aria-label": `Add one ${x.name}`, onClick: () => add(x.id, 1), children: "+" }),
+          ),
+        ),
+      ),
+    }),
+  );
 }
-function aw(n, o) {
-  return `${n.scores[o].parts
-    .map((d, h) =>
-      h === 0
-        ? `Base ${d.value}`
-        : `${d.label.replace(/ \(chosen\)$/, "")} ${typeof d.value == "number" ? Pe(d.value) : d.value}`,
-    )
-    .join(" + ")
-    .replace(/\+ -/g, "− ")} = ${n.scores[o].value} (${Pe(n.mods[o])})`;
-}
-function tw({ c: n, d: o, issues: u, onGo: c, openSheet: d }) {
-  const h = u.filter((m) => m.severity === "error");
-  return l.jsxs("div", {
-    className: "live-summary",
-    children: [
-      l.jsxs("div", {
-        className: "ls-identity",
-        children: [
-          n.details.portrait &&
-            l.jsx("img", {
-              className: "summary-portrait",
-              src: n.details.portrait,
-              alt: "",
-            }),
-          l.jsx("h2", {
-            className: "summary-name",
-            children: n.name || "Unnamed hero",
-          }),
-          l.jsxs("p", {
-            className: "summary-sub",
-            children: [
-              o.L.cls
-                ? l.jsxs(l.Fragment, {
-                    children: ["Level ", n.level, " · ", Us(o.L, !0)],
-                  })
-                : "No class yet",
-              l.jsx("br", {}),
-              fr(o.L) || "No race yet",
-              o.L.bg ? ` · ${o.L.bg.name}` : "",
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("div", {
-        className: "ls-combat",
-        "aria-label": "Core combat numbers",
-        children: [
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", {
-                children: l.jsx($, { id: "ac", mark: !1, children: "AC" }),
-              }),
-              l.jsx(ea, { calc: o.ac, what: "ac", label: "Armor Class" }),
-            ],
-          }),
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", {
-                children: l.jsx($, { id: "hp", mark: !1, children: "HP" }),
-              }),
-              l.jsx(ea, { calc: o.maxHp, what: "hp", label: "Max HP" }),
-            ],
-          }),
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", {
-                children: l.jsx($, {
-                  id: "speed",
-                  mark: !1,
-                  children: "Speed",
-                }),
-              }),
-              l.jsx(ea, { calc: o.speed, what: "speed", label: "Speed" }),
-            ],
-          }),
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", {
-                children: l.jsx($, {
-                  id: "initiative",
-                  mark: !1,
-                  children: "Init",
-                }),
-              }),
-              l.jsx(ea, {
-                calc: o.initiative,
-                what: "initiative",
-                signed: !0,
-                label: "Initiative",
-              }),
-            ],
-          }),
-          l.jsxs("div", {
-            children: [
-              l.jsx("span", {
-                children: l.jsx($, {
-                  id: "proficiencyBonus",
-                  mark: !1,
-                  children: "Prof",
-                }),
-              }),
-              l.jsxs("strong", { children: ["+", o.prof] }),
-            ],
-          }),
-        ],
-      }),
-      l.jsxs("table", {
-        className: "ls-abilities",
-        "aria-label": "Ability scores",
-        children: [
-          l.jsx("thead", {
-            children: l.jsxs("tr", {
-              children: [
-                l.jsx("th", {}),
-                l.jsx("th", { children: "Base" }),
-                l.jsx("th", { children: "Bonus" }),
-                l.jsx("th", { children: "Score" }),
-                l.jsx("th", { children: "Mod" }),
-              ],
-            }),
-          }),
-          l.jsx("tbody", {
-            children: Je.map((m) => {
-              const b = n.base[m],
-                p = o.scores[m].value - (b ?? 10);
-              return l.jsxs(
-                "tr",
-                {
-                  className: o.L.cls?.primary.includes(m) ? "key" : "",
-                  title: aw(o, m),
-                  children: [
-                    l.jsx("th", {
-                      scope: "row",
-                      title: je[m],
-                      children: m.toUpperCase(),
-                    }),
-                    l.jsx("td", { children: b ?? "—" }),
-                    l.jsx("td", { children: p ? Pe(p) : "" }),
-                    l.jsx("td", {
-                      children: l.jsx(ea, {
-                        calc: o.scores[m],
-                        label: `${je[m]} score`,
-                      }),
-                    }),
-                    l.jsx("td", {
-                      className: "ls-mod",
-                      children: Pe(o.mods[m]),
-                    }),
-                  ],
-                },
-                m,
-              );
-            }),
-          }),
-        ],
-      }),
+
+// ---- 7. Name ----
+const CF_NAMES = {
+  human: ["Brannoc", "Maren", "Tobias", "Ysolde", "Garrick", "Linnea", "Osric", "Hesta", "Corwin", "Adela"],
+  dwarf: ["Durgan", "Hilde", "Borrin", "Kettra", "Thordak", "Marga", "Odrun", "Brakka"],
+  elf: ["Aelar", "Sylwen", "Thalion", "Merisel", "Caelith", "Isfael", "Loriel", "Vaeris"],
+  halfling: ["Pip Underbough", "Tansy", "Milo", "Rosalind", "Corby", "Nella", "Fenwick", "Posy"],
+  dragonborn: ["Vorrak", "Sazhira", "Kharzen", "Mishka", "Torvax", "Ozira", "Drezzan", "Akriss"],
+  gnome: ["Fizzik", "Nimsy", "Orla Quickgear", "Wobbin", "Tikka", "Jebble", "Pim", "Zanna"],
+  "half-elf": ["Kaelen", "Mirabel", "Soren", "Elowen", "Darian", "Lyra", "Evander", "Neve"],
+  "half-orc": ["Grusk", "Shautha", "Korgan", "Vola", "Thokk", "Maugra", "Brugg", "Yevra"],
+  tiefling: ["Malachai", "Sable", "Zevran", "Orianna", "Ember", "Lucan", "Nyx", "Riven"],
+};
+// The picture to show: the Player's own, else the painting of the class.
+const cfPic = (c) => c.details.portrait || (CF_CLASS[c.classId] ? `img/${c.classId}.webp` : "");
+const CfPic = ({ c, cls = "" }) => cfPic(c) && l.jsx("img", { className: `cf-frame ${cls}`, src: cfPic(c), alt: c.details.portrait ? `Picture of ${c.name || "your hero"}` : `Painting of a ${Dt[c.classId].name}` });
+function CfQName(p) {
+  const { c, m, update, msg } = p,
+    [paint, setPaint] = Z.useState(!1),
+    [err, setErr] = Z.useState(""),
+    d = c.details,
+    set = (k, v) => update((h) => ({ details: { ...h.details, [k]: v } })),
+    photo = async (blob) => {
+      try {
+        (set("portrait", await Zj(blob)), setErr(""), setPaint(!1));
+      } catch {
+        setErr("Couldn’t read that picture. Try another one.");
+      }
+    },
+    field = (k, t, rows) => cfH("label", { className: "field", key: k }, l.jsx("span", { children: t }), rows ? l.jsx("textarea", { rows, value: d[k], onChange: (e) => set(k, e.target.value) }) : l.jsx("input", { value: d[k], onChange: (e) => set(k, e.target.value) })),
+    idea = (k, t) =>
+      cfH("div", { className: "cf-idea2", key: k }, field(k, t, 2), l.jsx("button", { type: "button", className: "link", "aria-label": `Suggest: ${t}`, onClick: () => set(k, Pj(R1[k])), children: "Suggest One" }));
+  return cfH(
+    Z.Fragment,
+    null,
+    l.jsx("input", { id: "cf-name", className: "cf-name-in", "aria-label": "Name", placeholder: "Your hero’s name", autoComplete: "off", value: c.name, "aria-invalid": !!msg || void 0, onChange: (e) => update({ name: e.target.value }) }),
+    msg && !c.name.trim() && l.jsx("p", { className: "cf-warn", role: "alert", children: msg }),
+    cfH("div", { className: "cf-right" }, l.jsx("button", { type: "button", className: "link", onClick: () => update({ name: Pj((CF_NAMES[c.raceId] ?? CF_NAMES.human).filter((x) => x !== c.name)) }), children: "Suggest a Name" })),
+    cfH(
+      "div",
+      { className: "cf-picrow" },
+      l.jsx(CfPic, { c }),
+      cfH(
+        "div",
+        null,
+        l.jsx("span", { children: "Your picture" }),
+        cfH("label", { className: "btn" }, "Add a Photo", l.jsx("input", { type: "file", accept: "image/*", className: "sr-only", onChange: (e) => (e.target.files?.[0] && photo(e.target.files[0]), (e.target.value = "")) })),
+        l.jsx("button", { type: "button", className: "link", "aria-expanded": paint, onClick: () => setPaint(!paint), children: "Choose a Painting" }),
+        d.portrait && l.jsx("button", { type: "button", className: "link", onClick: () => set("portrait", ""), children: "Remove Picture" }),
+        err && l.jsx("p", { className: "cf-warn", role: "alert", children: err }),
+      ),
+    ),
+    paint &&
       l.jsx("div", {
-        className: "ls-todo",
-        children: h.length
-          ? l.jsxs(l.Fragment, {
-              children: [
-                l.jsxs("p", {
-                  className: "summary-todo",
-                  children: [
-                    h.length,
-                    " thing",
-                    h.length > 1 ? "s" : "",
-                    " left to choose",
-                  ],
-                }),
-                l.jsxs("ul", {
-                  className: "todo-pills",
-                  children: [
-                    h.slice(0, 10).map((m, b) =>
-                      l.jsx(
-                        "li",
-                        {
-                          children: l.jsx("button", {
-                            type: "button",
-                            className: "todo-pill",
-                            onClick: () => c(m.step, m.target),
-                            title: m.message,
-                            children: lw(m.message),
-                          }),
-                        },
-                        b,
-                      ),
-                    ),
-                    h.length > 10 &&
-                      l.jsxs("li", {
-                        className: "muted small",
-                        children: ["…and ", h.length - 10, " more"],
-                      }),
-                  ],
-                }),
-              ],
-            })
-          : cfHid
-            ? l.jsx("p", {
-                className: "summary-todo muted",
-                children:
-                  "Work through the steps. Anything you skip will show up here.",
-              })
-            : l.jsx("p", {
-                className: "summary-ok",
-                children: "✓ Ready to play",
-              }),
+        className: "cf-paints",
+        role: "group",
+        "aria-label": "Paintings",
+        children: Object.keys(CF_CLASS).map((k) =>
+          l.jsx("button", { type: "button", "aria-label": `Painting of a ${Dt[k].name}`, onClick: async () => photo(await (await fetch(`img/${k}.webp`)).blob()), children: l.jsx("img", { src: `img/${k}.webp`, alt: "", loading: "lazy" }) }, k),
+        ),
       }),
-    ],
-  });
+    l.jsx(CfHd, { children: "If You Like" }),
+    l.jsx(CfBox, {
+      children: [
+        l.jsx(CfFoldRow, { title: "Personality", sub: "Traits, ideals, bonds and flaws", children: [idea("traits", "Personality Traits"), idea("ideals", "Ideals"), idea("bonds", "Bonds"), idea("flaws", "Flaws")] }, "p"),
+        l.jsx(CfFoldRow, { title: "Good or Bad?", sub: d.alignment || "Your alignment", children: l.jsx(CfSel, { label: "Alignment", value: d.alignment, opts: D1.map((x) => [x, x]), onPick: (v) => set("alignment", v) }) }, "a"),
+        l.jsx(CfFoldRow, {
+          title: "Looks and Backstory",
+          sub: "Age, height, where you’re from",
+          children: [
+            cfH("div", { key: "g", className: "cf-looks" }, field("age", "Age"), field("height", "Height"), field("weight", "Weight"), field("eyes", "Eyes"), field("hair", "Hair"), field("skin", "Skin")),
+            field("appearance", "Appearance", 2),
+            field("backstory", "Backstory", 5),
+            cfH("label", { className: "field", key: "pl" }, l.jsx("span", { children: "Player’s Name (Yours)" }), l.jsx("input", { value: c.player, onChange: (e) => update({ player: e.target.value }) })),
+          ],
+        }, "l"),
+      ],
+    }),
+  );
 }
-const lw = (n) => {
-    const o = n
-      .replace(/^Starting equipment: /, "Gear: ")
-      .replace(/ \(available at level \d+\)/, "")
-      .replace(/\.$/, "");
-    return o.length > 48 ? `${o.slice(0, 46)}…` : o;
-  },
-  xm = [
-    { id: "concept", name: "Concept & rules", title: "Start your hero" },
-    { id: "class", name: "Class", title: "Choose your class and level" },
-    { id: "race", name: "Race", title: "Choose your race" },
-    {
-      id: "abilities",
-      name: "Ability scores",
-      title: "Set your ability scores",
-    },
-    { id: "background", name: "Background", title: "Choose your background" },
-    { id: "skills", name: "Skills", title: "Skills and proficiencies" },
-    { id: "equipment", name: "Equipment", title: "Starting equipment" },
-    { id: "spells", name: "Spells", title: "Choose your spells" },
-    {
-      id: "feats",
-      name: "Improvements & feats",
-      title: "Ability Score Improvements and feats",
-    },
-    { id: "details", name: "Personality", title: "Name and personality" },
-    { id: "review", name: "Review", title: "Review your character" },
-  ],
-  sw = [
-    { name: "Concept & Rules", steps: ["concept"] },
-    { name: "Class", steps: ["class"] },
-    { name: "Race", steps: ["race"] },
-    { name: "Ability Scores", steps: ["abilities"] },
-    { name: "Background & Gear", steps: ["background", "skills", "equipment"] },
-    { name: "Spells & Feats", steps: ["spells", "feats"] },
-    { name: "Story & Review", steps: ["details", "review"] },
-  ];
-function My({ id: n, props: o, openSheet: u }) {
-  switch (n) {
-    case "concept":
-      return l.jsx(wj, { ...o });
-    case "race":
-      return l.jsx(Aj, { ...o });
+
+// ---- The answers, the finished page and the page around it all ----
+// What the hero has for each question, in a few words. Empty: nothing yet.
+function cfAnswer(q, c, m) {
+  const { cls, subclass, bg, classes } = m.L,
+    list = (a, n) => [...new Set(a)].slice(0, n).join(", ");
+  switch (q) {
     case "class":
-      return l.jsx(Lj, { ...o });
-    case "abilities":
-      return l.jsx(_j, { ...o });
+      return !cls ? "" : classes.length > 1 ? classes.map((x) => `${x.cls.name} ${x.level}`).join(", ") : `${cls.name}${subclass ? ` (${subclass.name})` : ""}, level ${c.level}`;
+    case "race":
+      return cfTitle(fr(m.L));
     case "background":
-      return l.jsx(Vj, { ...o });
-    case "skills":
-      return l.jsx(Uj, { ...o });
-    case "spells":
-      return l.jsx(Qj, { ...o });
-    case "feats":
-      return l.jsx(Wj, { ...o });
-    case "equipment":
-      return l.jsx(Ij, { ...o });
-    case "details":
-      return l.jsx(Jj, { ...o });
-    case "review":
-      return l.jsx(ew, { ...o, openSheet: u });
+      return bg?.name ?? "";
+    case "abilities": {
+      if (Je.some((k) => c.base[k] === null)) return "";
+      const top = [...(cls?.suggestedOrder ?? Je)].sort((a, b) => m.scores[b].value - m.scores[a].value)[0];
+      return `Best at ${je[top]}, ${m.scores[top].value}`;
+    }
+    case "skills": {
+      if (!cls) return "";
+      const picks = m.choices.filter((x) => cfQuestion(x.step, `choice-${x.spec.id}`) === "skills" && !x.spec.id.startsWith("feat-")),
+        names = picks.sort((a, b) => cfIsSkill(a) - cfIsSkill(b)).flatMap((x) => x.selected.map((v) => cfOptName(x, v)));
+      return list([...(cfIsCaster(c, m) ? ai(c, m).flatMap((s) => [...s.cantrips, ...s.known, ...s.prepared].map((x) => x.name)) : []), ...names], 3);
+    }
+    case "equipment": {
+      const has = (f) => m.inventory.items.filter((x) => x.itemId && f(x.itemId)).map((x) => cfTitle(x.name)),
+        armor = (shield) => (id) => Zn.some((a) => a.id === id && (a.type === "shield") === shield);
+      return list([...has(armor(!1)).slice(0, 1), ...has(cfWeapon).slice(0, has(armor(!0)).length ? 1 : 2), ...has(armor(!0)).slice(0, 1)], 3);
+    }
+    default:
+      return c.name.trim();
   }
 }
-function nw({ c: n, update: o, mode: u, step: c, setStep: d, openSheet: h }) {
-  const m = Z.useMemo(() => hl(n), [n]),
-    cfx = cfSetCtx(m, n),
-    b = Z.useMemo(() => Dm(n, m), [n, m]),
-    p = u === "guided",
-    y = Z.useRef(null),
-    [N, x] = Z.useState(!1),
-    j = Z.useRef(void 0),
-    fsK = Z.useRef(null),
-    pkSnap = Z.useRef(null),
-    C = xm.filter((U) => U.id !== "spells" || !!dv(n, m)),
-    A = C.some((U) => U.id === c) ? c : C[0].id,
-    B = C.findIndex((U) => U.id === A),
-    D = (U, ae) => {
-      (cfMark(A),
-        (j.current = ae),
-        x(!1),
-        d(U),
-        p ||
-          document
-            .getElementById(`step-${U}`)
-            ?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    };
+function CfAnswers({ c, m, issues, page, reached, onGo }) {
+  return l.jsx("ul", {
+    className: "cf-answers cf-box",
+    children: CF_Q.map((q) => {
+      const seen = !reached || reached.includes(q),
+        text = seen && cfAnswer(q, c, m),
+        open = seen && q !== "details" && text && issues.some((x) => x.severity === "error" && cfQuestion(x.step, x.target) === q);
+      return cfH(
+        "li",
+        { key: q },
+        cfH(
+          "a",
+          { href: `#/build/${c.id}/${q}`, "aria-current": q === page ? "step" : void 0, onClick: () => onGo?.() },
+          l.jsx("i", { className: text && !open ? "got" : "", "aria-hidden": !0 }),
+          cfH("span", null, l.jsx("small", { children: CF_QNAME[q] }), l.jsx("strong", { className: open ? "cf-warn" : "", children: open ? "Something left to pick" : text || "Not yet" })),
+          page === "review" && l.jsx("u", { children: "Change" }),
+        ),
+      );
+    }),
+  });
+}
+// What still needs an answer, with a way there.
+function CfLeft({ issues, goto }) {
+  return (
+    issues.length > 0 &&
+    l.jsx("ul", {
+      className: "cf-left",
+      children: issues.map((x, i) => cfH("li", { key: i, className: x.severity }, l.jsx("span", { children: x.message }), goto && x.step !== "review" && l.jsx("button", { type: "button", className: "link", onClick: () => goto(x), children: "Fix" }))),
+    })
+  );
+}
+// Numbers the Player or DM sets by hand; they win from the calculated ones.
+function CfByHand({ c, update }) {
+  const calc = Z.useMemo(() => hl({ ...c, overrides: {} }), [c]);
+  return cfH(
+    Z.Fragment,
+    null,
+    l.jsx("p", { className: "cf-say", children: "For magic items or house rules. The sheet marks these with ⚑. Leave one empty to use the calculated number." }),
+    l.jsx("div", {
+      className: "row-fields wrap",
+      children: Object.keys(oy).map((k) =>
+        cfH(
+          "label",
+          { className: "field small", key: k },
+          l.jsx("span", { children: `${oy[k]} (calculated ${calc[k].value})` }),
+          l.jsx("input", {
+            type: "number",
+            placeholder: "auto",
+            value: c.overrides[k] ?? "",
+            onChange: (e) =>
+              update((h) => {
+                const v = { ...h.overrides };
+                return (e.target.value === "" ? delete v[k] : (v[k] = Number(e.target.value)), { overrides: v });
+              }),
+          }),
+        ),
+      ),
+    }),
+  );
+}
+const CfThree = ({ m }) =>
+  l.jsx("div", {
+    className: "cf-three",
+    children: [["Armor", m.ac.value], ["Hit Points", m.maxHp.value], ["Speed", `${m.speed.value} feet`]].map(([t, v]) => cfH("div", { key: t }, l.jsx("strong", { children: v }), l.jsx("span", { children: t }))),
+  });
+const CF_ASK = {
+  class: [() => "What kind of hero do you want?", "This is your **class**, the biggest choice you’ll make. Tap one to pick it. Tap the arrow to read more."],
+  race: [() => "What people are you from?", "This is your **race**. It matters less than your class, so pick the one you like. The blue line is what it adds."],
+  background: [() => "What did you do before this?", "This is your **background**. The blue line is the two skills it gives you."],
+  abilities: [(k) => `What is your ${k} good at?`, (k) => `We’ve filled this in the way most ${k}s like it. Tap a number to type your own, or use − and +.`],
+  skills: [(k, magic) => (magic ? `What magic does your ${k} know?` : `What has your ${k} trained in?`), (k, magic) => (magic ? "We’ve picked a good first set. Open a list to swap one." : `These are extras on top of what every ${k} can do.`)],
+  equipment: [(k) => `What will your ${k} carry?`, (k, magic, c) => (c.equipmentMode === "gold" ? "Buy what you like. You keep the coins you don’t spend." : `Pick one from each pair. The top one suits most ${k}s.`)],
+  details: [(k) => `What is your ${k} called?`, "A name is all you need. The rest can wait, or never happen."],
+};
+const CF_PAGE = { class: CfQClass, race: CfQRace, background: CfQBg, abilities: CfQStats, skills: CfQTrain, equipment: CfQGear, details: CfQName };
+function nw({ c, update: save, mode, step, setStep, openSheet }) {
+  const quick = mode === "quick",
+    wide = useWide() && !quick,
+    m = Z.useMemo(() => hl(c), [c]),
+    issues = Z.useMemo(() => Dm(c, m), [c, m]),
+    [reached, setReached] = Z.useState(() => cfReached(c.id)),
+    [went, setWent] = Z.useState({ step, n: 0 }),
+    [plan, setPlan] = Z.useState(null),
+    [list, setList] = Z.useState(!1),
+    [msg, setMsg] = Z.useState(""),
+    h1 = Z.useRef(null),
+    before = Z.useRef(null),
+    want = went.step === step ? went : { step, n: 0 },
+    asked = cfQuestion(step, want.target),
+    // A new hero gets its questions in order: the finished page comes after the last one.
+    page = asked === "review" && reached ? (CF_Q.find((q) => !reached.includes(q)) ?? asked) : asked,
+    at = CF_Q.indexOf(page),
+    keep = (qs) => (cfSetReached(c.id, qs), setReached(qs)),
+    diff = (h) => Object.fromEntries(Object.entries(h).filter(([k, v]) => c[k] !== v)),
+    // In Quick mode the Player fills everything in: no suggestions for this hero later on.
+    update = (p) => (quick && reached && keep(null), save(p)),
+    change = (patch) => {
+      const now = quick ? null : reached,
+        qs = now ?? CF_Q,
+        was = (h) => [h.classId, h.level, h.subclassId, h.raceId, h.subraceId, h.backgroundId, h.multiclass.map((x) => [x.classId, x.level, x.subclassId])];
+      patch = typeof patch === "function" ? patch(c) : patch;
+      let h = { ...c, ...patch };
+      !quick && (now || ["classId", "raceId", "subraceId", "backgroundId"].some((k) => k in patch)) && (h = cfSuggest(h, qs, c));
+      // A new class, level or subclass can bring more to pick.
+      now && !cfSame(was(h), was(c)) && (h = cfSuggest(h, qs.filter((q) => q !== "abilities")));
+      update(diff(h));
+    },
+    // `again`: how to empty the present answer. A new hero whose picks are all still ours has nothing to lose.
+    ask = (title, p, again) => {
+      const lost = [...p.lost];
+      !quick && "classId" in p.patch && c.classId && lost.length && Je.every((k) => c.base[k] === cfSuggestBase(c)[k]) && lost.push("Stats, placed to suit the new class");
+      const ours = reached && !quick && again && cfSuggest({ ...c, ...again.patch }, reached, { ...c, classId: null, raceId: null });
+      lost.length && !(ours && Object.keys(again.patch).every((k) => cfSame(ours[k], c[k]))) ? setPlan({ title, lost, patch: p.patch }) : change(p.patch);
+    },
+    goto = (x) => {
+      (setWent({ ...x, n: went.n + 1 }), setList(!1), setStep(x.step));
+    },
+    cls = m.L.cls?.name ?? "hero",
+    magic = cfIsCaster(c, m),
+    errors = issues.filter((x) => x.severity === "error"),
+    // Other warnings are said where they belong: points left, spells to prepare, numbers set by hand.
+    notes = issues.filter((x) => x.severity === "warning" && (x.step === "equipment" || /over its maximum/.test(x.message) || (/Multiclassing/.test(x.message) && Je.every((k) => c.base[k] !== null))));
+  Z.useLayoutEffect(() => {
+    if (!reached || quick) return;
+    if (page !== asked) return location.replace(`#/build/${c.id}/${page}`);
+    if (page === "review") return keep(null);
+    const now = CF_Q.slice(0, at + 1).filter((q) => !reached.includes(q));
+    now.length && (update(diff(cfSuggest(c, now))), keep([...reached, ...now]));
+  }, [page, quick]);
+  // What was open when this page was opened: anything new belongs to a choice made here.
+  before.current?.page !== page && (before.current = { page, had: new Set(issues.map(cfPickKey)) });
   Z.useEffect(() => {
-    const U = j.current;
-    j.current = void 0;
-    const ae = U ? document.getElementById(U) : null;
-    if (ae) {
-      (ae.scrollIntoView({ behavior: "smooth", block: "center" }),
-        ae.classList.add("flash"),
-        setTimeout(() => ae.classList.remove("flash"), 1600));
+    (setMsg(""), setList(!1));
+    if (quick) {
+      want.n && document.getElementById(want.target ?? `step-${asked}`)?.scrollIntoView({ block: "start" });
       return;
     }
-    const sk = A + "|" + p;
-    if (fsK.current === sk) return;
-    fsK.current = sk;
-    p && (window.scrollTo({ top: 0 }), y.current?.focus({ preventScroll: !0 }));
-  }, [A, p, n]);
-  const lk = "cfp.left." + n.id,
-    ldL = () => {
-      try {
-        const s = JSON.parse(localStorage.getItem(lk) || "null");
-        if (Array.isArray(s)) return new Set(s);
-      } catch {}
-      return new Set(
-        n.raceId || n.classId
-          ? xm.map((x) => x.id).filter((x) => x !== "details")
-          : [],
-      );
-    },
-    [lfS, setLfS] = Z.useState(() => ({ id: n.id, s: ldL() })),
-    lf = lfS.id === n.id ? lfS.s : ldL(),
-    vis = (x) => !p || lf.has(x),
-    // The name is listed as a to-do everywhere except the Story step's own error box.
-    visI = (x) => vis(x.step) || x.message === "Give your character a name.",
-    cfMark = (s) =>
-      setLfS((z) => {
-        const cur = z.id === n.id ? z.s : ldL();
-        if (cur.has(s)) return { id: n.id, s: cur };
-        const q2 = new Set(cur);
-        q2.add(s);
-        try {
-          localStorage.setItem(lk, JSON.stringify([...q2]));
-        } catch {}
-        return { id: n.id, s: q2 };
-      });
-  cfLeftNow = p ? lf : null;
-  cfHid = b.some((x) => x.severity === "error" && !visI(x));
-  // what was already on the to-do list when this step was opened
-  if (!pkSnap.current || pkSnap.current.key !== n.id + "|" + A) {
-    pkSnap.current = { key: n.id + "|" + A, issues: b };
-    const left = cfCarryPicks(n.id).filter((s) => s !== A);
-    left.length !== cfCarryPicks(n.id).length && cfSetCarry(n.id, left);
-  }
-  const carry = cfCarryPicks(n.id),
-    newPicks = [
-      ...cfNewPicks(pkSnap.current.issues, b),
-      ...b.filter(
-        (x) =>
-          carry.includes(x.step) &&
-          (x.severity === "error" || x.step === "spells"),
+    window.scrollTo({ top: 0 });
+    h1.current?.focus({ preventScroll: !0 });
+    const el = document.getElementById(want.target ?? (step === "feats" ? "cf-sec-feats" : ""));
+    el && (el.scrollIntoView({ block: "center" }), el.classList.add("flash"), setTimeout(() => el.classList.remove("flash"), 1600));
+  }, [page, want.n, quick]);
+  const p = { c, m, update, change, ask, goto, wide, quick, want, msg },
+    here = (q) => [...errors, ...notes].filter((x) => cfQuestion(x.step, x.target) === q && x.step !== "details"),
+    fresh = quick || page === "review" ? [] : errors.filter((x) => (!reached || reached.includes(cfQuestion(x.step, x.target))) && cfQuestion(x.step, x.target) !== page && x.step !== "details" && !before.current.had.has(cfPickKey(x))),
+    dialog =
+      plan &&
+      cfH(
+        im,
+        { title: plan.title, onClose: () => setPlan(null) },
+        l.jsx("p", { children: quick ? "These choices will be cleared:" : "These choices will be cleared, and you’ll get new suggestions:" }),
+        l.jsx("ul", { children: plan.lost.map((x) => l.jsx("li", { children: x }, x)) }),
+        cfH("div", { className: "actions" }, l.jsx("button", { type: "button", className: "btn", onClick: () => setPlan(null), children: "Keep What I Have" }), l.jsx("button", { type: "button", className: "btn primary", autoFocus: !0, onClick: () => (setPlan(null), change(plan.patch)), children: "Change It" })),
       ),
-    ].filter(
-      (x, i, a) =>
-        x.step !== A &&
-        lf.has(x.step) &&
-        C.some((U) => U.id === x.step) &&
-        a.findIndex((y) => cfPickKey(y) === cfPickKey(x)) === i,
+    byHand = l.jsx(CfBox, { cls: "cf-extra", children: l.jsx(CfFoldRow, { title: "Set a Number by Hand", sub: Object.keys(c.overrides).length ? "Some numbers are set by hand" : "Armor, hit points and more", children: l.jsx(CfByHand, { c, update }) }) }),
+    name = c.name.trim() || "Your hero",
+    play = l.jsx("button", { type: "button", className: "btn ok", onClick: openSheet, children: `Play ${c.name.trim() || "Your Hero"}` });
+  if (quick)
+    return cfH(
+      "div",
+      { className: "cf-build cf-quick" },
+      dialog,
+      l.jsx("h1", { children: c.name.trim() || "Build Your Hero" }),
+      CF_Q.map((q) => cfH("section", { key: q, id: `step-${q}`, "aria-label": CF_QNAME[q] }, l.jsx("h2", { className: "cf-qname", children: CF_QNAME[q] }), Z.createElement(CF_PAGE[q], p), l.jsx(CfLeft, { issues: here(q) }))),
+      byHand,
+      cfH("div", { className: "cf-qnav" }, l.jsx("p", { role: "status", children: errors.length ? `${errors.length} thing${errors.length > 1 ? "s" : ""} left to pick.` : "Everything is filled in." }), play),
     );
-  const k = { c: n, d: m, update: o, guided: p, issues: b, goto: D },
-    g = {
-      race: !m.L.race,
-      class: !m.L.cls,
-      background: !m.L.bg,
-      skills: !m.L.cls || !m.L.bg || !m.L.race,
-      equipment: !m.L.cls,
-      abilities: !m.L.cls,
+  const done = page === "review",
+    [title, say] = done ? [] : CF_ASK[page],
+    studs = cfH("span", { className: "cf-studs", "aria-hidden": !0 }, CF_Q.map((q, i) => l.jsx("i", { className: i <= at ? "got" : "" }, q))),
+    answers = (pg) => l.jsx(CfAnswers, { c, m, issues, page: pg, reached, onGo: () => setWent({ step: "", n: went.n }) }),
+    whole = !reached && !done && l.jsx("a", { className: "link", href: `#/build/${c.id}/review`, children: "See the Whole Hero" }),
+    next = () => {
+      if (page === "details" && !c.name.trim()) return (setMsg("Give your hero a name first."), document.getElementById("cf-name")?.focus());
+      goto({ step: reached && page !== "details" ? CF_Q[at + 1] : "review" });
     },
-    T = (U) =>
-      b.filter((ae) => ae.step === U && ae.severity === "error").length,
-    q = (U) => !T(U) && !g[U],
-    ee = sw
-      .map((U) => ({
-        ...U,
-        steps: U.steps.filter((ae) => C.some((I) => I.id === ae)),
-      }))
-      .filter((U) => U.steps.length),
-    W = b.filter((U) => U.severity === "error" && visI(U)).length;
-  return l.jsxs("div", {
-    className: `builder3 ${p ? "is-guided" : "is-quick"} cf-step-${A}`,
-    children: [
-      l.jsx("nav", {
-        className: "rail-left",
-        "aria-label": "Builder steps",
-        children: l.jsx("ol", {
-          className: "rail-groups",
-          children: ee.map((U, ae) => {
-            const I = U.steps.reduce((be, Fe) => be + T(Fe), 0),
-              me = U.steps.every(q) && U.steps.every(vis),
-              oe = U.steps.includes(A);
-            return l.jsxs(
-              "li",
-              {
-                className: `${oe ? "active" : ""} ${me ? "done" : ""}`,
-                children: [
-                  l.jsxs("button", {
-                    type: "button",
-                    className: "rail-group",
-                    "aria-current": oe ? "step" : void 0,
-                    onClick: () =>
-                      D(U.steps.find((be) => !q(be)) ?? U.steps[0]),
-                    children: [
-                      l.jsx("span", {
-                        className: "num",
-                        children:
-                          me && U.name !== "Story & Review" ? "✓" : ae + 1,
-                      }),
-                      l.jsx("span", { className: "lbl", children: U.name }),
-                      I > 0 &&
-                        U.steps.some(vis) &&
-                        l.jsx("span", {
-                          className: "rail-count",
-                          "aria-label": `${I} left`,
-                          children: I,
-                        }),
-                    ],
-                  }),
-                  oe &&
-                    U.steps.length > 1 &&
-                    l.jsx("ul", {
-                      className: "rail-sub",
-                      children: U.steps.map((be) =>
-                        l.jsx(
-                          "li",
-                          {
-                            children: l.jsxs("button", {
-                              type: "button",
-                              className: `${be === A ? "current" : ""} ${q(be) ? "done" : ""}`,
-                              onClick: () => D(be),
-                              children: [
-                                q(be) && vis(be) ? "✓ " : "",
-                                xm.find((Fe) => Fe.id === be).name,
-                                T(be) ? ` (${T(be)})` : "",
-                              ],
-                            }),
-                          },
-                          be,
-                        ),
-                      ),
-                    }),
-                ],
-              },
-              U.name,
-            );
-          }),
-        }),
+    main = cfH(
+      Z.Fragment,
+      null,
+      !done &&
+        (wide
+          ? cfH("div", { className: "cf-qtop" }, `Question ${at + 1} of 7`, studs)
+          : cfH("button", { type: "button", className: "cf-qtop", "aria-expanded": list, "aria-label": `Question ${at + 1} of 7. See all your answers`, onClick: () => setList(!list) }, `Question ${at + 1} of 7`, l.jsx(CfChev, {}), studs)),
+      list && !wide && !done && cfH("div", { className: "cf-list" }, answers(page), whole),
+      l.jsx("h1", { ref: h1, tabIndex: -1, children: done ? (errors.length ? `${name} is almost ready` : `${name} is ready to play`) : title(cls, magic) }),
+      l.jsx("p", {
+        className: "cf-ask",
+        children: done
+          ? errors.length
+            ? `${errors.length} thing${errors.length > 1 ? "s" : ""} left to pick.`
+            : "Everything is filled in. You can change any of it later, even in the middle of a game."
+          : cfBold((typeof say === "function" ? say(cls, magic, c) : say).replace(wide && page === "class" ? " Tap one to pick it. Tap the arrow to read more." : "\0", "")),
       }),
-      l.jsx("div", {
-        className: "builder-main",
-        children: p
-          ? l.jsxs("div", {
-              className: "step",
-              children: [
-                l.jsx("h1", { ref: y, tabIndex: -1, children: C[B].title }),
-                l.jsx(CfNewPicks, { picks: newPicks, goto: D }),
-                l.jsx(My, { id: A, props: k, openSheet: h }),
-                l.jsxs("div", {
-                  className: "step-nav",
-                  children: [
-                    l.jsx("button", {
-                      type: "button",
-                      className: "btn ghost",
-                      disabled: B === 0,
-                      onClick: () => D(C[B - 1].id),
-                      children: "← Back",
-                    }),
-                    B < C.length - 1
-                      ? l.jsxs("button", {
-                          type: "button",
-                          className: "btn primary",
-                          onClick: () => D(C[B + 1].id),
-                          children: ["Next: ", C[B + 1].name, " →"],
-                        })
-                      : l.jsx("button", {
-                          type: "button",
-                          className: "btn primary cf-play-btn",
-                          onClick: h,
-                          children: "▶ Play",
-                        }),
-                  ],
-                }),
-              ],
-            })
-          : [
-            l.jsx(CfNewPicks, { picks: newPicks, goto: D }, "cf-newpicks"),
-            ...C.map((U) =>
-              l.jsxs(
-                "section",
-                {
-                  id: `step-${U.id}`,
-                  className: "step quick-section",
-                  "aria-labelledby": `h-${U.id}`,
-                  children: [
-                    l.jsxs("h2", {
-                      id: `h-${U.id}`,
-                      children: [
-                        U.name,
-                        " ",
-                        T(U.id) > 0 &&
-                          l.jsx("span", {
-                            className: "todo-dot",
-                            "aria-label": "needs attention",
-                            children: "●",
-                          }),
-                      ],
-                    }),
-                    l.jsx(My, { id: U.id, props: k, openSheet: h }),
-                  ],
-                },
-                U.id,
-              ),
-            ),
-          ],
-      }),
-      l.jsxs("aside", {
-        className: `rail-right ${N ? "open" : ""}`,
-        "aria-label": "Character summary",
-        children: [
-          l.jsxs("button", {
-            type: "button",
-            className: "mobile-summary-bar",
-            "aria-expanded": N,
-            onClick: () => x(!N),
-            children: [
-              l.jsxs("span", {
-                children: ["AC ", l.jsx("b", { children: m.ac.value })],
-              }),
-              l.jsxs("span", {
-                children: ["HP ", l.jsx("b", { children: m.maxHp.value })],
-              }),
-              l.jsxs("span", {
-                children: ["Speed ", l.jsx("b", { children: m.speed.value })],
-              }),
-              l.jsx("span", {
-                className: W ? "todo" : cfHid ? "" : "ok",
-                children: W ? `${W} to do` : cfHid ? "In progress" : "✓ Ready",
-              }),
-              l.jsx("span", {
-                className: "chev",
-                "aria-hidden": !0,
-                children: N ? "▾" : "▴",
-              }),
-            ],
-          }),
-          l.jsx("div", {
-            className: "rail-right-inner",
-            children: l.jsx(tw, {
-              c: n,
-              d: m,
-              issues: b.filter(visI),
-              onGo: D,
-              openSheet: h,
-            }),
-          }),
-        ],
-      }),
-    ],
-  });
+      fresh.length > 0 &&
+        cfH("div", { className: "cf-newpicks", role: "status" }, l.jsx("strong", { children: "New Picks Waiting" }), l.jsx("ul", { children: fresh.map((x, i) => l.jsx("li", { children: x.message }, i)) }), l.jsx("button", { type: "button", className: "btn small", onClick: () => goto(fresh[0]), children: `Go to ${CF_QNAME[cfQuestion(fresh[0].step, fresh[0].target)]}` })),
+      done
+        ? cfH(Z.Fragment, null, l.jsx(CfLeft, { issues: [...errors, ...notes], goto }), !wide && l.jsx(CfPic, { c, cls: "big" }), !wide && l.jsx(CfThree, { m }), answers("review"), byHand)
+        : // A question reached for the first time gets its suggestions right after this render, before it's painted.
+          (!reached || reached.includes(page)) && cfH(Z.Fragment, null, Z.createElement(CF_PAGE[page], { ...p, key: `${page}${want.n}` }), l.jsx(CfLeft, { issues: here(page) })),
+      cfH(
+        "div",
+        { className: "cf-qnav" },
+        (done || at > 0) && l.jsx("button", { type: "button", className: "btn", onClick: () => goto({ step: done ? "details" : CF_Q[at - 1] }), children: "Back" }),
+        done
+          ? play
+          : l.jsx("button", { type: "button", className: "btn primary", onClick: next, children: page === "details" ? "Finish" : reached ? "Looks Good, Next" : "Looks Good" }),
+      ),
+    );
+  return wide
+    ? cfH(
+        "div",
+        { className: "cf-build wide" },
+        dialog,
+        cfH(
+          "div",
+          { className: "cf-binder" },
+          ["tl", "tr", "br", "bl"].map((k) => l.jsx("i", { className: `cf-cnr ${k}`, "aria-hidden": !0 }, k)),
+          cfH(
+            "div",
+            { className: "cf-page l" },
+            cfH("div", { className: "cf-sofar" }, l.jsx("h2", { children: done ? name : "Your Hero So Far" }), l.jsx(CfPic, { c, cls: done ? "tall" : "" }), done ? l.jsx(CfThree, { m }) : cfH(Z.Fragment, null, answers(page), l.jsx("p", { className: "cf-say", children: "Tap an answer to go back to it." }), whole)),
+          ),
+          cfH("div", { className: "cf-spine", "aria-hidden": !0 }, l.jsx("i", {}), l.jsx("b", {}), l.jsx("b", {}), l.jsx("b", {})),
+          cfH("div", { className: "cf-page r" }, l.jsx("div", { className: "cf-qpage", children: main })),
+        ),
+      )
+    : cfH("div", { className: "cf-build" }, dialog, cfH("div", { className: "cf-hung" }, cfH("div", { className: "cf-rings", "aria-hidden": !0 }, l.jsx("b", {}), l.jsx("b", {}), l.jsx("b", {})), main));
 }
 const lr = (n, o) => 1 + Math.floor(o() * n);
 function Ty(n, o, u = "normal", c = Math.random) {
@@ -36823,8 +34525,7 @@ function ww({ c: n, update: o, onClose: u }) {
       ),
       npSteps = CF_PICK_STEPS.filter((Be) => np.some((E) => E.step === Be)),
       goPicks = () => {
-        (cfSetCarry(n.id, npSteps.slice(1)),
-          u(),
+        (u(),
           (location.hash = `#/build/${n.id}/${npSteps[0]}`));
       };
     return l.jsxs(im, {
@@ -37269,24 +34970,6 @@ function im({ title: n, children: o, onClose: u }) {
     }),
   });
 }
-const Sw = [
-  {
-    id: "action",
-    label: "Actions",
-    help: "Attack, Cast a Spell, Dash, Dodge, Help, Hide…",
-    tip: "Your main thing each turn. You get one action on your turn; open “All actions” below for every option.",
-  },
-  {
-    id: "bonus",
-    label: "Bonus Action",
-    help: "A quick extra, only if something gives you one. At most one per turn.",
-  },
-  {
-    id: "reaction",
-    label: "Reaction",
-    help: "An instant response, even on someone else’s turn. One per round.",
-  },
-];
 // Every action anyone can take in combat (Player's Handbook, chapter 9).
 const cfActions = [
   [
@@ -39618,7 +37301,8 @@ function cfDelFeat(o, id, name) {
 }
 function cfEditStep(C) {
   const i = C && cfCardInfo(C);
-  return i?.step ?? "review";
+  // A hero still being made goes on where the Player stopped.
+  return cfReached(C?.id) ? "review" : (i?.step ?? "review");
 }
 function CfCardStatus({ c: C }) {
   const i = Z.useMemo(() => cfCardInfo(C), [C]);
@@ -39650,77 +37334,6 @@ try {
   (t0 === "light" || t0 === "dark") &&
     document.documentElement.setAttribute("data-theme", t0);
 } catch {}
-var cfLeftNow = null,
-  cfHid = !1;
-function cfSynFor(p, u) {
-  const c = u && u.L && u.L.cls;
-  if (!c) return "";
-  const kp = c.primary || [],
-    f = (bon) =>
-      kp
-        .filter((a) => bon && bon[a])
-        .map((a) => `+${bon[a]} ${a.toUpperCase()}`),
-    h = f(p.abilityBonuses);
-  if (h.length) return `★ Good for ${c.name} (${h.join(", ")})`;
-  for (const s of p.subraces || []) {
-    const x = f(s.abilityBonuses);
-    if (x.length) return `★ Good for ${c.name} (${s.name} ${x.join(", ")})`;
-  }
-  return "";
-}
-function cfRaceMeta(p, u) {
-  const b =
-      [
-        lm(p.abilityBonuses),
-        p.abilityChoice
-          ? `+1 to ${p.abilityChoice.choose === 1 ? "one other" : p.abilityChoice.choose + " others"}`
-          : "",
-      ]
-        .filter(Boolean)
-        .join(", ") ||
-      (p.subraces && p.subraces.length
-        ? `Bonuses depend on ${(p.subraceLabel || "subrace").toLowerCase()}`
-        : ""),
-    t = [
-      b,
-      `Speed ${p.speed} ft`,
-      p.darkvision ? `Darkvision ${p.darkvision} ft` : "",
-    ]
-      .filter(Boolean)
-      .join(" · "),
-    s = cfSynFor(p, u);
-  return s
-    ? l.jsxs(l.Fragment, {
-        children: [t, l.jsx("span", { className: "cf-syn", children: s })],
-      })
-    : t;
-}
-function cfSubMeta(p, u) {
-  const t = [lm(p.abilityBonuses), p.speed ? `${p.speed} ft.` : ""]
-      .filter(Boolean)
-      .join(" · "),
-    s = cfSynFor({ abilityBonuses: p.abilityBonuses }, u);
-  return s
-    ? l.jsxs(l.Fragment, {
-        children: [t, l.jsx("span", { className: "cf-syn", children: s })],
-      })
-    : t || void 0;
-}
-function cfSrc(T) {
-  try {
-    return (T.parts || [])
-      .map((p, i) =>
-        i === 0
-          ? `${p.value} ${/base/i.test(p.label) ? "base" : String(p.label).toLowerCase()}`
-          : typeof p.value == "number"
-            ? `${p.value < 0 ? "−" : "+"} ${Math.abs(p.value)} ${p.label}`
-            : `${p.value} ${p.label}`,
-      )
-      .join(" ");
-  } catch {
-    return "";
-  }
-}
 const cfAvList = [
     ["⚔️", "#7A2E22", "fighter"],
     ["✨", "#9A7426", "cleric"],
@@ -39740,42 +37353,7 @@ const cfAvList = [
     "data:image/svg+xml," +
     encodeURIComponent(
       `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'><path d='M6 6h88v46c0 30-22 48-44 56C28 100 6 82 6 52z' fill='${bg}'/><path d='M14 14h72v38c0 24-17 39-36 46C31 91 14 76 14 52z' fill='none' stroke='#fff' stroke-opacity='.35' stroke-width='3'/><text x='50' y='68' font-size='44' text-anchor='middle'>${e}</text></svg>`,
-    ),
-  // Portrait presets stay round: portraits are shown in round frames
-  cfAvRound = (e, bg) =>
-    "data:image/svg+xml," +
-    encodeURIComponent(
-      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='${bg}'/><circle cx='50' cy='50' r='44' fill='none' stroke='#fff' stroke-opacity='.35' stroke-width='3'/><text x='50' y='67' font-size='50' text-anchor='middle'>${e}</text></svg>`,
     );
-function CfAvatars({ cls, set }) {
-  const L = [...cfAvList].sort((a, b) => (b[2] === cls) - (a[2] === cls));
-  return l.jsxs("div", {
-    className: "cf-avs",
-    children: [
-      l.jsx("span", {
-        className: "small muted",
-        children: "Or pick a preset:",
-      }),
-      l.jsx("div", {
-        className: "cf-av-row",
-        children: L.map(([e, bg, k]) =>
-          l.jsx(
-            "button",
-            {
-              type: "button",
-              className: `cf-av ${k === cls ? "cf-av-match" : ""}`,
-              "aria-label": `Use the ${k} preset portrait`,
-              title: k[0].toUpperCase() + k.slice(1),
-              onClick: () => set(cfAvRound(e, bg)),
-              children: l.jsx("img", { src: cfAvRound(e, bg), alt: "" }),
-            },
-            k,
-          ),
-        ),
-      }),
-    ],
-  });
-}
 function cfCardInfo(C) {
   try {
     const d = hl(C),
@@ -39956,8 +37534,8 @@ function CfMenu({ go, rules, mode, setMode, c, page }) {
                   className: "cf-drop-hint",
                   children:
                     mode === "guided"
-                      ? "One step at a time, with explanations."
-                      : "Every step on one page, no explanations.",
+                      ? "One question at a time, with suggestions."
+                      : "Everything on one page, no suggestions.",
                 }),
               ],
             }),
@@ -40105,44 +37683,6 @@ const cfStarters = {
   "life-cleric": ["cleric", "50% 0", "The Cleric", "Heals friends and wears heavy armor.", "Easy to play"],
   "thief-rogue": ["rogue", "50% 10%", "The Rogue", "Sneaks, picks locks, strikes from hiding.", "A bit more to learn"],
   "evocation-wizard": ["wizard", "50% 22%", "The Wizard", "Has a spell for almost any problem, but is easily hurt.", "The most to learn"],
-};
-// Each ability has a heraldic tincture (see the Heraldry theme in app.css: --t-str … --t-cha)
-const cfAbIcons = {
-    str: ["", "#A8261F"],
-    dex: ["", "#2D6E47"],
-    con: ["", "#9A4E12"],
-    int: ["", "#24479E"],
-    wis: ["", "#6B3D8C"],
-    cha: ["", "#86650F"],
-  },
-  cfAbSrc = {},
-  cfAbUrl = (k) =>
-    cfAbSrc[k] ||
-    (cfAbSrc[k] =
-      "data:image/svg+xml," +
-      encodeURIComponent(
-        `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 112'><path d='M8 8h84v44c0 28-20 46-42 54C28 98 8 80 8 52z' fill='${cfAbIcons[k][1]}'/></svg>`,
-      ));
-function CfAbIc({ ab, cls }) {
-  return cfAbIcons[ab]
-    ? l.jsx("img", {
-        className: `cf-abic ${cls || ""}`,
-        src: cfAbUrl(ab),
-        alt: "",
-        "aria-hidden": !0,
-      })
-    : null;
-}
-const cfRaceIc = {
-  dwarf: ["⛏️", "#6E4A2A"],
-  elf: ["🍃", "#3E6B2F"],
-  halfling: ["🍀", "#5E7A2A"],
-  human: ["🧭", "#33506E"],
-  dragonborn: ["🐉", "#7A2E22"],
-  gnome: ["⚙️", "#4B5A6E"],
-  "half-elf": ["🌗", "#4B3486"],
-  "half-orc": ["🐗", "#5A4A36"],
-  tiefling: ["😈", "#6B2A3E"],
 };
 function CfStarters({ onPick }) {
   return l.jsx("div", {
@@ -41885,7 +39425,7 @@ function CfProfilesPage({ onBack }) {
                     className: "btn primary",
                     disabled: v.busy,
                     onClick: () => cfCloud.sync(),
-                    children: "Sync now",
+                    children: "Sync Now",
                   }),
                   l.jsx("button", {
                     type: "button",
@@ -41895,7 +39435,7 @@ function CfProfilesPage({ onBack }) {
                       window.confirm(
                         `Stop using ${mine.name} on this device? Its heroes stay on this device, but changes won't sync any more. The profile keeps its copies online.`,
                       ) && act(() => cfCloud.leave()),
-                    children: "Stop using it here",
+                    children: "Stop Using It Here",
                   }),
                   l.jsx("button", {
                     type: "button",
@@ -42005,7 +39545,7 @@ function CfProfilesPage({ onBack }) {
                                       (hs) => setOpen((o) => ({ ...o, [p.id]: hs })),
                                       (e) => (setMsg(e.message), setOpen((o) => ({ ...o, [p.id]: null }))),
                                     )),
-                              children: open[p.id] ? "Hide heroes" : "View heroes",
+                              children: open[p.id] ? "Hide Heroes" : "View Heroes",
                             }),
                           p.id !== mine?.id &&
                             l.jsx("button", {
@@ -42013,7 +39553,7 @@ function CfProfilesPage({ onBack }) {
                               className: "btn small",
                               disabled: work,
                               onClick: () => use(p),
-                              children: "Use this profile",
+                              children: "Use This Profile",
                             }),
                         ],
                       }),
@@ -42072,7 +39612,7 @@ function CfProfilesPage({ onBack }) {
               l.jsx("input", { value: nm, onChange: (e) => setNm(e.target.value), maxLength: 40, placeholder: "Your name" }),
             ],
           }),
-          l.jsx("button", { type: "submit", className: "btn primary", disabled: work || !nm.trim(), children: "Make profile" }),
+          l.jsx("button", { type: "submit", className: "btn primary", disabled: work || !nm.trim(), children: "Make Profile" }),
           l.jsx("p", {
             className: "muted small",
             children: "Your profile's name and your heroes' names can be found by name by anyone who uses the site, so friends can invite your heroes to a party and DMs to their table.",
@@ -42097,7 +39637,7 @@ function CfProfilesPage({ onBack }) {
                             type: "button",
                             className: "btn small",
                             onClick: () => cfHistOpen(d.id, d.name),
-                            children: "History & restore",
+                            children: "History & Restore",
                           }),
                         ],
                       },
@@ -42158,7 +39698,7 @@ function CfViewHero({ pid, hid, onBack }) {
       className: "empty",
       children: [
         l.jsx("p", { children: msg || "Loading…" }),
-        l.jsx("button", { className: "btn", onClick: onBack, children: "Back to profiles" }),
+        l.jsx("button", { className: "btn", onClick: onBack, children: "Back to Profiles" }),
       ],
     });
   return l.jsxs(l.Fragment, {
@@ -42467,7 +40007,7 @@ function bj({
         "section",
         { className: "cf-ownhero" },
         l.jsx("i", { className: "cf-seal", "aria-hidden": !0 }),
-        cfH("div", null, l.jsx("h2", { children: "Rather Build Your Own?" }), l.jsx("p", { children: "One step at a time. We suggest a good answer to each one." })),
+        cfH("div", null, l.jsx("h2", { children: "Rather Build Your Own?" }), l.jsx("p", { children: "Seven questions. We suggest a good answer to each one." })),
         l.jsx("button", { type: "button", className: "btn primary", onClick: o, children: "Build My Own Hero" }),
       ),
       !n.length && cfCloud.view().profile && l.jsx(CfSyncBar, {}),
@@ -42505,7 +40045,7 @@ function bj({
       l.jsxs("p", {
         className: "cf-ver muted tiny",
         children: [
-          "Herobinder v1.37 · part of ",
+          "Herobinder v1.38 · part of ",
           l.jsx("a", { href: "https://guildbinder.github.io/", target: "_blank", rel: "noopener", children: "Guildbinder" }),
         ],
       }),
@@ -44210,15 +41750,6 @@ const cfH = (t, p, ...c) => {
   const { key: k, ...q } = p || {};
   return l.jsxs(t, { ...q, children: c }, k);
 };
-// Ability icons: one simple mark per ability, drawn in the ability's tincture.
-const cfIcPath = {
-  str: '<path d="M4.6 20.6H16.3a4.1 4.1 0 0 0 4-4.9L18.9 8.7l.5-1.6c.4-1.3-.3-2.7-1.6-3.2L14.4 2.7c-1.2-.4-2.5.2-2.9 1.4l-.6 1.7c-.4 1.1.2 2.3 1.3 2.6l1.8.6-.4 4.1C12.6 10.4 10.7 9 8.4 9.1 5.5 9.3 3.3 11.5 2.7 14.3c-.5 2.5 0 4.8 1.9 6.3z" fill="currentColor"/>',
-  dex: '<path d="M4.2 19.8L17.4 6.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 3l-1.2 6.4-5.2-5.2z" fill="currentColor"/><path d="M5.4 18.6H2.6M5.4 18.6v2.8M7.8 16.2H5M7.8 16.2V19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
-  con: '<path d="M12 20.5s-8-4.8-8-11A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5c0 6.2-8 11-8 11z" fill="currentColor"/>',
-  int: '<path d="M2.5 5.5c3.5-1.2 6.5-.8 9.5 1.5 3-2.3 6-2.7 9.5-1.5v13c-3.5-1.2-6.5-.8-9.5 1.5-3-2.3-6-2.7-9.5-1.5zM12 7v13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>',
-  wis: '<path d="M1.8 12S5.5 5 12 5s10.2 7 10.2 7-3.7 7-10.2 7S1.8 12 1.8 12z" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
-  cha: '<path d="M3.5 4c5.5 1.8 11.5 1.8 17 0v6.6C20.5 16.6 16.7 21 12 21S3.5 16.6 3.5 10.6z" fill="currentColor"/><path d="M6.6 9.6c.8-.9 2.2-.9 3 0M14.4 9.6c.8-.9 2.2-.9 3 0M8.4 14.2c2 2.2 5.2 2.2 7.2 0" fill="none" stroke="var(--cut,#fff)" stroke-width="1.6" stroke-linecap="round"/>',
-};
 // Spell categories for the Cast a Spell groups. Spells with dice are damage
 // unless they heal; the rest are sorted by hand. Homebrew spells pick one.
 const cfBuffSpells = new Set(
@@ -44534,6 +42065,7 @@ function useWide() {
   Z.useEffect(() => {
     const q = matchMedia(cfWideQ),
       f = () => setW(q.matches);
+    f(); // it may have changed since the first render
     q.addEventListener("change", f);
     return () => q.removeEventListener("change", f);
   }, []);
@@ -46320,7 +43852,7 @@ function Hw() {
     [b, p] = A0(),
     [y, N, x] = b,
     j = N ? d.characters.find((k) => k.id === N) : void 0,
-    C = xm.some((k) => k.id === x) ? x : "concept";
+    C = x || "class";
   Z.useEffect(() => {
     window.scrollTo({ top: 0 });
   }, [y, N]);
@@ -46388,6 +43920,7 @@ function Hw() {
             }))
           : y === "build" && j
             ? (D = l.jsx(nw, {
+                key: j.id,
                 c: j,
                 update: (k) => d.update(j.id, k),
                 mode: h,
@@ -46408,7 +43941,7 @@ function Hw() {
                   }))
                 : (D = l.jsx(bj, {
                     characters: d.characters,
-                    onNew: () => p(`build/${d.create()}/concept`),
+                    onNew: () => p(`build/${d.create()}/class`),
                     onOpen: (k) => p(`sheet/${k}`),
                     onEdit: (k) =>
                       p(
@@ -46424,6 +43957,7 @@ function Hw() {
                       );
                       if (ex) return p(`build/${ex.id}/details`);
                       const id = d.create();
+                      cfSetReached(id, null);
                       (d.update(id, (c2) => ({
                         ...jj(c2, y2),
                         cfStarter: y2.id,
@@ -46471,7 +44005,7 @@ function Hw() {
               ],
             }),
             j &&
-              y !== "sheet" &&
+              y === "print" &&
               l.jsxs("span", {
                 className: "crumb",
                 children: ["/ ", j.name || "Unnamed hero"],
@@ -46479,10 +44013,12 @@ function Hw() {
             l.jsxs("div", {
               className: "topbar-right",
               children: [
-                y !== "" && l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p(""), children: "My Heroes" }),
+                y !== "" && y !== "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p(""), children: "My Heroes" }),
                 l.jsx("button", { type: "button", className: "cf-topbtn cf-wideonly", onClick: () => p("rules"), children: "Rules" }),
+                // The hero is saved all the time: this only leaves the builder.
+                j && y === "build" && l.jsx("button", { type: "button", className: "cf-topbtn cf-save", onClick: () => p(cfReached(j.id) ? "" : `sheet/${j.id}`), children: "Save and Close" }),
                 j &&
-                  (y === "build" || y === "print") &&
+                  y === "print" &&
                   l.jsxs("div", {
                     className: "seg small mode-switch",
                     role: "radiogroup",
@@ -46518,7 +44054,7 @@ function Hw() {
                       }),
                     ],
                   }),
-                l.jsx(CfProfileBtn, { on: y === "profiles", go: p }),
+                y !== "build" && l.jsx(CfProfileBtn, { on: y === "profiles", go: p }),
                 l.jsx(CfPartyToasts, {}),
                 l.jsx(CfMenu, {
                   c: j,
@@ -47072,7 +44608,7 @@ function CfFullErr() {
 }
 /** The link and what it opens, as two pieces: in a grid of cards the text goes
  *  under the whole row. `shown`: the summary is on screen already. */
-function useCfFull({ kind, a, b, name, shown = !0, head, place = "" }) {
+function useCfFull({ kind, a, b, name, shown = !0, head, place = "", label }) {
   const d = useCfFullStore(),
     id = Z.useId(),
     key = `${place}${kind}:${b?.id ?? b ?? ""}:${a.id ?? a.name}`,
@@ -47090,11 +44626,11 @@ function useCfFull({ kind, a, b, name, shown = !0, head, place = "" }) {
       className: "cf-full",
       "aria-expanded": on,
       "aria-controls": on ? id : void 0,
-      "aria-label": `Full description of ${name}`,
+      "aria-label": label ? `${on ? "Show Less" : label}: ${name}` : `Full description of ${name}`,
       onClick: () => {
         (cfFullS.open.set(key, !on), on || cfFullRetry(), cfFullBump());
       },
-      children: ["Full description ", l.jsx("span", { "aria-hidden": !0, children: on ? "▴" : "▾" })],
+      children: label ? (on ? "Show Less" : label) : ["Full description ", l.jsx("span", { "aria-hidden": !0, children: on ? "▴" : "▾" })],
     }),
     on &&
       l.jsx("div", {
@@ -47135,11 +44671,6 @@ function CfFullSwitch() {
       on && !d && (cfFullS.err ? l.jsx(CfFullErr, {}) : l.jsx("p", { className: "muted small", role: "status", children: "Loading…" })),
     ],
   });
-}
-// A list of rules that opens with the switch
-function CfFullDrawer(p) {
-  const d = useCfFullStore();
-  return l.jsx(Am, { ...p, open: cfFullAll() && !!d });
 }
 // Rules-term tooltips: the SRD 5.1 text under the app's plain-language line
 function CfTipSrd({ k }) {
@@ -47192,71 +44723,6 @@ function cfNewPicks(before, after, skip = new Set()) {
       !had.has(cfPickKey(x)) &&
       !(x.target && skip.has(x.target)),
   );
-}
-const cfPickStore = (id) => `cfp.picks.${id}`;
-function cfCarryPicks(id) {
-  try {
-    const v = JSON.parse(sessionStorage.getItem(cfPickStore(id)) || "[]");
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
-}
-function cfSetCarry(id, steps) {
-  try {
-    steps.length
-      ? sessionStorage.setItem(cfPickStore(id), JSON.stringify(steps))
-      : sessionStorage.removeItem(cfPickStore(id));
-  } catch {}
-}
-function CfNewPicks({ picks: all, goto: o }) {
-  // leave out picks whose chooser is already on this page (a feat's own skill picks)
-  const [here, setHere] = Z.useState("");
-  Z.useEffect(() => {
-    const h = all
-      .filter(
-        (x) =>
-          x.target &&
-          document.querySelector(
-            `.builder3.is-guided .builder-main .step #${CSS.escape(x.target)}`,
-          ),
-      )
-      .map(cfPickKey)
-      .join("\n");
-    h !== here && setHere(h);
-  });
-  const hs = new Set(here ? here.split("\n") : []),
-    n = all.filter((x) => !hs.has(cfPickKey(x))),
-    steps = CF_PICK_STEPS.filter((s) => n.some((x) => x.step === s));
-  return steps.length
-    ? l.jsxs("div", {
-        className: "cf-newpicks",
-        role: "status",
-        children: [
-          l.jsx("strong", { children: "New picks waiting" }),
-          l.jsx("ul", {
-            children: n.map((x, i) =>
-              l.jsx("li", { children: x.message }, i),
-            ),
-          }),
-          l.jsx("div", {
-            className: "cf-newpicks-btns",
-            children: steps.map((s) =>
-              l.jsxs(
-                "button",
-                {
-                  type: "button",
-                  className: "btn primary small",
-                  onClick: () => o(s),
-                  children: ["Choose ", CF_PICK_NAMES[s], " →"],
-                },
-                s,
-              ),
-            ),
-          }),
-        ],
-      })
-    : null;
 }
 j1.createRoot(document.getElementById("root")).render(
   l.jsx(Z.StrictMode, { children: l.jsx(Hw, {}) }),

@@ -2,13 +2,10 @@
 // option opens its full text in place, from srd.json.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, HOMEBREW, PHONE, storage, startHero, go, trackErrors, contrastFailures } from "./helpers.mjs";
+import { CHARS, HOMEBREW, PHONE, storage, startHero, go, trackErrors, contrastFailures, readAll } from "./helpers.mjs";
 
 const LIST = JSON.parse(readFileSync(new URL("./fixtures/no-full-text.json", import.meta.url), "utf8"));
 const ALL = "Show everything in full";
-const link = (page, name) => page.getByRole("button", { name: `Full description of ${name}`, exact: true });
-/** In the list to pick from: a spell the hero already has is listed above it too. */
-const pick = (page, name) => page.locator(".spell-pick").getByRole("button", { name: `Full description of ${name}`, exact: true });
 const all = (page) => page.getByRole("switch", { name: ALL }).first();
 const picks = async (page) => {
   const { updatedAt, updated, ...c } = (await storage(page, CHARS))[0];
@@ -23,24 +20,31 @@ const patch = async (page, p) => {
   await page.reload();
 };
 
-/** Open and close the link: nothing it does may touch the hero, or move the link. */
+/** Reading about an answer never touches the hero, or moves what was tapped. */
 async function opens(page, name, text, src = ".cf-srd-src") {
-  const b = link(page, name).first();
+  const before = await picks(page),
+    arrow = page.getByRole("button", { name: `Read about ${name}`, exact: true }).first();
+  await arrow.or(page.getByRole("button", { name: `Read Everything: ${name}`, exact: true })).first().waitFor();
+  if (await arrow.count()) {
+    await arrow.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    const y = (await arrow.boundingBox()).y;
+    await arrow.click();
+    expect(Math.abs((await arrow.boundingBox()).y - y)).toBeLessThanOrEqual(1);
+  }
+  const b = page.getByRole("button", { name: `Read Everything: ${name}`, exact: true });
   await expect(b).toHaveAttribute("aria-expanded", "false");
-  const before = await picks(page);
-  await b.evaluate((e) => e.scrollIntoView({ block: "center" }));
-  const y = (await b.boundingBox()).y;
   await b.click();
-  await expect(b).toHaveAttribute("aria-expanded", "true");
-  const box = page.locator(`[id="${await b.getAttribute("aria-controls")}"]`);
+  const less = page.getByRole("button", { name: `Show Less: ${name}`, exact: true });
+  await expect(less).toHaveAttribute("aria-expanded", "true");
+  const box = page.locator(`[id="${await less.getAttribute("aria-controls")}"]`);
   await expect(box).toContainText(text);
   await expect(box.locator(src)).toHaveCount(1);
-  expect(Math.abs((await b.boundingBox()).y - y)).toBeLessThanOrEqual(1);
-  const below = (await box.boundingBox()).y - y;
-  expect(below).toBeGreaterThan(20);
-  await b.click();
-  await expect(b).toHaveAttribute("aria-expanded", "false");
+  await less.click();
   await expect(box).toHaveCount(0);
+  if (await arrow.count()) {
+    await arrow.click();
+    await expect(b).toHaveCount(0);
+  }
   expect(await picks(page)).toEqual(before);
 }
 
@@ -57,52 +61,61 @@ const badLinks = (page) =>
   );
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-for (const [size, viewport] of [["phone", PHONE.viewport], ["desktop", { width: 1280, height: 900 }]])
-  test(`${size}: descriptions open in place on every step, without touching the hero`, async ({ page }) => {
-    test.setTimeout(90000);
-    const errors = trackErrors(page);
-    await page.setViewportSize(viewport);
-    const id = await startHero(page, "The Wizard");
-    await patch(page, { level: 4, subclassId: "evocation", raceId: "elf", subraceId: "high-elf" });
-    await go(page, `#/build/${id}/spells`);
-    await page.getByRole("tab", { name: "1st" }).click();
-    await opens(page, "Magic Missile", "three glowing darts");
-    await go(page, `#/build/${id}/class`);
-    await opens(page, "Barbarian", "In battle, you fight with primal ferocity");
-    await opens(page, "School of Evocation", "Sculpt Spells");
-    await page.getByText("What each feature does").first().click();
-    await opens(page, "Arcane Recovery", "Once per day when you finish a short rest");
-    await go(page, `#/build/${id}/race`);
-    await opens(page, "Dwarf", "Stonecunning");
-    await opens(page, "High Elf", "Elf Weapon Training");
-    await page.getByText("What each trait does").click();
-    await opens(page, "Trance", "Elves don’t need to sleep");
-    await go(page, `#/build/${id}/background`);
-    await opens(page, "Acolyte", "Shelter of the Faithful");
-    await go(page, `#/build/${id}/feats`);
-    await page.getByRole("radio", { name: /Take a feat/ }).evaluate((e) => e.click()); // (no tooltip in the way)
-    await opens(page, "Grappler", "advantage on attack rolls against a creature you are grappling");
-    expect(errors).toEqual([]);
-  });
+test("phone: every answer can be read in full, without touching the hero", async ({ page }) => {
+  test.setTimeout(90000);
+  const errors = trackErrors(page);
+  await page.setViewportSize(PHONE.viewport);
+  const id = await startHero(page, "The Wizard");
+  await patch(page, { level: 4, subclassId: "evocation", raceId: "elf", subraceId: "high-elf" });
+  await go(page, `#/build/${id}/class`);
+  await opens(page, "Barbarian", "In battle, you fight with primal ferocity");
+  await opens(page, "School of Evocation", "Sculpt Spells");
+  await go(page, `#/build/${id}/race`);
+  await opens(page, "Dwarf", "Stonecunning");
+  await opens(page, "High Elf", "Elf Weapon Training");
+  await go(page, `#/build/${id}/background`);
+  await opens(page, "Acolyte", "Shelter of the Faithful");
+  await go(page, `#/build/${id}/spells`);
+  await page.getByRole("button", { name: /^Spellbook/ }).click();
+  await opens(page, "Magic Missile", "three glowing darts");
+  expect(await badLinks(page)).toEqual([]);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test("desktop: the chosen answer has a card with everything about it", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const id = await startHero(page, "The Wizard");
+  await go(page, `#/build/${id}/class`);
+  await opens(page, "Wizard", "Arcane Recovery");
+  await go(page, `#/build/${id}/race`);
+  await opens(page, "Elf", "Trance");
+  await opens(page, "Dark Elf (Drow)", "faerie fire once", ".cf-own-src");
+  await go(page, `#/build/${id}/background`);
+  await opens(page, "Sage", "Researcher", ".cf-own-src");
+  expect(errors).toEqual([]);
+});
 
 test("options have their own descriptions: styles, invocations, metamagic, pacts, spells", async ({ page }) => {
   const id = await startHero(page, "The Fighter");
-  await go(page, `#/build/${id}/class`);
+  await go(page, `#/build/${id}/skills`);
   await opens(page, "Archery", "+2 bonus to attack rolls you make with ranged weapons");
   await patch(page, { classId: "warlock", subclassId: "fiend", level: 3, choices: {}, multiclass: [] });
   await opens(page, "Agonizing Blast", "add your Charisma modifier");
   await opens(page, "Pact of the Blade", "create a pact weapon");
-  await opens(page, "The Fiend", "Fiend Expanded Spells");
   await patch(page, { classId: "sorcerer", subclassId: "draconic", level: 3 });
   await opens(page, "Twinned Spell", "targets only one creature");
-  await patch(page, { classId: "druid", subclassId: "land", level: 3 });
-  await opens(page, "Coast", "mirror image, misty step");
+  await patch(page, { classId: "warlock", subclassId: "fiend" });
+  await go(page, `#/build/${id}/class`);
+  await opens(page, "The Fiend", "Fiend Expanded Spells");
 });
 
 test("opening one leaves the others alone, by mouse or keyboard", async ({ page }) => {
   const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/spells`);
-  const [a, b] = [pick(page, "Acid Splash"), pick(page, "Fire Bolt")];
+  const arrow = (n) => page.getByRole("button", { name: `Read about ${n}`, exact: true }),
+    [a, b] = [arrow("Acid Splash"), arrow("Mage Hand")];
   await a.focus();
   await page.keyboard.press("Enter");
   await expect(a).toHaveAttribute("aria-expanded", "true");
@@ -113,80 +126,43 @@ test("opening one leaves the others alone, by mouse or keyboard", async ({ page 
   await page.keyboard.press("Space");
   await expect(b).toHaveAttribute("aria-expanded", "false");
   await expect(a).toHaveAttribute("aria-expanded", "true");
-  // Still open when a search has hidden it for a moment.
-  await page.getByLabel("Search spells").fill("fire bolt");
-  await expect(a).toHaveCount(0);
-  await page.getByLabel("Search spells").fill("");
-  await expect(a).toHaveAttribute("aria-expanded", "true");
 });
 
-test("the switch opens every step, is remembered, and is off at first", async ({ page }) => {
-  test.setTimeout(90000);
+test("the switch opens every feat, is remembered, and is off at first", async ({ page }) => {
   await page.setViewportSize(PHONE.viewport);
   const id = await startHero(page, "The Wizard");
   await patch(page, { level: 4, subclassId: "evocation" });
-  const before = await picks(page);
-  await go(page, `#/build/${id}/spells`);
+  await go(page, `#/build/${id}/feats`);
+  const feat = () => page.getByRole("radio", { name: /Take a feat/ }).evaluate((e) => e.click()); // (no tooltip in the way)
+  await feat();
   await expect(all(page)).not.toBeChecked();
   await all(page).click();
   await page.reload();
-  for (const step of ["spells", "race", "class", "background", "feats"]) {
-    await go(page, `#/build/${id}/${step}`);
-    if (step === "feats") await page.getByRole("radio", { name: /Take a feat/ }).evaluate((e) => e.click()); // (no tooltip in the way)
-    await expect(all(page)).toBeChecked();
-    await expect(page.locator('.cf-full[aria-expanded="true"]').first()).toBeVisible();
-    // The twelve class cards are too long to open at once: those stay closed until tapped.
-    const closed = page.locator('.cf-full[aria-expanded="false"]');
-    await expect(closed).toHaveCount(step === "class" ? 12 : 0);
-    if (step === "class") {
-      await expect(link(page, "Barbarian")).toHaveAttribute("aria-expanded", "false");
-      await expect(link(page, "School of Evocation")).toHaveAttribute("aria-expanded", "true");
-      await link(page, "Barbarian").click();
-      await expect(closed).toHaveCount(11);
-    }
-    expect(await sideways(page), step).toBeLessThanOrEqual(0);
-    expect(await badLinks(page), step).toEqual([]);
-  }
-  await go(page, `#/build/${id}/spells`);
+  await feat();
+  await expect(all(page)).toBeChecked();
+  await expect(page.locator('.cf-full[aria-expanded="true"]').first()).toBeVisible();
+  await expect(page.locator('.cf-full[aria-expanded="false"]')).toHaveCount(0);
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  expect(await badLinks(page)).toEqual([]);
   // One can still be closed by itself.
-  await pick(page, "Fire Bolt").click();
-  await expect(pick(page, "Fire Bolt")).toHaveAttribute("aria-expanded", "false");
-  await expect(pick(page, "Acid Splash")).toHaveAttribute("aria-expanded", "true");
+  const grappler = page.getByRole("button", { name: "Full description of Grappler", exact: true });
+  await grappler.click();
+  await expect(grappler).toHaveAttribute("aria-expanded", "false");
   await all(page).click();
   await expect(page.locator('.cf-full[aria-expanded="true"]')).toHaveCount(0);
-  // Only the feat page's own radio was used, so nothing was picked.
-  const after = await picks(page);
-  const rest = ({ asi, feats, cfStarter, ...c }) => c;
-  expect(rest(after)).toEqual(rest(before));
-  await go(page, `#/build/${id}/equipment`);
-  await expect(page.getByRole("switch", { name: ALL })).toHaveCount(0);
 });
 
 test("tables come along, and dark mode stays readable", async ({ page }) => {
-  // (The "★ Good for…" note on a chosen card was a shade short before this.)
-  const low = async () => (await contrastFailures(page)).filter((x) => !x.includes("★ Good for"));
   await page.emulateMedia({ colorScheme: "dark" });
   await page.setViewportSize(PHONE.viewport);
   const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/race`);
-  await link(page, "Dragonborn").click();
+  await readAll(page, "Dragonborn");
   await expect(page.locator(".cf-full-box table caption", { hasText: "Draconic Ancestry" })).toBeVisible();
-  expect(await low()).toEqual([]);
+  expect(await contrastFailures(page)).toEqual([]);
   await page.emulateMedia({ colorScheme: "light" });
   await page.waitForTimeout(400); // the cards fade from one scheme to the other
-  expect(await low()).toEqual([]);
-});
-
-test("nothing says a description is still coming, and no trait is shown twice", async ({ page }) => {
-  const id = await startHero(page, "The Wizard");
-  await patch(page, { raceId: "elf", subraceId: "drow" });
-  await go(page, `#/build/${id}/race`);
-  await opens(page, "Dark Elf (Drow)", "faerie fire once", ".cf-own-src");
-  await page.getByText("What each trait does").click();
-  await opens(page, "Drow Magic", "dancing lights", ".cf-own-src");
-  await expect(page.getByText(/coming later/)).toHaveCount(0);
-  await link(page, "High Elf").click();
-  await expect(page.getByRole("group", { name: "High Elf", exact: true }).getByText("Elf Weapon Training.")).toHaveCount(1);
+  expect(await contrastFailures(page)).toEqual([]);
 });
 
 test("homebrew shows its author's text, and no link that only repeats it", async ({ page }) => {
@@ -198,54 +174,43 @@ test("homebrew shows its author's text, and no link that only repeats it", async
     }));
   }, HOMEBREW);
   await page.reload();
+  await page.setViewportSize(PHONE.viewport);
   const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/race`);
-  await link(page, "Mothfolk").click();
-  const box = page.getByRole("group", { name: "Mothfolk" });
+  const box = await readAll(page, "Mothfolk");
   await expect(box).toContainText("Your wings shed silver dust.");
   await expect(box.locator(".cf-srd-src")).toHaveCount(0);
   await go(page, `#/build/${id}/spells`);
-  const row = page.locator(".spell-pick li", { hasText: "Glimmer" });
+  const row = page.locator(".cf-op", { hasText: "Glimmer" });
   await expect(row).toContainText("A small light blinks.");
+  await expect(row.locator(".cf-tag")).toHaveText("Homebrew");
+  await row.getByRole("button", { name: "Read about Glimmer" }).click();
   await expect(row.locator(".cf-full")).toHaveCount(0);
-  // Quick mode hides the summaries, so there the link shows it.
-  await page.evaluate(() => localStorage.setItem("cfpublic.mode", "quick"));
-  await page.reload();
-  await pick(page, "Glimmer").click();
-  await expect(row.locator(".cf-full-box")).toContainText("A small light blinks.");
-  await expect(row.locator(".cf-srd-src")).toHaveCount(0);
 });
 
 test.describe("when the text can't be loaded", () => {
   test.use({ serviceWorkers: "block" });
-  test("the link says so, and works once it can be", async ({ page }) => {
-    let up = false;
-    await page.route("**/srd.json", (r) => (up ? r.continue() : r.abort()));
+  const down = async (page) => {
+    const net = { up: false };
+    await page.route("**/srd.json", (r) => (net.up ? r.continue() : r.abort()));
     const id = await startHero(page, "The Wizard");
     await go(page, `#/build/${id}/spells`);
-    const a = pick(page, "Fire Bolt"), b = pick(page, "Acid Splash");
-    await a.click();
-    const boxA = page.locator(`[id="${await a.getAttribute("aria-controls")}"]`);
-    await expect(boxA).toContainText("Couldn’t load the full descriptions");
-    await all(page).click();
-    await expect(page.locator(".cf-full-all")).toContainText("Couldn’t load the full descriptions");
-    await all(page).click();
-    await b.click();
-    up = true;
+      await expect(await readAll(page, "Mage Hand")).toContainText("Couldn’t load the full descriptions");
+    return net;
+  };
+  test("the link says so, and works once it can be", async ({ page }) => {
+    const net = await down(page);
+    await expect(await readAll(page, "Acid Splash")).toContainText("Couldn’t load the full descriptions");
+    net.up = true;
     await page.getByRole("button", { name: "Try again" }).first().click();
-    await expect(page.locator(".cf-full-box").first()).toContainText("bubble of acid");
+    await expect(page.locator(".cf-full-box", { hasText: "bubble of acid" })).toBeVisible();
     await expect(page.getByText("Couldn’t load")).toHaveCount(0);
   });
   test("it tries again by itself when the device is back online", async ({ page }) => {
-    let up = false;
-    await page.route("**/srd.json", (r) => (up ? r.continue() : r.abort()));
-    const id = await startHero(page, "The Wizard");
-    await go(page, `#/build/${id}/spells`);
-    await pick(page, "Fire Bolt").click();
-    await expect(page.locator(".cf-full-box")).toContainText("Couldn’t load");
-    up = true;
+    const net = await down(page);
+    net.up = true;
     await page.evaluate(() => window.dispatchEvent(new Event("online")));
-    await expect(page.locator(".cf-full-box")).toContainText("1d10 fire damage");
+    await expect(page.locator(".cf-full-box")).toContainText("spectral, floating hand");
   });
 });
 

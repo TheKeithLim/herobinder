@@ -17,7 +17,7 @@ const NOTES = ".cf-sync-notes";
 
 async function edit(page, id, name) {
   await page.goto(`./#/build/${id}/details`);
-  await page.getByLabel(/Character name/).fill(name);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
 }
 async function begin(browser, first = "Brann") {
   const who = uniq("own");
@@ -170,14 +170,14 @@ test("an older copy from a second tab doesn't pass for an edit of the lost save"
   const { who, a, id } = await begin(browser);
   const b = await a.context().newPage();
   await b.goto(`./#/build/${id}/details`);
-  await expect(b.getByLabel(/Character name/)).toHaveValue("Brann");
+  await expect(b.getByRole("textbox", { name: "Name", exact: true })).toHaveValue("Brann");
   await b.waitForTimeout(1500);
   const lost = await loseAnswer(a);
   await edit(a, id, "Brann One");
   await poll(() => lost.n).toBe(1);
   await a.close();
   // This tab still has the hero from before "Brann One".
-  await b.getByLabel(/Character name/).fill("Brann Old Tab");
+  await b.getByRole("textbox", { name: "Name", exact: true }).fill("Brann Old Tab");
   await b.waitForTimeout(600);
   await b.reload();
   await lost.back();

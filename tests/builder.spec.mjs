@@ -1,6 +1,6 @@
 // Starter heroes, the name prompt, Quick start cards and navigation.
 import { test, expect } from "@playwright/test";
-import { CHARS, storage, startHero, go } from "./helpers.mjs";
+import { CHARS, storage, startHero, go, nameField, option } from "./helpers.mjs";
 
 test("picking the same untouched starter twice reuses it", async ({ page }) => {
   await startHero(page);
@@ -12,25 +12,28 @@ test("picking the same untouched starter twice reuses it", async ({ page }) => {
 
 test("once a starter is named, picking it again makes a new hero", async ({ page }) => {
   await startHero(page);
-  await page.getByLabel(/Character name/).fill("Bramble");
+  await nameField(page).fill("Bramble");
   await page.goto("./");
   await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
   await page.waitForURL(/#\/build\//);
   expect(await storage(page, CHARS)).toHaveLength(2);
 });
 
-test("a starter opens without the name error, which appears after leaving the step", async ({ page }) => {
+test("a starter opens without the name error, which appears on Finish", async ({ page }) => {
   await startHero(page);
-  await expect(page.locator(".step-issues")).toHaveCount(0);
-  await page.getByRole("button", { name: /Next: Review/ }).click();
-  await page.getByRole("button", { name: /Back/ }).last().click();
-  await expect(page.locator(".step-issues")).toContainText("Give your character a name");
+  await expect(page.locator(".cf-warn")).toHaveCount(0);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Give your hero a name first.");
+  await expect(nameField(page)).toBeFocused();
 });
 
-test("the builder summary lists the missing name as the thing left to do", async ({ page }) => {
-  await startHero(page);
-  await expect(page.locator(".live-summary")).toContainText("Give your character a name");
-  await expect(page.locator(".live-summary")).not.toContainText("Work through the steps");
+test("the finished page lists the missing name as the thing left to do", async ({ page }) => {
+  const id = await startHero(page);
+  await go(page, `#/build/${id}/review`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Your hero is almost ready");
+  await expect(page.locator(".cf-left li")).toHaveText([/Give your character a name/]);
+  await page.getByRole("button", { name: "Fix" }).click();
+  await expect(page).toHaveURL(/\/details$/);
 });
 
 test("the sheet treats a missing name as ready to play and links to the name field", async ({ page }) => {
@@ -39,16 +42,6 @@ test("the sheet treats a missing name as ready to play and links to the name fie
   await expect(page.locator(".todo-banner")).toHaveText(/Ready to play\. This hero has no name yet\./);
   await page.getByRole("button", { name: "Give them a name" }).click();
   await expect(page).toHaveURL(new RegExp(`#/build/${id}/details$`));
-});
-
-test("Quick start cards show icons and difficulty badges", async ({ page }) => {
-  await page.goto("./");
-  await page.getByRole("button", { name: /Build My Own Hero/ }).click();
-  const cards = page.locator(".preset-card");
-  await expect(cards).toHaveCount(4);
-  await expect(cards.locator(".cf-diff")).toHaveText(["Easiest to play", "Easy to play", "A bit more to learn", "The most to learn"]);
-  const loaded = await cards.locator("img.opt-ic").evaluateAll((imgs) => imgs.map((i) => i.complete && i.naturalWidth > 0));
-  expect(loaded).toEqual([true, true, true, true]);
 });
 
 test("Back on Rules goes home when the page was opened directly", async ({ page }) => {
@@ -66,45 +59,25 @@ test("Back on Homebrew returns to the previous app screen", async ({ page }) => 
   await expect(page).toHaveURL(new RegExp(`#/sheet/${id}$`));
 });
 
-test("class cards are at least 250px wide on desktop", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const id = await startHero(page);
-  await go(page, `#/build/${id}/class`);
-  const widths = await page.locator(".card-grid > *").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
-  expect(widths.length).toBeGreaterThan(0);
-  expect(Math.min(...widths)).toBeGreaterThanOrEqual(250);
-});
-
-test("the review step shows the character once, in one card, and Play! opens the sheet", async ({ page }) => {
-  await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "The Cleric" }).click();
-  await page.waitForURL(/#\/build\//);
-  const id = (await storage(page, CHARS))[0].id;
+test("the finished page: three numbers, seven answers with Change, and Play opens the sheet", async ({ page }) => {
+  const id = await startHero(page, "The Wizard");
+  await nameField(page).fill("Ash");
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto(`./#/build/${id}/review`);
-    const card = page.locator(".rv-card");
-    await expect(card).toBeVisible();
-    // The side summary isn't repeated next to it, and there are no other stat boxes.
-    await expect(page.locator(".rail-right")).toBeHidden();
-    await expect(page.locator(".mini-ab")).toHaveCount(0);
-    await expect(card.locator(".rv-ab")).toHaveCount(6);
-    await expect(card.locator(".rv-tile")).toHaveCount(6);
-    // Each ability shows its saving throw; proficient ones are marked.
-    await expect(card.locator(".rv-ab.save")).toHaveCount(2);
-    await expect(card.locator(".rv-ab").first()).toContainText("Save");
-    // Rows are even: no box left alone on a row.
-    const rows = async (sel) =>
-      card.locator(sel).evaluateAll((els) => {
-        const tops = new Map();
-        for (const e of els) tops.set(Math.round(e.getBoundingClientRect().top), (tops.get(Math.round(e.getBoundingClientRect().top)) || 0) + 1);
-        return [...tops.values()];
-      });
-    for (const n of await rows(".rv-ab")) expect(n, `${width}px abilities`).toBeGreaterThan(2);
-    for (const n of await rows(".rv-tile")) expect(n, `${width}px combat`).toBeGreaterThan(2);
+    await go(page, `#/build/${id}/review`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ash is ready to play");
+    await expect(page.locator(".cf-three > div")).toHaveCount(3);
+    await expect(page.locator(".cf-answers")).toHaveCount(1);
+    await expect(page.locator(".cf-answers a")).toHaveCount(7);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${width}px`).toBeLessThanOrEqual(0);
   }
-  await expect(page.getByRole("button", { name: /Open character sheet|Print a paper sheet|Open play sheet/ })).toHaveCount(0);
-  await page.locator(".step-nav").getByRole("button", { name: "Play" }).click();
+  await expect(page.locator(".cf-answers li").nth(0)).toContainText("Wizard, level 1");
+  await expect(page.locator(".cf-answers li").nth(1)).toContainText("High Elf");
+  await expect(page.locator(".cf-answers li").nth(2)).toContainText("Sage");
+  await page.locator(".cf-answers a", { hasText: "Training" }).click();
+  await expect(page).toHaveURL(/\/skills$/);
+  await page.getByRole("button", { name: "Looks Good", exact: true }).click();
+  await page.getByRole("button", { name: "Play Ash" }).click();
   await page.waitForURL(/#\/sheet\//);
 });
 
@@ -185,24 +158,6 @@ test("paper sheet: Full text replaces the spell summaries on the spell page; Sho
   await page.reload();
   await expect(page.getByRole("group", { name: "Spells" }).getByRole("radio", { name: "Short" })).toBeChecked();
   await expect(page.locator("section.pp")).toHaveCount(3);
-});
-
-test("review: Your choices lists spells by level, picks with their source, and Change jumps to the step", async ({ page }) => {
-  await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Wizard" }).first().click();
-  await page.waitForURL(/#\/build\//);
-  const id = (await storage(page, CHARS))[0].id;
-  await page.goto(`./#/build/${id}/review`);
-  const ch = page.getByRole("region", { name: "Your choices" });
-  await expect(ch.getByRole("list", { name: "Cantrips" }).getByRole("listitem")).toHaveText([/Fire Bolt\s*High Elf/, "Mage Hand", "Minor Illusion", "Light"]);
-  await expect(ch.getByRole("list", { name: "1st level" }).getByRole("listitem")).toHaveCount(4);
-  await expect(ch).toContainText("Also in your spellbook: Detect Magic, Find Familiar");
-  await expect(ch).toContainText("Languages: Celestial, Dwarvish (Sage)");
-  // Skills and expertise stay in Trained skills only.
-  await expect(ch).not.toContainText("Wizard skills");
-  await expect(ch.locator(".rv-also")).toContainText("background feature");
-  await ch.getByRole("button", { name: "Change cantrips" }).click();
-  await expect(page).toHaveURL(/\/spells$/);
 });
 
 test("paper sheet: the portrait is on page 1, in the header, and page 1 still fits one sheet", async ({ page }) => {
@@ -376,8 +331,8 @@ test("a pick that's no longer allowed is named, not shown as its internal id", a
   });
   await page.reload();
   await go(page, `#/build/${id}/review`);
-  await expect(page.locator("main .issues")).toContainText("Rogue skills: Stealth, Deception are no longer available");
-  await expect(page.locator("main .issues")).not.toContainText("stealth, deception");
+  await expect(page.locator("main .cf-left")).toContainText("Rogue skills: Stealth, Deception are no longer available");
+  await expect(page.locator("main .cf-left")).not.toContainText("stealth, deception");
 });
 
 test("review Fix for a second class's spells opens that class's spell list", async ({ page }) => {
@@ -385,8 +340,8 @@ test("review Fix for a second class's spells opens that class's spell list", asy
   const id = await patchHero(page, { multiclass: [{ classId: "cleric", subclassId: "life", level: 1, hpRolls: [] }] });
   await page.reload();
   await go(page, `#/build/${id}/review`);
-  await page.locator("main .issues li", { hasText: "Cleric: Cantrips" }).getByRole("button", { name: "Fix" }).click();
-  await expect(page.getByRole("tablist", { name: "Caster class" }).getByRole("tab", { selected: true })).toHaveText("Cleric spells");
+  await page.locator("main .cf-left li", { hasText: "Cleric: Cantrips" }).getByRole("button", { name: "Fix" }).click();
+  await expect(page.locator(".cf-frow > button[aria-expanded=true]")).toHaveText(/^Cleric: Cantrips/);
 });
 
 test("Magical Secrets: spells from other lists lock once the allowance is used", async ({ page }) => {
@@ -397,13 +352,14 @@ test("Magical Secrets: spells from other lists lock once the allowance is used",
   });
   await page.reload();
   await go(page, `#/build/${id}/spells`);
-  await page.getByRole("tablist", { name: "Spell level" }).getByRole("tab", { name: "3rd level" }).click();
-  await expect(page.locator(".cf-pick-rule")).toHaveText(/2 of 2 used \(the rest are locked\)/);
-  await expect(page.locator("li:has(.tag.other) input[aria-label^='Choose ']:not([disabled])")).toHaveCount(0);
-  await expect(page.locator("li:not(:has(.tag.other)) input[aria-label^='Choose ']:not([disabled])").first()).toBeVisible();
+  await page.getByRole("button", { name: /^Spells You Know/ }).click();
+  await expect(page.getByRole("note").last()).toContainText("2 of 2 used");
+  const other = page.locator(".cf-op", { has: page.locator(".cf-tag", { hasText: "Other class" }) });
+  await expect(other.locator("input:enabled")).toHaveCount(2);
+  await expect(option(page, "Sleep")).toBeEnabled();
   // Removing one frees a pick again.
-  await page.getByLabel("Remove Fireball").uncheck();
-  await expect(page.locator("li:has(.tag.other) input[aria-label^='Choose ']:not([disabled])").first()).toBeVisible();
+  await option(page, "Fireball").uncheck({ force: true });
+  expect(await other.locator("input:enabled").count()).toBeGreaterThan(10);
 });
 
 test("Arcane Trickster: other schools lock after the free pick", async ({ page }) => {
@@ -411,18 +367,19 @@ test("Arcane Trickster: other schools lock after the free pick", async ({ page }
   const id = await patchHero(page, { subclassId: "arcane-trickster", level: 3, spells: { cantrips: [], known: ["magic-missile"], prepared: [] } });
   await page.reload();
   await go(page, `#/build/${id}/spells`);
-  await page.getByRole("tablist", { name: "Spell level" }).getByRole("tab", { name: "1st level" }).click();
-  await expect(page.locator(".cf-pick-rule")).toHaveText(/Enchantment or Illusion spells only, except 1 from any school: 1 of 1 used/);
-  await expect(page.getByLabel("Choose Shield")).toBeDisabled();
-  await expect(page.getByLabel("Choose Charm Person")).toBeEnabled();
+  await page.getByRole("button", { name: /^Spells You Know/ }).click();
+  await expect(page.getByRole("note")).toContainText("except 1 from any school: 1 of 1 used");
+  await expect(option(page, "Shield")).toBeDisabled();
+  await expect(option(page, "Charm Person")).toBeEnabled();
 });
 
-test("phone: a high-level caster's spell level tabs wrap instead of widening the page", async ({ browser }) => {
+test("phone: a high-level caster's spells are in groups by level and fit the width", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 800 }, isMobile: true, hasTouch: true });
   await startHero(page, "The Wizard");
   const id = await patchHero(page, { level: 17, choices: {} });
   await page.reload();
   await go(page, `#/build/${id}/spells`);
-  await expect(page.getByRole("tablist", { name: "Spell level" }).getByRole("tab")).toHaveCount(10);
+  await page.getByRole("button", { name: /^Spellbook/ }).click();
+  await expect(page.locator(".cf-lvl")).toHaveCount(9);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

@@ -96,7 +96,7 @@ test("Elemental Adept taken twice can't have the same damage type", async ({ pag
   await expect(two.locator(".choice-count")).toHaveText("1/1");
 });
 
-test("the chosen feat button and the note on a chosen race card are readable", async ({ page }) => {
+test("the chosen feat button is readable", async ({ page }) => {
   const id = await hero(page, { starter: "The Wizard", extra: { subclassId: "evocation" } });
   for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
@@ -106,10 +106,7 @@ test("the chosen feat button and the note on a chosen race card are readable", a
     const color = (l) => l.evaluate((e) => getComputedStyle(e).color);
     const on = page.locator(".asi-mode button.on").first();
     expect(await color(on.locator(".term-btn"))).toBe(await color(on));
-    await go(page, `#/build/${id}/race`);
-    await expect(page.locator(".opt-card.selected .cf-syn").first()).toBeVisible();
-    await page.waitForTimeout(400);
-    expect((await contrastFailures(page)).filter((x) => x.includes("Good for"))).toEqual([]);
+    expect(await contrastFailures(page)).toEqual([]);
   }
 });
 

@@ -94,12 +94,16 @@ test.describe("import", () => {
 });
 
 test("deleting a character also removes its builder progress", async ({ page }) => {
-  const id = await startHero(page);
-  await page.getByRole("button", { name: /Next: Review/ }).click();
-  expect(await page.evaluate((k) => localStorage.getItem(k), `cfp.left.${id}`)).not.toBeNull();
+  await page.goto("./");
+  await page.getByRole("button", { name: /Build My Own Hero/ }).click();
+  await page.waitForURL(/#\/build\//);
+  const id = (await storage(page, CHARS))[0].id;
+  await page.getByRole("button", { name: "Looks Good, Next" }).click();
+  const left = () => page.evaluate((k) => localStorage.getItem(k), `cfp.new.${id}`);
+  await expect.poll(left).toBe('["class","race"]');
   await page.goto("./");
   await page.locator(".char-card").first().getByRole("button", { name: "More for this hero" }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("menuitem", { name: /Delete/ }).or(page.getByRole("button", { name: /Delete/ })).click();
-  await expect.poll(() => page.evaluate((k) => localStorage.getItem(k), `cfp.left.${id}`)).toBeNull();
+  await expect.poll(left).toBeNull();
 });

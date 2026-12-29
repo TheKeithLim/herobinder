@@ -1,7 +1,7 @@
 // Full descriptions in our own words (own-text.json), for what the SRD doesn't cover.
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, startHero, go, view, trackErrors, contrastFailures } from "./helpers.mjs";
+import { CHARS, PHONE, startHero, go, view, trackErrors, contrastFailures, readAll } from "./helpers.mjs";
 
 const file = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 const NAMES = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
@@ -337,10 +337,8 @@ test("the play sheet shows ours for features, options, traits and backgrounds, a
 
 test("in the builder, text from two sources names each", async ({ page }) => {
   const id = await hero(page, { classId: "fighter", subclassId: "battle-master", level: 3, choices: {} });
-  const open = async (name) => {
-    await page.getByRole("button", { name: `Full description of ${name}`, exact: true }).first().click();
-    return page.getByRole("group", { name, exact: true }).first();
-  };
+  await page.setViewportSize(PHONE.viewport);
+  const open = (name) => readAll(page, name);
   const src = (box) => box.locator(".cf-own-src, .cf-srd-src").allTextContents();
   await go(page, `#/build/${id}/background`);
   const s = await src(await open("Acolyte"));
@@ -350,10 +348,10 @@ test("in the builder, text from two sources names each", async ({ page }) => {
   const soldier = await open("Soldier");
   await expect(soldier).toContainText("Skill proficiencies: Athletics and Intimidation");
   expect(await src(soldier)).toEqual(["In our own words · Player’s Handbook p. 140"]);
-  await go(page, `#/build/${id}/class`);
+  await go(page, `#/build/${id}/skills`);
   await expect(await open("Riposte")).toContainText("When a creature misses you with a melee attack");
+  await go(page, `#/build/${id}/class`);
   await expect(await open("Battle Master")).toContainText("Combat Superiority (level 3)");
-  await go(page, `#/build/${id}/race`);
 });
 
 test("on a phone, a table keeps its first column on one line and the page doesn't scroll sideways", async ({ page }) => {
@@ -361,8 +359,7 @@ test("on a phone, a table keeps its first column on one line and the page doesn'
   for (const [change, name] of [[{ classId: "sorcerer", subclassId: "wild-magic" }, "Wild Magic"], [{ classId: "fighter", subclassId: "eldritch-knight" }, "Eldritch Knight"]]) {
     const id = await hero(page, { ...change, level: 3, choices: {} });
     await go(page, `#/build/${id}/class`);
-    await page.getByRole("button", { name: `Full description of ${name}`, exact: true }).first().click();
-    const lines = await page.getByRole("group", { name, exact: true }).first().locator("table").evaluate((t) =>
+    const lines = await (await readAll(page, name)).locator("table").evaluate((t) =>
       [...t.querySelectorAll("td:first-child")].map((c) => { const r = document.createRange(); r.selectNodeContents(c); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; }));
     expect(Math.max(...lines), name).toBe(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

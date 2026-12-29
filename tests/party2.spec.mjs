@@ -30,7 +30,7 @@ async function heroOn(browser, base, starter, name, opts = PC) {
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
-  await page.getByLabel(/Character name/).fill(name);
+  await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
   await poll(() => heroesOf(prof).map((h) => h.name)).toEqual([name]);
   await page.goto(`./#/sheet/${id}`);
   return { page, prof, id };
