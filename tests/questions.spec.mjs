@@ -7,11 +7,17 @@ const next = (page) => page.getByRole("button", { name: /^Looks Good/ }).click()
 const title = (page, re) => expect(page.getByRole("heading", { level: 1 })).toHaveText(re);
 const hero = async (page) => (await storage(page, CHARS))[0];
 
+// The input is hidden behind its row, and a row can lie under the button bar: focus scrolls it clear first.
+async function pick(page, name) {
+  const one = page.getByRole("radio", { name, exact: true });
+  await one.focus();
+  await one.click({ force: true });
+}
 async function newHero(page, cls) {
   await page.goto("./");
   await page.getByRole("button", { name: "Build My Own Hero" }).click();
   await title(page, "What kind of hero do you want?");
-  if (cls) await page.getByRole("radio", { name: cls, exact: true }).check({ force: true });
+  if (cls) await pick(page, cls);
 }
 // Only Next, and a name.
 async function finish(page, name = "Test") {
@@ -46,7 +52,6 @@ const OLD = ["concept", "class", "race", "background", "abilities", "skills", "s
 const RULES = { hp: "choice", abilityMethods: ["standard", "pointbuy", "roll", "manual"], pointBuyBudget: 27, startingEquipment: "choice", startingLevel: 1, levelling: "xp", feats: true, variantHuman: true, multiclass: true, notes: "" };
 const rules = (page, r) => seed(page, { "cfpublic.rules.v1": JSON.stringify({ ...RULES, ...r }) });
 const answer = (page, q) => page.locator(".cf-answers li", { hasText: q });
-const pick = (page, name) => page.getByRole("radio", { name, exact: true }).click({ force: true });
 const stat = (page, name) => page.getByRole("textbox", { name, exact: true });
 const scores = (page) => page.locator(".cf-st input").evaluateAll((a) => a.map((x) => Number(x.value)));
 
@@ -395,3 +400,14 @@ for (const colorScheme of ["light", "dark"])
       await page.locator(".cf-op.on label").first().click();
       await check("something left to pick");
     });
+
+test("the row with the focus isn't under the button bar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await newHero(page);
+  await page.getByRole("radio", { name: "Fighter", exact: true }).focus();
+  for (let i = 0; i < 11; i++) {
+    await page.keyboard.press("ArrowDown");
+    const [row, bar] = await page.evaluate(() => [document.activeElement.closest(".cf-op").getBoundingClientRect().bottom, document.querySelector(".cf-qnav").getBoundingClientRect().top]);
+    expect(row).toBeLessThanOrEqual(bar + 1);
+  }
+});

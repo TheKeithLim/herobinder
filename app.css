@@ -7068,6 +7068,8 @@ html:root .cf-answers a { display: flex; align-items: center; gap: 11px; min-hei
 html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-items: center; } .cf-quick .cf-qnav p { flex: 1; color: #f3ead6; } .cf-quick .cf-qnav .btn { flex: none; }
 
 @media (min-width: 1000px) {
+  /* What gets the keyboard focus stays above the button bar */
+  html:has(.cf-build.wide) { scroll-padding: 80px 0 100px; }
   .app.cf-at-build > main:has(.wide) { max-width: none; padding: 30px 40px 50px; }
   .app.cf-at-build > main:has(.cf-quick) { max-width: 1000px; padding-top: 30px; }
   .cf-build .cf-binder { grid-template-columns: 360px 56px minmax(0, 1fr); width: 100%; max-width: 1320px; translate: none; margin: 0 auto; }
