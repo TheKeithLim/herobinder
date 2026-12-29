@@ -41771,6 +41771,9 @@ function CfDmgBtn({ label, expr, heal, text }) {
 }
 // Simple line icons for the views, drawn in one style so every device shows the same thing.
 const cfIconPaths = {
+  rest: "M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z",
+  up: "M12 20V6M6 11.5 12 5.500l6 6",
+  insp: "M12 3l2.6 5.600 6.100.7-4.500 4.200 1.200 6L12 16.500 6.600 19.500l1.200-6L3.300 9.300l6.100-.7z",
   find: "M10.5 4a6.5 6.5 0 100 13 6.500 6.500 0 000-13zM15.500 15.500l5 5",
   dice: "M12 2l9 5v10l-9 5-9-5V7zM12 7l5 8H7zM12 2v5M3 7l4 8M21 7l-4 8M12 22v-7",
   other: "M6 4h12v3c0 3-6 4-6 5s6 2 6 5v3H6v-3c0-3 6-4 6-5S6 10 6 7z",
@@ -42260,40 +42263,21 @@ function CfNow({ c, m, show }) {
       )
     : null;
 }
-// Inspiration, Rest and Level Up.
+// Rest, Level Up and Inspiration: right under the hero's numbers.
 function CfPlayActs({ c }) {
   const lv = !!c.classId && c.level < 20,
-    ins = !!c.play?.inspiration;
+    up = lv && cfXpReady(c),
+    ins = !!c.play?.inspiration,
+    face = (ic, t, sub) => cfH("span", { className: "in" }, l.jsx(CfIcon, { k: ic }), l.jsx("b", { children: t }), l.jsx("small", { children: sub }));
   return cfH(
     "div",
-    { className: "cf-pacts no-print" },
+    { className: "cf-pacts no-print", role: "group", "aria-label": "Rest, level up and inspiration" },
     l.jsx(CfDrop, {
-      label: "Rest",
-      title: "Take a short or long rest",
-      cls: "cf-rest",
-      btnCls: "btn",
-      align: "left",
-      children: (close) =>
-        cfItems(close, [
-          ["Short Rest: about an hour", () => cfAct("short")],
-          ["Long Rest: a night's sleep", () => cfAct("long")],
-        ]),
+      label: face("rest", "Rest", "short or long"), title: "Take a short or long rest", cls: "cf-rest", btnCls: "btn", align: "left",
+      children: (close) => cfItems(close, [["Short Rest: about an hour", () => cfAct("short")], ["Long Rest: a night's sleep", () => cfAct("long")]]),
     }),
-    lv &&
-      l.jsx("button", {
-        type: "button",
-        className: `btn cf-lvl ${cfXpReady(c) ? "ready" : ""}`,
-        onClick: () => cfAct("level"),
-        children: cfLvlText(c),
-      }),
-    l.jsx("button", {
-      type: "button",
-      className: `btn cf-insp ${ins ? "on" : ""}`,
-      "aria-pressed": ins,
-      onClick: () => cfAct("insp"),
-      title: "Inspiration: your DM gives it for good roleplay. Spend it for advantage on one roll.",
-      children: ins ? "Inspired" : "Inspiration",
-    }),
+    lv && l.jsx("button", { type: "button", className: `btn cf-lvl ${up ? "ready" : ""}`, onClick: () => cfAct("level"), children: face("up", "Level Up", up ? `ready for ${c.level + 1}` : cfXpOn(c) ? `${cfXpFmt(cfXpOf(c))} of ${cfXpFmt(cfXpAt[c.level])} XP` : `to level ${c.level + 1}`) }),
+    l.jsx("button", { type: "button", className: `btn cf-insp ${ins ? "on" : ""}`, "aria-pressed": ins, onClick: () => cfAct("insp"), children: face("insp", "Inspiration", ins ? "ready to use" : "none right now") }),
   );
 }
 // The six stats. Tap one to roll a check.
@@ -43211,11 +43195,6 @@ function CfActs({ m, c, setPlay, update, casters, onEdit, wide }) {
         l.jsx(CfEffects, { play, setPlay }),
       ),
     ),
-    cfH(
-      CfSheetCard,
-      { id: "sec-rest", cls: "cf-restcard", title: "Rest and Level Up", hint: "between fights" },
-      cfH("div", { className: "cf-pcbd" }, l.jsx(CfPlayActs, { c }), l.jsx(CfXp, { c, update })),
-    ),
     (ia().notes || In().length > 0) &&
       cfH(
         CfSheetCard,
@@ -43557,6 +43536,7 @@ function Ow({
           dying,
           l.jsx(CfNow, { c: n, m, show }),
           l.jsx(CfVit, { m, c: n }),
+          l.jsx(CfPlayActs, { c: n }),
           l.jsx(CfTableBar, { c: n }),
           cfH("div", { className: "cf-two" }, stats, saves, cfSaveNotes(m).length > 0 && l.jsx("p", { className: "cf-note2", children: cfSaveNotes(m).join(" ") })),
           skills,
@@ -43570,7 +43550,7 @@ function Ow({
     "cf-long",
     cfH("div", { className: "cf-lead" }, ident),
     hp,
-    cfH("div", { className: "cf-lead2" }, dying, l.jsx(CfVit, { m, c: n }), l.jsx(CfNow, { c: n, m, show })),
+    cfH("div", { className: "cf-lead2" }, dying, l.jsx(CfVit, { m, c: n }), l.jsx(CfPlayActs, { c: n }), l.jsx(CfNow, { c: n, m, show })),
     cfH(
       "div",
       { className: "cf-body" },

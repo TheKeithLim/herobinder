@@ -6974,3 +6974,10 @@ html:root .cf-quick .cf-qname { font-size: 24px; } .cf-quick .cf-qnav { align-it
 /* The search box ends before the links at the top right, also with a long profile name. */
 @media (min-width: 1000px) and (max-width: 1560px) { .cf-wide .cf-find { left: 237px; width: min(400px, calc(100% - 830px)); transform: none; } }
 @media (min-width: 1000px) and (max-width: 1180px) { .cf-wide .cf-find { left: 229px; width: min(400px, calc(100% - 710px)); } }
+
+html:root .cf-pacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } .cf-pacts .cf-rest { display: block; }
+html:root .cf-pacts .btn { width: 100%; min-height: 62px; padding: 6px 4px 7px; } .cf-pacts .in { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 1px 6px; }
+.cf-pacts .in svg { font-size: 19px; color: #7a5316; } .cf-pacts .in b { font: 700 1.0625rem/1.2 var(--sans); } .cf-pacts .in small { grid-column: 1 / -1; font: 500 0.94rem/1.2 var(--sans); color: var(--muted); }
+.cf-pacts .on .in :is(svg, small) { color: #2a1903; } .cf-pacts .ready .in :is(svg, small) { color: #d9efe6; }
+.cf-long .cf-pacts { margin: 8px 0 6px; gap: 8px; } .cf-long .cf-pacts .btn { text-shadow: none; } @media (max-width: 345px) { .cf-pacts .in svg { display: none; } .cf-pacts .in { grid-template-columns: auto; } }
+html:root .cf-pacts .btn.btn.btn { margin: 0; height: 62px; }
