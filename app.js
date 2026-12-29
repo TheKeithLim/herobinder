@@ -23458,13 +23458,13 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
             className: "btn",
             disabled: !Zl(n),
             onClick: () => lc("homebrew.json", { homebrew: n }),
-            children: "⤓ Export homebrew file",
+            children: "⤓ Export Homebrew File",
           }),
           l.jsx("button", {
             type: "button",
             className: "btn",
             onClick: () => y.current?.click(),
-            children: "⤒ Import homebrew file",
+            children: "⤒ Import Homebrew File",
           }),
           l.jsx("input", {
             ref: y,
@@ -23529,7 +23529,7 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
                     type: "button",
                     className: "btn primary",
                     onClick: () => x(h),
-                    children: ["Save ", Pi[c][1]],
+                    children: ["Save ", cfTitle(Pi[c][1])],
                   }),
                 ],
               }),
@@ -23541,7 +23541,7 @@ function E0({ homebrew: n, setHomebrew: o, onBack: u }) {
                 type: "button",
                 className: "btn primary",
                 onClick: () => m(Xy[c]()),
-                children: ["+ New ", Pi[c][1]],
+                children: ["+ New ", cfTitle(Pi[c][1])],
               }),
               N.length === 0
                 ? l.jsxs("p", {
@@ -23730,7 +23730,7 @@ function xy({ value: n, set: o, withLevel: u }) {
         className: "btn small ghost",
         onClick: () =>
           o([...n, { name: "", summary: "", ...(u ? { level: 3 } : {}) }]),
-        children: ["+ Add ", u ? "feature" : "trait"],
+        children: ["+ Add ", u ? "Feature" : "Trait"],
       }),
     ],
   });
@@ -24006,7 +24006,7 @@ function O0({ kind: n, entry: o, onChange: u }) {
                         { level: m.subclassLevel, names: [] },
                       ],
                     }),
-                  children: "+ Add spell row",
+                  children: "+ Add Spell Row",
                 }),
                 b.length > 0 &&
                   l.jsxs("p", {
@@ -26233,13 +26233,13 @@ function W0({ rules: n, setRules: o, onBack: u }) {
             type: "button",
             className: "btn",
             onClick: () => lc("table-rules.json", { houseRules: n }),
-            children: "⤓ Export rules file",
+            children: "⤓ Export Rules File",
           }),
           l.jsx("button", {
             type: "button",
             className: "btn",
             onClick: () => h.current?.click(),
-            children: "⤒ Import rules file",
+            children: "⤒ Import Rules File",
           }),
           l.jsx("input", {
             ref: h,
@@ -26258,7 +26258,7 @@ function W0({ rules: n, setRules: o, onBack: u }) {
               (o({ ...Gn, notes: n.notes }),
                 d("Back to the official rules (your notes were kept)."));
             },
-            children: "Reset to official",
+            children: "Reset to Official",
           }),
           c &&
             l.jsx("span", { className: "notice", role: "status", children: c }),
@@ -30802,7 +30802,7 @@ function Hj({ c: n, d: o, update: u, guided: c }) {
             l.jsxs("label", {
               className: "field small inline",
               children: [
-                l.jsx("span", { children: "Add a class" }),
+                l.jsx("span", { children: "Add a Class" }),
                 l.jsx("select", {
                   value: N,
                   onChange: (j) => m(j.target.value),
@@ -30823,12 +30823,14 @@ function Hj({ c: n, d: o, update: u, guided: c }) {
               type: "button",
               className: "btn small",
               onClick: () => u(ym(n, N)),
-              children: ["+ Add 1 level of ", Dt[N]?.name],
+              children: ["Add 1 Level of ", Dt[N]?.name],
             }),
             l.jsxs("p", {
-              className: `small ${x.ok ? "muted" : "warn-text"}`,
+              className: `small ${x.ok || Je.some((k) => n.base[k] === null) ? "muted" : "warn-text"}`,
               children: [
-                x.ok
+                Je.some((k) => n.base[k] === null)
+                  ? `Needs ${sc(N)}. You set your stats in question 4.`
+                  : x.ok
                   ? "You meet the ability requirements."
                   : `Requirements not met: ${x.missing.join("; ")}. Only add it if your DM allows.`,
                 " ",
@@ -31768,6 +31770,11 @@ function cfSuggestBase(c, order = Dt[c.classId]?.suggestedOrder ?? Je, budget = 
   order.forEach((k) => raise(k, 15));
   return base;
 }
+// The same picks, in whatever order they were made.
+const cfSame = (a, b) => {
+  const f = (x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.keys(x).sort().map((k) => [k, f(x[k])]) : x);
+  return JSON.stringify(f(a)) === JSON.stringify(f(b));
+};
 const cfPointsOk = (r = ia()) => r.abilityMethods.includes("pointbuy") && r.pointBuyBudget >= 27;
 // The pick in each "any … weapon" of a gear option: what was picked, else a common one.
 const cfGearPicks = (grants, have = []) => {
@@ -31905,9 +31912,10 @@ function cfSuggest(c, asked, was) {
   if (has("equipment") && cls && newCls) {
     r.startingEquipment !== "choice" && set({ equipmentMode: r.startingEquipment });
     if (c.equipmentMode === "package") set({ equipment: cfSuggestGear(c, cls) });
-    else if (!was && c.startingGold === null) {
+    // Shopping of the Player's own stays; what was suggested for the old class goes.
+    else if (was ? was.classId && JSON.stringify(was.purchases) === JSON.stringify(cfSuggestShop(was, Dt[was.classId], was.startingGold ?? 0)) : c.startingGold === null) {
       const g = cfRollGold(cls);
-      set({ startingGold: g, purchases: Object.keys(c.purchases).length ? c.purchases : cfSuggestShop(c, cls, g) });
+      set({ startingGold: g, purchases: cfSuggestShop(c, cls, g) });
     }
   }
   return c;
@@ -32027,7 +32035,7 @@ function CfSel({ label, value, opts, onPick, empty = "Choose one" }) {
     label && l.jsx("span", { children: label }),
     cfH(
       "select",
-      { value: value ?? "", "aria-label": label ? void 0 : empty, onChange: (e) => onPick(e.target.value) },
+      { value: value ?? "", "aria-label": label || empty, onChange: (e) => onPick(e.target.value) },
       !value && l.jsx("option", { value: "", children: empty }),
       opts.map(([v, t, off]) => l.jsx("option", { value: v, disabled: off, children: t }, v)),
     ),
@@ -32043,8 +32051,11 @@ function CfFoldRow({ title, sub, right, open = !1, children, id }) {
     on && l.jsx("div", { className: "bd", children }),
   );
 }
-const CF_CHOICE = { "human-language": "One Extra Language", "half-elf-language": "One Extra Language", "high-elf-language": "One Extra Language", "soldier-gaming": "Your Favorite Game", "criminal-gaming": "Your Favorite Game", "noble-gaming": "Your Favorite Game" },
-  cfChoiceName = (ch) => CF_CHOICE[ch.spec.id] ?? cfTitle(ch.spec.label.replace(/ \(\d+\)$/, "").replace(/ \(multiclass\)/, "")),
+const CF_CHOICE = { "half-elf-skills": "Two Extra Skills", "variant-human-skill": "One Extra Skill", "human-language": "One Extra Language", "half-elf-language": "One Extra Language", "high-elf-language": "One Extra Language", "soldier-gaming": "Your Favorite Game", "criminal-gaming": "Your Favorite Game", "noble-gaming": "Your Favorite Game" },
+  cfChoiceName = (ch) =>
+    CF_CHOICE[ch.spec.id] ??
+    (ch.spec.effect === "ability" ? `+1 to ${["", "One Stat", "Two Stats"][ch.spec.choose] ?? "Your Stats"}` : null) ??
+    cfTitle(ch.spec.label.replace(/ \(\d+\)$/, "").replace(/ \(multiclass\)/, "")),
   cfIsSkill = (ch) => ["skill", "expertise", "skillAndExpertise", "skillOrTool"].includes(ch.spec.effect);
 /** One choice from a list: menus for bare names, a grid for skills, rows for the rest. */
 function CfPicks({ ch, c, m, update, goto, title = !0 }) {
@@ -32079,7 +32090,7 @@ function CfPicks({ ch, c, m, update, goto, title = !0 }) {
     const pool = spec.source.from ?? Ft,
       // Skills the hero has from somewhere else stay in sight, with where they come from.
       rest = spec.effect === "expertise" ? [] : pool.filter((k) => m.skills[k].from.length && !ch.options.some((o) => o.id === k)),
-      all = [...ch.options.map((o) => [o.id, o.name]), ...rest.map((k) => [k, Ie[k].name, m.skills[k].from[0].replace(/ background$/, "")])].sort((a, b) => a[1].localeCompare(b[1]));
+      all = [...ch.options.map((o) => [o.id, o.name]), ...rest.map((k) => [k, Ie[k].name, m.skills[k].from[0].replace(/ background$|( class)? \(your pick\)$/, "")])].sort((a, b) => a[1].localeCompare(b[1]));
     body = l.jsx(CfBox, {
       cls: "two",
       children: all.map(([id, t, src]) => l.jsx(CfOpt, { many: n > 1 || src, group, name: t, on: src || got.includes(id), off: src || (full && !got.includes(id)), text: src && `from ${src}`, pick: () => flip(id) }, id)),
@@ -32152,7 +32163,7 @@ function CfHigher({ c, m, update, change, quick }) {
         className: "hp-rolls",
         children: Array.from({ length: own - 1 }, (_, i) => l.jsx(CfHitDie, { label: `Level ${i + 2} (d${die})`, die, value: c.hpRolls[i], set: (v) => setRoll(i, v) }, i)),
       }),
-    l.jsx(Hj, { c, d: m, update, change, guided: !quick }),
+    l.jsx(Hj, { c, d: m, update: change, guided: !quick }),
   );
 }
 // A hit die: type a real roll, or let the app roll.
@@ -32197,7 +32208,7 @@ function CfQClass(p) {
         tag: x.id === "fighter" ? "Suggested" : cfHbTag(x),
         read: { text: k?.[2] ?? x.summary, kind: "class", a: x },
         off: c.multiclass.some((y) => y.classId === x.id),
-        pick: () => ask(`Change to ${x.name}?`, kj(c, x.id)),
+        pick: () => ask(`Change to ${x.name}?`, kj(c, x.id), kj(c, c.classId)),
       };
     },
     first = (x) => CF_FIRST.includes(x.id);
@@ -32244,7 +32255,7 @@ function CfQRace(p) {
           sub: CF_RACE[x.id]?.[1] ?? lm(x.abilityBonuses),
           tag: x.id === "human" ? "Suggested" : cfHbTag(x),
           read: { text: x.summary, kind: "race", a: x },
-          pick: () => ask(`Change to ${x.name}?`, Sj(c, x.id)),
+          pick: () => ask(`Change to ${x.name}?`, Sj(c, x.id), Sj(c, c.raceId)),
         })),
       },
     ],
@@ -32928,17 +32939,21 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
     update = (p) => (quick && reached && keep(null), save(p)),
     change = (patch) => {
       const now = quick ? null : reached,
-        qs = now ?? CF_Q;
+        qs = now ?? CF_Q,
+        was = (h) => [h.classId, h.level, h.subclassId, h.raceId, h.subraceId, h.backgroundId, h.multiclass.map((x) => [x.classId, x.level, x.subclassId])];
+      patch = typeof patch === "function" ? patch(c) : patch;
       let h = { ...c, ...patch };
-      (now || ["classId", "raceId", "subraceId", "backgroundId"].some((k) => k in patch)) && (h = cfSuggest(h, qs, c));
+      !quick && (now || ["classId", "raceId", "subraceId", "backgroundId"].some((k) => k in patch)) && (h = cfSuggest(h, qs, c));
       // A new class, level or subclass can bring more to pick.
-      now && !("base" in patch) && (h = cfSuggest(h, qs.filter((q) => q !== "abilities")));
+      now && !cfSame(was(h), was(c)) && (h = cfSuggest(h, qs.filter((q) => q !== "abilities")));
       update(diff(h));
     },
-    ask = (title, p) => {
+    // `again`: how to empty the present answer. A new hero whose picks are all still ours has nothing to lose.
+    ask = (title, p, again) => {
       const lost = [...p.lost];
-      "classId" in p.patch && c.classId && lost.length && Je.every((k) => c.base[k] === cfSuggestBase(c)[k]) && lost.push("Stats, placed to suit the new class");
-      lost.length ? setPlan({ title, lost, patch: p.patch }) : change(p.patch);
+      !quick && "classId" in p.patch && c.classId && lost.length && Je.every((k) => c.base[k] === cfSuggestBase(c)[k]) && lost.push("Stats, placed to suit the new class");
+      const ours = reached && !quick && again && cfSuggest({ ...c, ...again.patch }, reached, { ...c, classId: null, raceId: null });
+      lost.length && !(ours && Object.keys(again.patch).every((k) => cfSame(ours[k], c[k]))) ? setPlan({ title, lost, patch: p.patch }) : change(p.patch);
     },
     goto = (x) => {
       (setWent({ ...x, n: went.n + 1 }), setList(!1), setStep(x.step));
@@ -32976,12 +32991,13 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
       cfH(
         im,
         { title: plan.title, onClose: () => setPlan(null) },
-        l.jsx("p", { children: "These choices will be cleared, and you’ll get new suggestions:" }),
+        l.jsx("p", { children: quick ? "These choices will be cleared:" : "These choices will be cleared, and you’ll get new suggestions:" }),
         l.jsx("ul", { children: plan.lost.map((x) => l.jsx("li", { children: x }, x)) }),
         cfH("div", { className: "actions" }, l.jsx("button", { type: "button", className: "btn", onClick: () => setPlan(null), children: "Keep What I Have" }), l.jsx("button", { type: "button", className: "btn primary", autoFocus: !0, onClick: () => (setPlan(null), change(plan.patch)), children: "Change It" })),
       ),
     byHand = l.jsx(CfBox, { cls: "cf-extra", children: l.jsx(CfFoldRow, { title: "Set a Number by Hand", sub: Object.keys(c.overrides).length ? "Some numbers are set by hand" : "Armor, hit points and more", children: l.jsx(CfByHand, { c, update }) }) }),
-    name = c.name.trim() || "Your hero";
+    name = c.name.trim() || "Your hero",
+    play = l.jsx("button", { type: "button", className: "btn ok", onClick: openSheet, children: `Play ${c.name.trim() || "Your Hero"}` });
   if (quick)
     return cfH(
       "div",
@@ -32990,7 +33006,7 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
       l.jsx("h1", { children: c.name.trim() || "Build Your Hero" }),
       CF_Q.map((q) => cfH("section", { key: q, id: `step-${q}`, "aria-label": CF_QNAME[q] }, l.jsx("h2", { className: "cf-qname", children: CF_QNAME[q] }), Z.createElement(CF_PAGE[q], p), l.jsx(CfLeft, { issues: here(q) }))),
       byHand,
-      cfH("div", { className: "cf-qnav" }, l.jsx("p", { role: "status", children: errors.length ? `${errors.length} thing${errors.length > 1 ? "s" : ""} left to pick.` : "Everything is filled in." }), l.jsx("button", { type: "button", className: "btn ok", onClick: openSheet, children: `Play ${name}` })),
+      cfH("div", { className: "cf-qnav" }, l.jsx("p", { role: "status", children: errors.length ? `${errors.length} thing${errors.length > 1 ? "s" : ""} left to pick.` : "Everything is filled in." }), play),
     );
   const done = page === "review",
     [title, say] = done ? [] : CF_ASK[page],
@@ -33022,13 +33038,14 @@ function nw({ c, update: save, mode, step, setStep, openSheet }) {
         cfH("div", { className: "cf-newpicks", role: "status" }, l.jsx("strong", { children: "New Picks Waiting" }), l.jsx("ul", { children: fresh.map((x, i) => l.jsx("li", { children: x.message }, i)) }), l.jsx("button", { type: "button", className: "btn small", onClick: () => goto(fresh[0]), children: `Go to ${CF_QNAME[cfQuestion(fresh[0].step, fresh[0].target)]}` })),
       done
         ? cfH(Z.Fragment, null, l.jsx(CfLeft, { issues: [...errors, ...notes], goto }), !wide && l.jsx(CfPic, { c, cls: "big" }), !wide && l.jsx(CfThree, { m }), answers("review"), byHand)
-        : cfH(Z.Fragment, null, Z.createElement(CF_PAGE[page], { ...p, key: `${page}${want.n}` }), l.jsx(CfLeft, { issues: here(page) })),
+        : // A question reached for the first time gets its suggestions right after this render, before it's painted.
+          (!reached || reached.includes(page)) && cfH(Z.Fragment, null, Z.createElement(CF_PAGE[page], { ...p, key: `${page}${want.n}` }), l.jsx(CfLeft, { issues: here(page) })),
       cfH(
         "div",
         { className: "cf-qnav" },
         (done || at > 0) && l.jsx("button", { type: "button", className: "btn", onClick: () => goto({ step: done ? "details" : CF_Q[at - 1] }), children: "Back" }),
         done
-          ? l.jsx("button", { type: "button", className: "btn ok", onClick: openSheet, children: `Play ${name}` })
+          ? play
           : l.jsx("button", { type: "button", className: "btn primary", onClick: next, children: page === "details" ? "Finish" : reached ? "Looks Good, Next" : "Looks Good" }),
       ),
     );
@@ -39448,7 +39465,7 @@ function CfProfilesPage({ onBack }) {
                     className: "btn primary",
                     disabled: v.busy,
                     onClick: () => cfCloud.sync(),
-                    children: "Sync now",
+                    children: "Sync Now",
                   }),
                   l.jsx("button", {
                     type: "button",
@@ -39458,7 +39475,7 @@ function CfProfilesPage({ onBack }) {
                       window.confirm(
                         `Stop using ${mine.name} on this device? Its heroes stay on this device, but changes won't sync any more. The profile keeps its copies online.`,
                       ) && act(() => cfCloud.leave()),
-                    children: "Stop using it here",
+                    children: "Stop Using It Here",
                   }),
                   l.jsx("button", {
                     type: "button",
@@ -39568,7 +39585,7 @@ function CfProfilesPage({ onBack }) {
                                       (hs) => setOpen((o) => ({ ...o, [p.id]: hs })),
                                       (e) => (setMsg(e.message), setOpen((o) => ({ ...o, [p.id]: null }))),
                                     )),
-                              children: open[p.id] ? "Hide heroes" : "View heroes",
+                              children: open[p.id] ? "Hide Heroes" : "View Heroes",
                             }),
                           p.id !== mine?.id &&
                             l.jsx("button", {
@@ -39576,7 +39593,7 @@ function CfProfilesPage({ onBack }) {
                               className: "btn small",
                               disabled: work,
                               onClick: () => use(p),
-                              children: "Use this profile",
+                              children: "Use This Profile",
                             }),
                         ],
                       }),
@@ -39635,7 +39652,7 @@ function CfProfilesPage({ onBack }) {
               l.jsx("input", { value: nm, onChange: (e) => setNm(e.target.value), maxLength: 40, placeholder: "Your name" }),
             ],
           }),
-          l.jsx("button", { type: "submit", className: "btn primary", disabled: work || !nm.trim(), children: "Make profile" }),
+          l.jsx("button", { type: "submit", className: "btn primary", disabled: work || !nm.trim(), children: "Make Profile" }),
           l.jsx("p", {
             className: "muted small",
             children: "Your profile's name and your heroes' names can be found by name by anyone who uses the site, so friends can invite your heroes to a party and DMs to their table.",
@@ -39660,7 +39677,7 @@ function CfProfilesPage({ onBack }) {
                             type: "button",
                             className: "btn small",
                             onClick: () => cfHistOpen(d.id, d.name),
-                            children: "History & restore",
+                            children: "History & Restore",
                           }),
                         ],
                       },
@@ -39721,7 +39738,7 @@ function CfViewHero({ pid, hid, onBack }) {
       className: "empty",
       children: [
         l.jsx("p", { children: msg || "Loading…" }),
-        l.jsx("button", { className: "btn", onClick: onBack, children: "Back to profiles" }),
+        l.jsx("button", { className: "btn", onClick: onBack, children: "Back to Profiles" }),
       ],
     });
   return l.jsxs(l.Fragment, {
