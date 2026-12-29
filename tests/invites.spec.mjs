@@ -47,14 +47,14 @@ async function heroOn(browser, base, heroName, opts = PC) {
   const page = await device(browser, opts);
   await useProfile(page, pr);
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
   await page.getByLabel(/Character name/).fill(heroName);
   await poll(() => heroesOf(pr).map((h) => h.name)).toEqual([heroName]);
   await page.goto(`./#/sheet/${id}`);
-  await view(page, opts.isMobile ? "Features" : "Story"); // the phone's name for it
+  await view(page, opts.isMobile ? "About" : "About"); // the phone's name for it
   return { page, id: profileId(pr), name: pr, h: id, panel: page.locator("#sec-party"), msgs: page.getByRole("region", { name: "Party messages" }) };
 }
 
@@ -296,7 +296,7 @@ test("before the database is updated the app still adds heroes the old way", asy
   });
   const b = await prof("ob", "Bors");
   await a.page.reload();
-  await view(a.page, "Story");
+  await view(a.page, "About");
   await expect(a.panel.getByRole("heading", { name: `Party: ${p.name}` })).toBeVisible();
   await a.panel.getByLabel("Add a hero").selectOption(b.h);
   await a.panel.getByRole("button", { name: "Add", exact: true }).click();

@@ -27,9 +27,9 @@ test("srd.json holds the SRD text the app looks up", () => {
 test("sheet features expand to the full SRD text, with the CC-BY credit", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Life Cleric");
+  const id = await startHero(page, "The Cleric");
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
+  await view(page, "About");
   const li = page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: /^Disciple of Life$/ }) });
   const det = li.locator("details.cf-srd");
   await expect(det).toBeVisible();
@@ -48,9 +48,9 @@ test("sheet features expand to the full SRD text, with the CC-BY credit", async 
 
 test("the chosen fighting style comes with its own text", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
+  await view(page, "About");
   // the chosen fighting style's text is included with Fighting Style
   const fs = page.locator("#sec-features ul.features > li", { has: page.locator("strong", { hasText: /^Fighting Style$/ }) });
   await fs.locator("summary").click();
@@ -59,9 +59,9 @@ test("the chosen fighting style comes with its own text", async ({ page }) => {
 
 test("a spell row's ▾ opens the full text below it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Life Cleric");
+  const id = await startHero(page, "The Cleric");
   await go(page, `#/sheet/${id}`);
-  await view(page, "Spells");
+  await view(page, "Actions");
   const row = page.locator("#sec-spells .spell-row", { hasText: /^Bless/ });
   await expect(row.locator(".spell-name .spell-link")).toBeHidden();
   const tog = row.getByRole("button", { name: "Show full rules text of Bless" });
@@ -79,7 +79,7 @@ test("a spell row's ▾ opens the full text below it", async ({ page }) => {
 test("the ¶ has left the builder; on the play sheet it still opens the dialog", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/spells`);
   await expect(page.getByRole("button", { name: "Full description of Fire Bolt" }).first()).toBeVisible();
   await expect(page.locator(".spell-link")).toHaveCount(0);
@@ -96,7 +96,7 @@ test("the ¶ has left the builder; on the play sheet it still opens the dialog",
 });
 
 test("the old wikidot links are gone", async ({ page }) => {
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/build/${id}/spells`);
   await expect(page.locator('a[href*="wikidot"]')).toHaveCount(0);
   expect(readFileSync(new URL("../app.js", import.meta.url), "utf8")).not.toContain("wikidot");
@@ -105,7 +105,7 @@ test("the old wikidot links are gone", async ({ page }) => {
 test("rules-term tooltips add the SRD text under the app's own line", async ({ page }) => {
   const errors = trackErrors(page);
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
   await page.locator(".term-btn:visible", { hasText: /^Initiative/ }).first().focus();
   const tip = page.locator(".val:focus-within > .tip").first();
@@ -120,9 +120,9 @@ test("rules-term tooltips add the SRD text under the app's own line", async ({ p
 
 test("weapon property tooltips quote the SRD", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("tab", { name: "Gear" }).click();
+  await page.locator(".cf-vbar").getByRole("button", { name: "Gear" }).click();
   await page.locator(".term-btn:visible", { hasText: /^versatile/ }).first().focus();
   const tip = page.locator(".val:focus-within > .tip").first();
   await expect(tip.locator(".tip-srd")).toContainText("This weapon can be used with one or two hands");

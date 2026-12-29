@@ -23,14 +23,14 @@ async function heroOn(browser, base, heroName) {
   const page = await device(browser, { viewport: { width: 1280, height: 900 } });
   await useProfile(page, prof);
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${id}/details`);
   await page.getByLabel(/Character name/).fill(heroName);
   await poll(() => heroesOf(prof).map((h) => h.name)).toEqual([heroName]);
   await page.goto(`./#/sheet/${id}`);
-  await view(page, "Story");
+  await view(page, "About");
   return { page, prof, id, panel: page.locator("#sec-party") };
 }
 
@@ -114,8 +114,8 @@ test("the party stays on screen offline, from the copy saved on this device", as
   // The party is saved with the sync state, so a reload offline still has it.
   expect(await a.page.evaluate((id) => JSON.parse(localStorage.getItem("cfp.cloud.v2")).party[id].p.name, a.id)).toBe(pname);
   await offline(a.page, true);
-  await view(a.page, "Turn");
-  await view(a.page, "Story");
+  await view(a.page, "Actions");
+  await view(a.page, "About");
   await expect(a.panel.getByRole("heading", { name: `Party: ${pname}` })).toBeVisible();
   await expect(a.panel.getByRole("list", { name: "Party log" })).toContainText("Odo started the party");
   await a.panel.getByRole("button", { name: "Refresh" }).click();
@@ -126,11 +126,11 @@ test("the party stays on screen offline, from the copy saved on this device", as
 test("without a profile the panel says how to start; only the creator invites or removes, only a hero's own profile leaves", async ({ browser }) => {
   const page = await device(browser, { viewport: { width: 1280, height: 900 } });
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
   const id = (await storage(page, CHARS))[0].id;
   await page.goto(`./#/sheet/${id}`);
-  await view(page, "Story");
+  await view(page, "About");
   await expect(page.locator("#sec-party")).toContainText("Pick a profile");
 
   const ana = uniq("pq"),

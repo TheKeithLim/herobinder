@@ -80,7 +80,7 @@ test("in the builder XP follows the level until it's set by hand", async ({ page
 test("a hero from before this feature is milestone, unchanged, until switched", async ({ page }) => {
   await startHero(page);
   await patch(page, { levelling: null, level: 5 });
-  await expect(lvl(page)).toHaveText("⬆ Level up");
+  await expect(lvl(page)).toHaveText("Level Up");
   await expect(bar(page)).toHaveCount(0);
   // Nothing is added to the saved hero, so it isn't uploaded again.
   const c = await hero(page);
@@ -98,10 +98,10 @@ test("add XP, correct it, undo it; the level is ready exactly at the threshold",
   await expect(bar(page)).toContainText("300 to level 2");
   await add(page, 299, "goblin ambush");
   await expect(bar(page)).toContainText("1 to level 2");
-  await expect(lvl(page)).toHaveText("⬆ Level up");
+  await expect(lvl(page)).toHaveText("Level Up");
   await add(page, 1);
   await expect(bar(page)).toContainText("Ready for level 2");
-  await expect(lvl(page)).toHaveText("⬆ Ready for level 2");
+  await expect(lvl(page)).toHaveText("Ready for level 2");
   expect((await hero(page)).level).toBe(1); // never levels by itself
   await expect(bar(page).getByRole("listitem").nth(1)).toContainText("goblin ambush");
   await bar(page).getByRole("button", { name: /^Undo/ }).click();
@@ -130,7 +130,7 @@ test("only the last 20 entries are kept", async ({ page }) => {
 });
 
 test("an award worth several levels stays ready until caught up; undoing a level keeps XP", async ({ page }) => {
-  await startHero(page, "Champion Fighter");
+  await startHero(page, "The Fighter");
   await patch(page, { xp: 900 });
   const dlg = page.getByRole("dialog");
   await lvl(page).click();
@@ -142,17 +142,17 @@ test("an award worth several levels stays ready until caught up; undoing a level
   await lvl(page).click();
   await dlg.getByRole("button", { name: /^Level up:/ }).click();
   await dlg.getByRole("button", { name: /^(Done|Later)$/ }).click();
-  await expect(lvl(page)).toHaveText("⬆ Ready for level 3");
+  await expect(lvl(page)).toHaveText("Ready for level 3");
   await lvl(page).click();
   await dlg.getByRole("button", { name: /^Level up:/ }).click();
   await dlg.getByRole("button", { name: /^(Done|Later)$/ }).click();
   expect(await hero(page)).toMatchObject({ level: 3, xp: 900 });
-  await expect(lvl(page)).toHaveText("⬆ Level up");
+  await expect(lvl(page)).toHaveText("Level Up");
   await expect(bar(page)).toContainText("1,800 to level 4");
 });
 
 test("levelling early is allowed, says how much is missing, and adds no XP", async ({ page }) => {
-  await startHero(page, "Champion Fighter");
+  await startHero(page, "The Fighter");
   await patch(page, {});
   await lvl(page).click();
   const dlg = page.getByRole("dialog");
@@ -164,7 +164,7 @@ test("levelling early is allowed, says how much is missing, and adds no XP", asy
 });
 
 test("multiclass uses the total level; level 20 has nothing left to reach", async ({ page }) => {
-  await startHero(page, "Champion Fighter");
+  await startHero(page, "The Fighter");
   await patch(page, { level: 5, xp: 13999, multiclass: [{ classId: "rogue", subclassId: null, level: 2, hpRolls: [] }] });
   await expect(bar(page)).toContainText("1 to level 6");
   await patch(page, { level: 20, xp: 355000, multiclass: [] });
@@ -218,7 +218,7 @@ test("the printed sheet fills in the XP box", async ({ page }) => {
 test("export and import keep XP; bad values in a file are dropped", async ({ page }) => {
   await startHero(page);
   await patch(page, { name: "Vex", xp: 1234, xpLog: [{ at: 5, n: 1234, note: "a dragon" }] });
-  await page.getByRole("button", { name: "More sheet actions" }).first().click();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
   const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("menuitem", { name: /Export JSON/ }).click()]);
   const text = readFileSync(await dl.path(), "utf8");
   await seed(page, {});

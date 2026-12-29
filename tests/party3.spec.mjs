@@ -72,9 +72,9 @@ const settle = async (...xs) => {
 };
 
 test("Bless on one ally, then on three heroes: each gets it once (two devices for one), the caster sees what they keep up", async ({ browser }) => {
-  const a = await heroOn(browser, "b-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "b-b", "Champion Fighter", "Bors");
-  const d = await heroOn(browser, "b-d", "Champion Fighter", "Ash");
+  const a = await heroOn(browser, "b-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "b-b", "The Fighter", "Bors");
+  const d = await heroOn(browser, "b-d", "The Fighter", "Ash");
   await party(a, b, d);
   const b2 = await sameProfile(browser, b);
   await b2.page.waitForTimeout(1200);
@@ -119,14 +119,14 @@ test("Bless on one ally, then on three heroes: each gets it once (two devices fo
   await expect(ash).toContainText("Bless");
   await expect(b.page.getByRole("button", { name: /^Mira, / })).toContainText("✦ Bless");
   // The party log reads well.
-  await view(b.page, "Story");
+  await view(b.page, "About");
   await expect(b.page.getByRole("list", { name: "Party log" })).toContainText("Mira put Bless on Ash.");
 });
 
 test("Undo takes a 3-hero cast off everyone; ending it from either side reaches the other", async ({ browser }) => {
-  const a = await heroOn(browser, "bu-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "bu-b", "Champion Fighter", "Bors");
-  const d = await heroOn(browser, "bu-d", "Champion Fighter", "Ash");
+  const a = await heroOn(browser, "bu-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "bu-b", "The Fighter", "Bors");
+  const d = await heroOn(browser, "bu-d", "The Fighter", "Ash");
   await party(a, b, d);
   await a.page.reload();
   await cmd(a.page, "/buff bors bless ash me");
@@ -141,7 +141,7 @@ test("Undo takes a 3-hero cast off everyone; ending it from either side reaches 
   expect(buffs(b.id)).toEqual([{ kind: "buff", status: "undone" }]);
 
   // Cast again (with the ally card's Buff… form), then Bors taps it off: Mira's list loses him.
-  await view(a.page, "Turn");
+  await view(a.page, "Actions");
   await a.page.getByRole("button", { name: /^Bors, / }).click();
   await a.page.getByRole("button", { name: "Buff…" }).click();
   await a.page.getByLabel("Buff for Bors").selectOption({ label: "Bless (1st)" });
@@ -159,16 +159,16 @@ test("Undo takes a 3-hero cast off everyone; ending it from either side reaches 
 });
 
 test("dropping concentration ends the buff on every target, including one that was offline", async ({ browser }) => {
-  const a = await heroOn(browser, "bc-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "bc-b", "Champion Fighter", "Bors");
-  const d = await heroOn(browser, "bc-d", "Champion Fighter", "Ash");
+  const a = await heroOn(browser, "bc-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "bc-b", "The Fighter", "Bors");
+  const d = await heroOn(browser, "bc-d", "The Fighter", "Ash");
   await party(a, b, d);
   await a.page.reload();
   await cmd(a.page, "/buff bors bless ash");
   for (const x of [b, d]) await poll(async () => (await wake(x.page), fx(x))).toEqual(["Bless"]);
   await offline(d.page, true);
   // Mira ends her concentration (Spellcasting's "End it").
-  await view(a.page, "Turn");
+  await view(a.page, "Actions");
   await a.page.keyboard.press("Escape");
   await a.page.getByRole("button", { name: "End it" }).first().click();
   await poll(async () => (await wake(b.page), fx(b))).toEqual([]);
@@ -185,8 +185,8 @@ test("dropping concentration ends the buff on every target, including one that w
 });
 
 test("rests: a short rest ends effects of an hour or less, a long rest ends the rest; a debuff on yourself; Aid raises max HP", async ({ browser }) => {
-  const a = await heroOn(browser, "br-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "br-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "br-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "br-b", "The Fighter", "Bors");
   await party(a, b);
   const max0 = dbHero(b.id).cfSum.max;
   // Bors adds Bane to himself (from a monster): a debuff chip.
@@ -213,7 +213,7 @@ test("rests: a short rest ends effects of an hour or less, a long rest ends the 
   await poll(() => dbHero(b.id).cfSum.max).toBe(max0 + 5);
   // Short rest: Bane and Bless (a minute) go; the 8-hour ones stay. Mira hears Bless ended.
   await b.page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await b.page.getByRole("menuitem", { name: /Short rest/ }).click();
+  await b.page.getByRole("menuitem", { name: /Short rest/i }).click();
   await b.page.getByRole("dialog").getByRole("button", { name: /Finish short rest/ }).click();
   await poll(() => fx(b)).toEqual(["Aid", "Potion of Giant Strength"]);
   // (Aid was sent without her device, yet it lists it too, from the server.)
@@ -221,7 +221,7 @@ test("rests: a short rest ends effects of an hour or less, a long rest ends the 
   await expect(toasts(a.page)).toContainText("Bless on Bors ended (short rest).");
   // Long rest: everything; max HP back.
   await b.page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await b.page.getByRole("menuitem", { name: /Long rest/ }).click();
+  await b.page.getByRole("menuitem", { name: /Long rest/i }).click();
   await b.page.getByRole("dialog").getByRole("button", { name: /Finish long rest/ }).click();
   await poll(() => fx(b)).toEqual([]);
   await poll(() => dbHero(b.id).cfSum.max).toBe(max0);
@@ -230,8 +230,8 @@ test("rests: a short rest ends effects of an hour or less, a long rest ends the 
 });
 
 test("the server checks buff payloads and allows at most 3 heroes per cast", async ({ browser }) => {
-  const a = await heroOn(browser, "bs-a", "Life Cleric", "Mira");
-  const b = await heroOn(browser, "bs-b", "Champion Fighter", "Bors");
+  const a = await heroOn(browser, "bs-a", "The Cleric", "Mira");
+  const b = await heroOn(browser, "bs-b", "The Fighter", "Bors");
   await party(a, b);
   const send = (kind, payload, key = "k" + Math.random().toString(36).slice(2, 12)) =>
     rpc("cf_send", { p_profile: profileId(a.prof), p_from: a.id, p_to: b.id, p_kind: kind, p_payload: payload, p_key: key });

@@ -1227,7 +1227,7 @@ async function heroOn(browser, base, heroName, opts = PC) {
     page = await device(browser, opts);
   await useProfile(page, name);
   await page.goto("./");
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await page.waitForURL(/#\/build\//);
   const h = (await storage(page, CHARS)).find((c) => !c.name).id;
   await page.goto(`./#/build/${h}/details`);
@@ -1273,7 +1273,7 @@ test("the player sees who asks and what joining allows, joins, and the map opens
   await expect(a.bar).toContainText("At table “<b>Friday</b>”");
   await expect(a.msgs).toHaveCount(0);
   // On every view, and after a reload.
-  await view(a.page, "Story");
+  await view(a.page, "About");
   await a.page.reload();
   await expect(a.bar).toContainText("At table");
   // The map's preview copy, in a new room.
@@ -1316,7 +1316,7 @@ test("one hit applies once with two devices open, as if the player typed it", as
   expect(hpOf(a.h).hp).toBe(max - 8);
   for (const x of [a.page, two]) await poll(async () => (await storage(x, CHARS)).find((c) => c.id === a.h).play.hp).toBe(max - 8);
   // In the party's log too.
-  await view(a.page, "Story");
+  await view(a.page, "About");
   await expect(a.page.getByRole("list", { name: "Party log" })).toContainText("DM: 8 damage to Bors");
   expect(partyOf(a.h)).toBe(p.id);
   // To 0 HP and beyond: the same rules as the Damage button (a failed death save).
@@ -1540,7 +1540,7 @@ test("after a long rest there's nothing left to give back", async ({ browser }) 
     y = await hit(2, "heal");
   expect(saved(a.h).hp).not.toBeNull();
   await a.page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await a.page.getByRole("menuitem", { name: /Long rest/ }).click();
+  await a.page.getByRole("menuitem", { name: /Long rest/i }).click();
   await a.page.getByRole("dialog").getByRole("button", { name: /Finish long rest/ }).click();
   await poll(() => saved(a.h).hp).toBeNull();
   await back(x);
@@ -1574,7 +1574,7 @@ test("a hit taken back while the sheet is closed is reversed when it opens, and 
   await a.page.goto(`./#/sheet/${a.h}`);
   await poll(() => seat0(a.h)).toBe(max);
   await poll(async () => seat(await t.read(), a.h).hp).toBe(max);
-  await view(a.page, "Story");
+  await view(a.page, "About");
   await expect(a.page.getByRole("list", { name: "Party log" })).toContainText("DM: 5 damage to Bors (undone)");
   // One that was still waiting: the sheet never applies it, nor says anything.
   await a.page.goto("about:blank");
@@ -1790,7 +1790,7 @@ test("the creator approves an outside hero on the sheet; a joined player starts 
   await sit(u, c);
   await sit(u, d);
   await wake(c.page);
-  await view(c.page, "Story");
+  await view(c.page, "About");
   await c.page.getByLabel("Start a party for this table").fill(pname);
   await c.page.getByRole("button", { name: "Start party" }).click();
   await expect(c.page.getByRole("list", { name: "Party members" })).toContainText("Dorn");
@@ -2323,7 +2323,7 @@ test("asked for initiative, the player rolls once, and both devices show it, the
     await expect(strip(x)).toContainText(`Initiative ${one.total}`);
     await expect(strip(x).getByRole("button")).toHaveCount(0);
   }
-  await expect(a.page.locator(".roll-tray .cf-peek")).toContainText(String(one.total)); // the usual dice roller
+  await expect(a.page.locator(".cf-peek")).toContainText(String(one.total)); // the usual dice roller
   await say("next", "r1");
   for (const x of both) await expect(strip(x)).toContainText("You're next");
   await expect(said(a.page)).toHaveText(`You're next · Initiative ${one.total}`);
@@ -2383,7 +2383,7 @@ test("when the map rolled first, the player sees that total and not their own", 
   await go.click();
   await expect(strip(a.page)).toContainText("Initiative 40");
   await expect(strip(a.page).getByRole("button")).toHaveCount(0);
-  await expect(a.page.locator(".roll-tray .cf-peek")).toHaveCount(0);
+  await expect(a.page.locator(".cf-peek")).toHaveCount(0);
   expect(initOf(a.h)).toMatchObject({ total: 40, by: "dm", die: null });
   await t.init(a.h, "set", "r1", { total: 41, force: true });
   await wake(a.page);
@@ -2496,7 +2496,7 @@ test("with the database from before this, there's no roll to answer, and Join an
   await poll(() => urls).toEqual(Array(2).fill("https://thekeithlim.github.io/dungeonbinder/#room=DRAGON-1234"));
   await expect(strip(a.page)).toHaveCount(0);
   await a.page.getByRole("button", { name: /Roll initiative/ }).click();
-  await expect(a.page.locator(".roll-tray .cf-peek")).toContainText("Initiative");
+  await expect(a.page.locator(".cf-peek")).toContainText("Initiative");
   expect([errors, called]).toEqual([[], []]);
 });
 
@@ -2537,26 +2537,26 @@ for (const [name, opts] of [
     const controls = async (what) => {
       const conds = a.page.locator(".cf-conds");
       for (const l of [conds.getByRole("button", { name: "+ Prone" }), conds.getByRole("button", { name: "Add a level of exhaustion" })]) await clear(l);
-      // Scrolled down: the strip stays in view, below the pinned HP on a phone.
+      // Scrolled down: the strip stays in view, pinned with the HP on a phone.
       await expect(s).toBeInViewport({ ratio: 0.99 });
       if (phone) {
-        const v = await a.page.locator(".cf-vitals").boundingBox(),
+        const v = await a.page.locator(".cf-pin").boundingBox(),
           i = await s.boundingBox();
         expect(i.y).toBeGreaterThanOrEqual(0);
-        expect(i.y + i.height).toBeLessThanOrEqual(v.y + 1);
+        expect(i.y + i.height).toBeLessThanOrEqual(v.y + v.height); // pinned together with the hit points
         expect(i.height).toBeLessThanOrEqual(130);
       }
       process.env.CF_SHOTS && (await a.page.screenshot({ path: `${process.env.CF_SHOTS}/${what}-${opts.viewport.width}.png` }));
       await a.page.evaluate(() => scrollTo(0, 0));
-      for (const n of ["Damage", "Heal"]) await clear(a.page.getByRole("button", { name: n, exact: true }).locator("visible=true").first());
+      for (const n of ["Hurt", "Heal"]) await clear(a.page.getByRole("button", { name: n, exact: true }).locator("visible=true").first());
       await a.page.evaluate(() => scrollTo(0, 0));
     };
     await t.init(a.h, "ask", "r1");
     await wake(a.page);
     await expect(s.getByRole("button")).toHaveCount(3);
-    // Seen at once, without scrolling: not behind the dice bar.
+    // Seen at once, without scrolling: not behind the bar at the bottom.
     const box = await s.boundingBox();
-    expect(box.y + box.height).toBeLessThanOrEqual((await a.page.locator(".roll-tray").boundingBox()).y);
+    expect(box.y + box.height).toBeLessThanOrEqual(phone ? (await a.page.locator(".cf-dock").boundingBox()).y : opts.viewport.height);
     await check("init-ask");
     await controls("init-ask-down");
     const go = s.getByRole("button", { name: "Roll initiative (+2)" });

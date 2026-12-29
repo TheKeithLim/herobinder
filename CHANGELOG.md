@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.37 — 2026-12-29
+
+### A new look
+- Herobinder now matches the Guildbinder page: an oak table, a leather header, paper, brass and wax. Light and dark both have it. The printed sheet is unchanged.
+- The home page asks "Who will you play tonight?" and offers four ready-made heroes, with how hard each is to play.
+
+### A simpler play sheet
+- On a computer the sheet is an open binder. Hit points, stats, saving throws and all 18 skills stay on the left; Actions, Gear and About turn on the right.
+- On a phone it's one long page. Hit points stay at the top, and the bar at the bottom jumps to Actions, Skills / Saves, Gear or About.
+- Actions goes in the order of a turn: Move, Action, Bonus Action, Reaction. Attack, Cast a Spell, Use a Feature and Something Else fold open, and stay the way you left them.
+- Search finds anything on the sheet, also by plain words: "sneak" finds Stealth and Hide.
+- Hurt and Heal replace the row of hit point buttons. Temporary hit points and the maximum are under Heal.
+- The dice stay out of the way. A roll shows its result for a few seconds; tap it, or Dice, to open them.
+- One Menu holds editing, printing, saving a copy, table rules, homebrew, profiles and the theme.
+
 ## v1.36 — 2026-12-29
 
 - Clean-up: old screens, helpers and style rules that nothing used any more are gone (about 41 KB less to download). Nothing looks or works differently.

@@ -42,15 +42,15 @@ test("when there's no room for a backup, saving pauses instead of overwriting", 
     };
   });
   await seed(page, { [CHARS]: '[{"broken' });
-  await page.locator(".cf-starter", { hasText: "Champion Fighter" }).click();
+  await page.locator(".cf-starter", { hasText: "The Fighter" }).click();
   await expect(page.locator(".save-error")).toContainText("saving is paused");
   expect(await page.evaluate((k) => localStorage.getItem(k), CHARS)).toBe('[{"broken');
 });
 
 test("an item saved to Homebrew from the sheet survives a later Homebrew edit", async ({ page }) => {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("tab", { name: "Gear", exact: true }).click();
+  await page.locator(".cf-vbar").getByRole("button", { name: "Gear" }).click();
   await page.getByRole("button", { name: "+ Create a custom item" }).click();
   const form = page.locator(".cf-item-form");
   await form.getByLabel("Name").fill("Lucky Coin");

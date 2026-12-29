@@ -1,6 +1,6 @@
 // Every main screen opens without errors and fits its width.
 import { test, expect } from "@playwright/test";
-import { CHARS, PHONE, trackErrors, startHero, go, view } from "./helpers.mjs";
+import { CHARS, PHONE, trackErrors, startHero, go, view, hurt, heal } from "./helpers.mjs";
 
 const screens = (id) => [
   ["Home", "#/"],
@@ -50,45 +50,48 @@ test("phone: pinned sheet controls leave most of the screen for content", async 
   await page.waitForTimeout(300);
   const share = await page.evaluate(
     () =>
-      [".cf-vitals", ".roll-tray", ".cf-dock"]
+      [".cf-pin", ".cf-dock"]
         .map((s) => document.querySelector(s).getBoundingClientRect().height)
         .reduce((a, b) => a + b, 0) / innerHeight,
   );
   expect(share).toBeLessThan(0.3);
 });
 
-test("phone: the pinned vitals strip opens for damage and healing, then folds away", async ({ browser }) => {
+test("phone: Hurt and Heal stay pinned at the top and open a small form", async ({ browser }) => {
   const page = await (await browser.newContext(PHONE)).newPage();
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  const vitals = page.locator(".cf-vitals");
-  await expect(vitals.getByRole("button", { name: "Damage", exact: true })).toBeVisible();
   await page.mouse.wheel(0, 900);
-  await expect(vitals).toHaveClass(/stuck/);
-  await expect(vitals.getByRole("button", { name: "Damage", exact: true })).toBeHidden();
-  await vitals.getByRole("button", { name: "Damage or heal" }).click();
-  await vitals.getByPlaceholder("Amount").fill("3");
-  await vitals.getByRole("button", { name: "Damage", exact: true }).click();
-  await expect(vitals).toContainText("Took 3 damage");
-  await vitals.getByRole("button", { name: "Hide damage and healing" }).click();
-  await expect(vitals.getByRole("button", { name: "Damage", exact: true })).toBeHidden();
+  await expect.poll(() => page.locator(".cf-pin").evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(0);
+  const now = page.locator(".cf-pin .hp-now");
+  await hurt(page, 4);
+  await expect(now).toContainText("7 of 11");
+  await expect(page.locator(".hp-controls")).toHaveCount(0);
+  await heal(page, 2);
+  await expect(now).toContainText("9 of 11");
+  await heal(page, 4, "Add as Temporary");
+  await expect(now.locator(".temp-badge")).toContainText("4");
+  for (const name of ["Hurt", "Heal"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(1);
 });
 
-test("phone: the closed dice bar stays on one row after taking damage", async ({ browser }) => {
+test("phone: a roll shows a slip above the bar; tapping it opens the dice, and the choice of advantage is used once", async ({ browser }) => {
   for (const width of [320, 390]) {
     const page = await (await browser.newContext({ ...PHONE, viewport: { width, height: 664 } })).newPage();
     const id = await startHero(page);
     await go(page, `#/sheet/${id}`);
-    const vitals = page.locator(".cf-vitals");
-    await vitals.getByPlaceholder("Amount").fill("3");
-    await vitals.getByRole("button", { name: "Damage", exact: true }).click();
-    // On one row, every item overlaps every other vertically.
-    const oneRow = await page.locator(".roll-head > *").evaluateAll((els) => {
-      const r = els.map((e) => e.getBoundingClientRect()).filter((b) => b.width > 1);
-      return Math.max(...r.map((b) => b.top)) < Math.min(...r.map((b) => b.bottom));
-    });
-    expect(oneRow, `dice bar on one row at ${width}px after damage`).toBe(true);
-    expect(await page.locator(".cf-advseg").evaluate((e) => e.getBoundingClientRect().height)).toBeLessThan(45);
+    await expect(page.locator(".roll-slip, .roll-tray.open")).toHaveCount(0);
+    await page.locator(".cf-plate").first().click();
+    const slip = page.locator(".roll-slip");
+    await expect(slip).toContainText("Strength check");
+    const [sb, dt] = await page.evaluate(() => [".roll-slip", ".cf-dicebtn"].map((s) => document.querySelector(s).getBoundingClientRect()).map((r, i) => (i ? r.top : r.bottom)));
+    expect(sb, `slip clears the bar at ${width}px`).toBeLessThanOrEqual(dt + 1);
+    await slip.locator(".cf-peek").click();
+    await expect(page.locator(".roll-tray.open")).toContainText("Roll Any Dice");
+    await page.getByRole("radio", { name: "Advantage", exact: true }).click();
+    await page.getByRole("button", { name: "Close the dice" }).click();
+    await expect(page.locator(".roll-tray.open")).toHaveCount(0);
+    await page.locator(".cf-plate").first().click();
+    await expect(slip).toContainText(/advantage/i);
   }
 });
 
@@ -96,9 +99,9 @@ test("phone: tapping a term keeps its tooltip on screen", async ({ browser }) =>
   const page = await (await browser.newContext(PHONE)).newPage();
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await view(page, "Checks");
-  for (const name of ["Strength", "Wisdom", "Charisma"]) {
-    await page.locator(".cf-grp .nm2").getByText(name, { exact: true }).first().tap();
+  await view(page, "Skills");
+  for (const name of ["Athletics", "Medicine", "Survival"]) {
+    await page.locator(".cf-sk .term-btn").getByText(name, { exact: true }).first().tap();
     // The open tooltip's left and right edges, once one is showing.
     const edges = () =>
       page.evaluate(() => {
@@ -132,9 +135,9 @@ test("the sheet's Rest menu offers a short and a long rest", async ({ page }) =>
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
   await page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await expect(page.getByRole("menuitem", { name: /Short rest/ })).toBeVisible();
-  await page.getByRole("menuitem", { name: /Long rest/ }).click();
-  await expect(page.getByRole("menuitem", { name: /Long rest/ })).toHaveCount(0);
+  await expect(page.getByRole("menuitem", { name: /Short rest/i })).toBeVisible();
+  await page.getByRole("menuitem", { name: /Long rest/i }).click();
+  await expect(page.getByRole("menuitem", { name: /Long rest/i })).toHaveCount(0);
 });
 
 test("conditions list opens and closes with a clearly named toggle", async ({ page }) => {
@@ -149,19 +152,46 @@ test("conditions list opens and closes with a clearly named toggle", async ({ pa
   await expect(more).toBeVisible();
 });
 
-test("Actions are split into Attack, Bonus action and Reaction, and All actions expands the full list", async ({ page }) => {
+test("Actions shows what you can do in order, and folds remember whether they were open", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
+  await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("cfp.fold.")).forEach((k) => localStorage.removeItem(k)));
   await go(page, `#/sheet/${id}`);
-  expect(await page.locator(".cf-colact .cf-sechd h3").allInnerTexts()).toEqual(["Attack", "Bonus action", "Reaction"]);
+  expect((await page.locator(".cf-colact .cf-sechd h3").allInnerTexts()).slice(0, 6)).toEqual(["Move", "Action", "Bonus Action", "Reaction", "Uses Left Today", "Conditions"]);
   await expect(page.locator(".act-bonus")).toContainText("Second Wind");
-  await expect(page.locator(".act-reaction")).toContainText("Opportunity attack");
-  const all = page.locator(".cf-other");
-  await expect(all.locator("summary")).toContainText("Other actions: Dash, Dodge, Disengage, Help, Hide");
-  await expect(all.getByText("Grapple", { exact: true })).toBeHidden();
-  await all.getByText("All actions").click();
-  for (const a of ["Attack", "Grapple", "Shove", "Dash", "Disengage", "Dodge", "Help", "Hide", "Ready", "Search", "Use an Object"])
-    await expect(all.getByText(a, { exact: true })).toBeVisible();
+  await expect(page.locator(".act-reaction")).toContainText("Opportunity Attack");
+  const other = page.locator(".act-action .cf-fold", { has: page.getByRole("button", { name: /Something Else/ }) });
+  await expect(other.getByText("Grapple", { exact: true })).toHaveCount(0);
+  await other.getByRole("button", { name: /Something Else/ }).click();
+  for (const a of ["Grapple", "Shove", "Dash", "Disengage", "Dodge", "Help", "Hide", "Ready", "Search"])
+    await expect(other.getByText(a, { exact: true }).first()).toBeVisible();
+  await page.reload();
+  await expect(other.getByText("Grapple", { exact: true })).toBeVisible();
+});
+
+test("search finds things by their plain names and takes you there", async ({ browser }) => {
+  for (const opts of [{ viewport: { width: 1280, height: 850 } }, PHONE]) {
+    const page = await (await browser.newContext(opts)).newPage();
+    const errors = trackErrors(page);
+    const id = await startHero(page, "The Wizard");
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("cfp.fold.")).forEach((k) => localStorage.removeItem(k)));
+    await go(page, `#/sheet/${id}`);
+    const box = page.locator(".cf-find input"),
+      hits = page.locator(".cf-hits button");
+    const find = async (words, name, target) => {
+      await box.fill(words);
+      await hits.filter({ hasText: name }).first().click();
+      await expect(page.locator(target).first(), `${words} shows ${name}`).toBeInViewport();
+      await expect(page.locator(".cf-hits")).toHaveCount(0);
+    };
+    await find("sneak", "Stealth", '[data-find="k:stealth"]');
+    await find("sneak", "Hide", '[data-find^="o:Hide"]');
+    await find("fire bolt", "Fire Bolt", '[data-find^="s:"]');
+    await find("dagger", "Dagger", '[data-find^="a:"]');
+    await box.fill("zzzz");
+    await expect(page.locator(".cf-hits")).toContainText(/nothing/i);
+    expect(errors).toEqual([]);
+  }
 });
 
 const SMITE =
@@ -183,7 +213,7 @@ const reopen = async (page, id, patch) => {
 
 test("Divine Smite is listed after a paladin's weapon attacks, with a note to use it after a hit", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  const id = await startHero(page, "Champion Fighter"),
+  const id = await startHero(page, "The Fighter"),
     smite = page.locator(".cf-colact .cf-card").filter({ has: page.locator(".nm", { hasText: "Divine Smite" }) }),
     rogue = { classId: "rogue", subclassId: null, level: 3, hpRolls: [] },
     paladin = (level) => ({ classId: "paladin", subclassId: null, level, hpRolls: [] });
@@ -220,10 +250,10 @@ test("Divine Smite is listed after a paladin's weapon attacks, with a note to us
 
 test("tooltips are readable in dark mode", async ({ browser }) => {
   const page = await (await browser.newContext({ colorScheme: "dark", viewport: { width: 1280, height: 800 } })).newPage();
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await go(page, `#/sheet/${id}`);
-  await page.locator(".act-action .cf-sechd .term-btn").hover();
-  const [bg, fg] = await page.locator(".act-action .cf-sechd .tip").evaluate((t) => {
+  await page.locator(".cf-vit .term-btn").first().hover();
+  const [bg, fg] = await page.locator(".cf-vit .tip").first().evaluate((t) => {
     const cs = getComputedStyle(t);
     return [cs.backgroundColor, getComputedStyle(t.querySelector(".tip-what")).color];
   });
@@ -239,17 +269,19 @@ test("tooltips are readable in dark mode", async ({ browser }) => {
   expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThan(4.5);
 });
 
-test("the sheet lists all 18 skills grouped by ability, with a legend", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  const id = await startHero(page);
-  await page.evaluate(() => localStorage.setItem("cfp.skillFilter", "trained"));
-  await go(page, `#/sheet/${id}`);
-  await expect(page.getByRole("radiogroup", { name: "Which skills to show" })).toHaveCount(0);
-  const visible = await page.locator(".cf-colchecks .cf-sk").evaluateAll((els) => els.filter((e) => e.offsetParent).length);
-  expect(visible).toBe(18);
-  expect(await page.locator(".cf-colchecks .cf-grp .nm2").allInnerTexts()).toEqual(["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"]);
-  await expect(page.locator(".cf-legend3")).toContainText("proficient");
-  await expect(page.locator(".cf-legend3")).toContainText("expertise");
+test("the sheet lists all six saving throws and all 18 skills, trained ones marked, at every size", async ({ browser }) => {
+  for (const opts of [{ viewport: { width: 1280, height: 800 } }, PHONE]) {
+    const page = await (await browser.newContext(opts)).newPage();
+    const id = await startHero(page);
+    await go(page, `#/sheet/${id}`);
+    await view(page, "Skills");
+    await expect(page.locator(".cf-sk:visible")).toHaveCount(18);
+    await expect(page.locator(".cf-saves .cf-row1:visible")).toHaveCount(6);
+    await expect(page.locator(".cf-plate:visible")).toHaveCount(6);
+    // Medicine, Insight, Persuasion, Religion: a trained skill says so without colour.
+    await expect(page.locator(".cf-sk.p")).toHaveCount(4);
+    await expect(page.locator('.cf-sk.p .mk[title="trained"]')).toHaveCount(4);
+  }
 });
 
 test("spell slots toggle by tapping, with no Use 1 / Undo buttons", async ({ page }) => {
@@ -273,7 +305,7 @@ test("every spell has the same Cast button, on the spell's own line", async ({ p
   await page.setViewportSize({ width: 1280, height: 800 });
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await view(page, "Spells");
+  await view(page, "Actions");
   const rows = page.locator("#sec-spells .spell-row");
   const n = await rows.count();
   expect(n).toBeGreaterThan(5);
@@ -296,46 +328,41 @@ test("Notes comes before Personality, which groups traits, ideals, bonds and fla
   await page.setViewportSize({ width: 1280, height: 800 });
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await view(page, "Story");
+  await view(page, "About");
   const heads = await page.locator(".sheet-story h3").allInnerTexts();
   // The party panel (online profiles are set up on this site) sits between them.
   expect(heads.slice(0, 3)).toEqual(["Notes", "Party", "Personality"]);
   await expect(page.locator(".cf-persona h4")).toHaveText(["Traits", "Ideals", "Bonds", "Flaws"]);
-  await expect(page.locator(".cf-colact h2")).toHaveCount(0);
 });
 
-test("phone: the dock switches between the sheet's views", async ({ browser }) => {
-  const page = await (await browser.newContext({ ...PHONE, viewport: { width: 390, height: 900 } })).newPage();
-  const id = await startHero(page);
-  await go(page, `#/sheet/${id}`);
-  const dock = page.locator(".cf-dock");
-  for (const [name, sel] of [
-    ["Checks", ".cf-colchecks .cf-plates"],
-    ["Spells", "#sec-spells"],
-    ["Gear", "#sec-gear"],
-    ["Features", "#sec-features"],
-    ["Turn", ".cf-colact"],
-  ]) {
-    await dock.getByRole("tab", { name, exact: true }).click();
-    await expect(dock.locator("button.on"), `after tapping ${name}`).toHaveText(new RegExp(name));
-    await expect(page.locator(sel).first(), `${name} view`).toBeVisible();
+test("phone: one long page; the bar at the bottom jumps to each part and marks where you are", async ({ browser }) => {
+  for (const width of [320, 360, 390]) {
+    const page = await (await browser.newContext({ ...PHONE, viewport: { width, height: 700 } })).newPage();
+    const id = await startHero(page);
+    await go(page, `#/sheet/${id}`);
+    const dock = page.locator(".cf-dock");
+    for (const [name, sel] of [["Skills / Saves", ".cf-stats"], ["Gear", "#sec-gear"], ["About", ".cf-vstory"], ["Actions", ".cf-colact"]]) {
+      await dock.getByRole("button", { name, exact: true }).click();
+      await expect(dock.locator("button.on"), `after tapping ${name}`).toHaveText(name);
+      await expect
+        .poll(async () => Math.abs(await page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top - document.querySelector(".cf-pin").getBoundingClientRect().bottom, sel)), { message: `${name} sits under the hit points` })
+        .toBeLessThan(name === "Actions" ? 260 : 90);
+    }
+    // Nothing in the bar is cut off.
+    expect(await dock.locator("button").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length), `bar at ${width}px`).toBe(0);
   }
-  // Checks on a phone: no ability check buttons in the skill headings, and no empty Constitution group.
-  await dock.getByRole("tab", { name: "Checks", exact: true }).click();
-  await expect(page.locator(".cf-grpchk:visible")).toHaveCount(0);
-  await expect(page.locator(".cf-grp:visible")).toHaveCount(5);
 });
 
 test("ability plates roll a check, and Cast a Spell groups spells by what they do", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Evocation Wizard");
+  const id = await startHero(page, "The Wizard");
   await go(page, `#/sheet/${id}`);
-  const plate = page.locator(".cf-head .cf-plate[data-ab=int]");
+  const plate = page.locator(".cf-plate[data-ab=int]");
   await expect(plate).toContainText("Key");
-  await expect(page.locator(".cf-head .cf-plate em")).toHaveCount(1);
+  await expect(page.locator(".cf-plate em")).toHaveCount(1);
   await plate.click();
   await expect(page.locator(".roll-tray")).toContainText("Intelligence check");
-  const cast = page.locator(".cf-cs").first();
+  const cast = page.locator(".act-action .cf-fold", { has: page.getByRole("button", { name: /^Cast a Spell/ }) });
   await expect(cast.locator('.cf-sg[data-cat="dmg"]')).toContainText("Fire Bolt");
   await expect(cast.locator('.cf-sg[data-cat="ctl"] .sh')).toContainText("Sleep");
   await expect(cast.locator('.cf-sg[data-cat="ctl"] .rows')).toHaveCount(0);
@@ -345,32 +372,25 @@ test("ability plates roll a check, and Cast a Spell groups spells by what they d
   await expect(page.locator(".cf-res .slot-level").first()).toContainText("1 left");
 });
 
-test("short window: the resources column keeps the HP strip and scrolls to Spellcasting", async ({ browser }) => {
+test("short window: the left page stays while the right page scrolls to its end", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1400, height: 620 } });
   const errors = trackErrors(page);
   const id = await startHero(page, "Wizard");
   await go(page, `#/sheet/${id}`);
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  const hp = page.locator(".cf-colres .cf-hpmini");
-  await expect(hp).toBeVisible();
-  const trayTop = await page.locator(".roll-tray").evaluate((e) => e.getBoundingClientRect().top);
-  const box = () => page.locator(".cf-colres").evaluate((e) => e.getBoundingClientRect().toJSON());
-  await expect.poll(async () => (await box()).top).toBeGreaterThan(60);
-  expect((await box()).bottom).toBeLessThanOrEqual(trayTop);
-  await page.locator(".cf-resscroll").evaluate((e) => (e.scrollTop = e.scrollHeight));
-  const sc = await page.locator(".cf-sc").evaluate((e) => e.getBoundingClientRect().toJSON());
-  expect(sc.bottom).toBeLessThanOrEqual(trayTop);
-  expect((await hp.boundingBox()).y).toBeGreaterThan(60);
+  const right = page.locator(".cf-scroll");
+  await right.evaluate((e) => (e.scrollTop = e.scrollHeight));
+  await expect.poll(() => right.evaluate((e) => e.scrollTop)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("button", { name: "Hurt", exact: true })).toBeInViewport();
   expect(errors).toEqual([]);
   await page.close();
 });
 
-test("Concentrating sits in Spellcasting; non-casters see it in Resources only while concentrating", async ({ page }) => {
+test("Concentrating sits with the conditions; non-casters see it only while concentrating", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await expect(page.locator(".cf-sc .cf-conc")).toHaveText("Concentrating on: nothing");
-  await expect(page.locator(".cf-res .cf-conc")).toHaveCount(0);
+  await expect(page.locator("#sec-cond .cf-conc")).toHaveText("Concentrating on: nothing");
   const fid = await startHero(page, "Fighter");
   await go(page, `#/sheet/${fid}`);
   await expect(page.locator(".cf-conc")).toHaveCount(0);
@@ -382,58 +402,24 @@ test("Concentrating sits in Spellcasting; non-casters see it in Resources only w
     localStorage.setItem(k, JSON.stringify(cs));
   }, fid);
   await page.reload();
-  await expect(page.locator(".cf-res .cf-conc")).toContainText("Potion of Growth");
+  await expect(page.locator("#sec-cond .cf-conc")).toContainText("Potion of Growth");
 });
 
-test("phone: one place for damage and healing, with Temp HP in the pinned strip", async ({ browser }) => {
-  const ctx = await browser.newContext(PHONE);
-  const page = await ctx.newPage();
-  const id = await startHero(page);
-  await go(page, `#/sheet/${id}`);
-  const visible = async (name) => {
-    let n = 0;
-    for (const b of await page.getByRole("button", { name, exact: true }).all()) if (await b.isVisible()) n++;
-    return n;
-  };
-  expect(await visible("Damage")).toBe(1);
-  expect(await visible("Heal")).toBe(1);
-  expect(await visible("Temp HP")).toBe(1);
-  await page.locator(".cf-vctl input").fill("4");
-  await page.locator(".cf-vctl").getByRole("button", { name: "Temp HP" }).click();
-  await expect(page.locator(".cf-vitals .cf-vtemp")).toHaveText(" +4");
-  await ctx.close();
+test("About holds the features and then the story", async ({ browser }) => {
+  for (const opts of [{ viewport: { width: 1280, height: 900 } }, PHONE]) {
+    const page = await (await browser.newContext(opts)).newPage();
+    const id = await startHero(page);
+    await go(page, `#/sheet/${id}`);
+    await view(page, "About");
+    const tops = await page.evaluate(() => ["#sec-features", ".sheet-story"].map((s) => document.querySelector(s).getBoundingClientRect().top));
+    expect(tops[0]).toBeLessThan(tops[1]);
+  }
 });
 
-test("Features and Story are separate views on PC; the phone's Features view also holds the story", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+test("Play sheet: tap the portrait to upload one", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   const id = await startHero(page);
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
-  await expect(page.locator("#sec-features")).toBeVisible();
-  await expect(page.locator(".sheet-story")).toBeHidden();
-  await view(page, "Story");
-  await expect(page.locator(".sheet-story")).toBeVisible();
-  await expect(page.locator("#sec-features")).toHaveCount(0);
-  // The Story link beside the name opens the story.
-  await view(page, "Turn");
-  await page.getByRole("button", { name: "Story ›" }).click();
-  await expect(page.locator(".sheet-story")).toBeVisible();
-  await page.close();
-  const ph = await (await browser.newContext(PHONE)).newPage();
-  const pid = await startHero(ph);
-  await go(ph, `#/sheet/${pid}`);
-  const dock = ph.locator(".cf-dock");
-  await expect(dock.getByRole("tab")).toHaveText([/Turn/, /Checks/, /Spells/, /Gear/, /Features/]);
-  await dock.getByRole("tab", { name: "Features", exact: true }).click();
-  await expect(ph.locator("#sec-features")).toBeVisible();
-  await expect(ph.locator(".sheet-story")).toBeVisible();
-});
-
-test("Play sheet: tap the portrait to upload one; no rest buttons or second HP strip duplicated", async ({ browser }) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  const id = await startHero(page);
-  await go(page, `#/sheet/${id}`);
-  await expect(page.locator(".cf-restbar")).toHaveCount(0);
   const png = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==",
     "base64",
@@ -442,12 +428,6 @@ test("Play sheet: tap the portrait to upload one; no rest buttons or second HP s
   await expect(page.locator(".cf-head img.sheet-portrait")).toBeVisible();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("cfpublic.characters.v1"))[0].details.portrait);
   expect(saved).toMatch(/^data:image\//);
-  await page.close();
-  const ph = await (await browser.newContext(PHONE)).newPage();
-  const pid = await startHero(ph);
-  await go(ph, `#/sheet/${pid}`);
-  await ph.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await expect(ph.locator(".cf-colres .cf-hpmini")).toBeHidden();
 });
 
 test("Diviner: Portent keeps the rolled d20s until used or a long rest", async ({ page }) => {
@@ -479,13 +459,12 @@ test("quick links jump to sections; the portrait shows no Change label; Arcane R
   const ph = await (await browser.newContext(PHONE)).newPage();
   const id = await startHero(ph, "Wizard");
   await go(ph, `#/sheet/${id}`);
-  await ph.locator(".cf-dock").getByRole("tab", { name: "Features", exact: true }).click();
+  await view(ph, "About");
   const jump = ph.getByRole("navigation", { name: "Jump to section" });
-  await expect(jump.getByRole("button")).toHaveText(["Class features", "Racial traits", "Background", "Notes", "Party", "Personality", "Appearance", "Backstory"]);
-  await expect(ph.locator("#sec-f-race h4")).toHaveText("Racial traits");
+  await expect(jump.getByRole("button")).toHaveText(["Class Features", "Racial Traits", "Background", "Notes", "Party", "Personality", "Appearance", "Backstory"]);
+  await expect(ph.locator("#sec-f-race h4")).toHaveText("Racial Traits");
   await expect(ph.locator("#sec-f-race")).toContainText("Fey Ancestry");
   await expect(ph.locator("#sec-f-bg")).toContainText("Researcher");
-  await expect(ph.locator(".cf-dock .ic svg")).toHaveCount(5);
   await jump.getByRole("button", { name: "Backstory" }).click();
   await expect(ph.locator("#sec-back")).toBeInViewport();
   // A portrait that's set shows no label; an empty one still says Add photo.
@@ -497,60 +476,19 @@ test("quick links jump to sections; the portrait shows no Change label; Arcane R
   await ph.locator(".cf-head input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
   await expect(ph.locator(".cf-head img.sheet-portrait")).toBeVisible();
   await expect(ph.locator(".cf-porthint")).toHaveCount(0);
-  // In Features the header portrait grows.
-  await ph.locator(".cf-dock").getByRole("tab", { name: "Features", exact: true }).click();
-  expect(await ph.locator(".cf-head img.sheet-portrait").evaluate((e) => e.getBoundingClientRect().width)).toBeGreaterThanOrEqual(120);
-  await ph.locator(".cf-dock").getByRole("tab", { name: "Turn", exact: true }).click();
   await expect(ph.locator(".cf-res li", { hasText: "Arcane Recovery" })).toContainText("Once a day, after a short rest");
 });
 
-test("PC Features view: quick links only to the feature groups", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Wizard");
-  await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
-  const jump = page.getByRole("navigation", { name: "Jump to section" });
-  await expect(jump.getByRole("button").filter({ visible: true })).toHaveText(["Class features", "Racial traits", "Background"]);
-  await expect(page.locator(".cf-vbar .ic svg")).toHaveCount(5);
-});
-
-test("phone: the quick links pin under the HP strip and the section lands below them", async ({ browser }) => {
+test("phone: a quick link lands just below the pinned hit points", async ({ browser }) => {
   const ph = await (await browser.newContext(PHONE)).newPage();
   const id = await startHero(ph, "Wizard");
   await go(ph, `#/sheet/${id}`);
-  await ph.locator(".cf-dock").getByRole("tab", { name: "Features", exact: true }).click();
-  await ph.getByRole("navigation", { name: "Jump to section" }).getByRole("button", { name: "Racial traits" }).click();
-  await ph.waitForTimeout(800);
-  const [vb, jt, jb, ht] = await ph.evaluate(() => {
-    const r = (s) => document.querySelector(s).getBoundingClientRect();
-    return [r(".cf-vitals").bottom, r(".cf-jump").top, r(".cf-jump").bottom, r("#sec-f-race h4").top];
-  });
-  expect(jt).toBeLessThanOrEqual(vb);
-  expect(jb).toBeGreaterThan(vb);
-  expect(ht).toBeGreaterThanOrEqual(jb);
-});
-
-test("PC Features view: a large portrait sits beside the features and can be changed there", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const id = await startHero(page, "Wizard");
-  await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
-  const card = page.getByRole("complementary", { name: "Portrait" });
-  await expect(card).toContainText("Add photo");
-  const png = Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==",
-    "base64",
-  );
-  await card.locator("input[type=file]").setInputFiles({ name: "me.png", mimeType: "image/png", buffer: png });
-  const img = card.locator("img.cf-bigport");
-  await expect(img).toBeVisible();
-  const [cb, fb] = await page.evaluate(() => [
-    document.querySelector(".cf-herocard").getBoundingClientRect(),
-    document.querySelector("#sec-features").getBoundingClientRect(),
-  ].map((r) => ({ l: r.left, r: r.right, w: r.width })));
-  expect(cb.l).toBeGreaterThan(fb.r);
-  expect(cb.w).toBeGreaterThanOrEqual(240);
-  await expect(page.locator(".cf-head img.sheet-portrait")).toBeVisible();
+  await view(ph, "About");
+  await ph.getByRole("navigation", { name: "Jump to section" }).getByRole("button", { name: "Racial Traits" }).click();
+  await ph.waitForTimeout(900);
+  const [pin, head] = await ph.evaluate(() => [document.querySelector(".cf-pin").getBoundingClientRect().bottom, document.querySelector("#sec-f-race h4").getBoundingClientRect().top]);
+  expect(head).toBeGreaterThanOrEqual(pin);
+  expect(head).toBeLessThan(pin + 80);
 });
 
 test("portraits are stored at most 600px on their longest side, small enough for the cloud", async ({ page }) => {
@@ -609,7 +547,9 @@ test("max HP can be changed on the Play sheet, and set back to the calculated va
   const id = await startHero(page, "Wizard");
   await go(page, `#/sheet/${id}`);
   const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("cfpublic.characters.v1"))[0]);
-  const edit = page.getByRole("button", { name: "Change maximum HP" }).filter({ visible: true });
+  const heals = page.getByRole("button", { name: "Heal", exact: true }),
+    edit = { click: async () => ((await heals.getAttribute("aria-expanded")) === "true" || (await heals.click()), page.getByRole("button", { name: "Change maximum HP" }).click()) },
+    now = page.locator(".cf-hp .hp-now");
   const box = page.getByRole("group", { name: "Change maximum HP" });
   // Nonsense is refused.
   await edit.click();
@@ -619,31 +559,21 @@ test("max HP can be changed on the Play sheet, and set back to the calculated va
   // Raising it while at full keeps you at full.
   await box.locator("input").fill("15");
   await box.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator(".cf-band .hp-now")).toContainText("15 / 15");
+  await expect(now).toContainText("15 of 15");
   expect((await saved()).overrides.maxHp).toBe(15);
   expect((await saved()).play.hp).toBe(null);
   // Hurt to 10, then lower the maximum to 6: current HP can't sit above it.
-  await page.locator(".cf-band .hp-controls input").fill("5");
-  await page.locator(".cf-band .hp-controls").getByRole("button", { name: "Damage" }).click();
-  await expect(page.locator(".cf-band .hp-now")).toContainText("10 / 15");
+  await hurt(page, 5);
+  await expect(now).toContainText("10 of 15");
   await edit.click();
   await box.locator("input").fill("6");
   await box.locator("input").press("Enter");
-  await expect(page.locator(".cf-band .hp-now")).toContainText("6 / 6");
+  await expect(now).toContainText("6 of 6");
   // Back to the calculated value: the override goes away.
   await edit.click();
   await box.getByRole("button", { name: /Use calculated \(8\)/ }).click();
-  await expect(page.locator(".cf-band .hp-now")).toContainText("/ 8");
+  await expect(now).toContainText("of 8");
   expect((await saved()).overrides.maxHp).toBeUndefined();
-  await page.close();
-  // Phone: the button sits in the band below the pinned strip.
-  const ph = await (await browser.newContext(PHONE)).newPage();
-  const pid = await startHero(ph, "Wizard");
-  await go(ph, `#/sheet/${pid}`);
-  await ph.getByRole("button", { name: "Change maximum HP" }).filter({ visible: true }).click();
-  await ph.getByRole("group", { name: "Change maximum HP" }).locator("input").fill("12");
-  await ph.getByRole("group", { name: "Change maximum HP" }).getByRole("button", { name: "Save" }).click();
-  await expect(ph.locator(".cf-vitals .cf-vhp")).toContainText("12/12");
 });
 
 test("level up with rolled HP: type a real die roll, or let the app roll once", async ({ page }) => {
@@ -657,7 +587,7 @@ test("level up with rolled HP: type a real die roll, or let the app roll once", 
   });
   await page.reload();
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /Level up/ }).first().click();
+  await page.getByRole("button", { name: /^(Level Up|Ready for level)/ }).first().click();
   const dlg = page.getByRole("dialog");
   const finish = dlg.getByRole("button", { name: /^Level up: Wizard/ });
   const box = dlg.getByLabel("Your d6 roll");
@@ -675,7 +605,7 @@ test("level up with rolled HP: type a real die roll, or let the app roll once", 
   expect(c.hpRolls[0]).toBe(4);
   // The app's roll fills the box once; there's no reroll button.
   await dlg.getByRole("button", { name: "Later" }).click();
-  await page.getByRole("button", { name: /Level up/ }).first().click();
+  await page.getByRole("button", { name: /^(Level Up|Ready for level)/ }).first().click();
   await dlg.getByRole("button", { name: /Roll d6 for me/ }).click();
   await expect(dlg.getByLabel("Your d6 roll")).toHaveValue(/^[1-6]$/);
   await expect(dlg.getByRole("button", { name: /Roll d6|Reroll/ })).toHaveCount(0);
@@ -697,7 +627,7 @@ test("rests and 0 HP follow the rules: exhaustion, stable then hit, long rest ne
   const play = () => page.evaluate((K) => JSON.parse(localStorage.getItem(K))[0].play, K);
   const longRest = async () => {
     await page.getByRole("button", { name: "Take a short or long rest" }).click();
-    await page.getByRole("menuitem", { name: /Long rest/ }).click();
+    await page.getByRole("menuitem", { name: /Long rest/i }).click();
     await page.getByRole("dialog").getByRole("button", { name: /Finish long rest/ }).click();
   };
   // A long rest takes off one level of exhaustion.
@@ -710,8 +640,7 @@ test("rests and 0 HP follow the rules: exhaustion, stable then hit, long rest ne
   await setPlay({ hp: 0, deathSaves: { success: 3, fail: 0 } });
   await page.reload();
   await go(page, `#/sheet/${id}`);
-  await page.locator(".cf-band .hp-controls input").fill("1");
-  await page.locator(".cf-band .hp-controls").getByRole("button", { name: "Damage" }).click();
+  await hurt(page, 1);
   await expect.poll(async () => (await play()).deathSaves).toEqual({ success: 0, fail: 1 });
   // At 0 HP a long rest does nothing.
   await longRest();
@@ -747,7 +676,7 @@ test("level 20: Rage and Archdruid Wild Shape are unlimited; Sorcerous Restorati
   }
   await go(page, `#/sheet/t-sorcerer`);
   await page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await page.getByRole("menuitem", { name: /Short rest/ }).click();
+  await page.getByRole("menuitem", { name: /Short rest/i }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Finish short rest/ }).click();
   await expect
     .poll(() => page.evaluate((K) => JSON.parse(localStorage.getItem(K)).find((c) => c.id === "t-sorcerer").play.used["Sorcery Points"], K))
@@ -773,14 +702,13 @@ test("Arcane Ward: create once, absorbs damage first, recharges, Projected Ward,
   await ward.getByRole("button", { name: "Create ward" }).click();
   await expect.poll(async () => (await play()).ward).toBe(max);
   const dmg = async (n) => {
-    await page.locator(".cf-band .hp-controls input").fill(String(n));
-    await page.locator(".cf-band .hp-controls").getByRole("button", { name: "Damage" }).click();
+    await hurt(page, n);
   };
   // The ward takes the whole hit; HP stays full.
   await dmg(5);
   await expect.poll(async () => (await play()).ward).toBe(max - 5);
   const full = (await play()).hp;
-  await expect(page.locator(".cf-band")).toContainText(`${full}`);
+  await expect(page.locator(".cf-hp .hp-now")).toContainText(`${full}`);
   // More than the ward has: the rest goes to HP, and the ward stays up at 0.
   await dmg(max - 5 + 3);
   await expect.poll(async () => (await play()).ward).toBe(0);
@@ -798,7 +726,7 @@ test("Arcane Ward: create once, absorbs damage first, recharges, Projected Ward,
   expect((await play()).hp).toBe(hpBefore);
   // A long rest clears it, ready to create again.
   await page.getByRole("button", { name: "Take a short or long rest" }).click();
-  await page.getByRole("menuitem", { name: /Long rest/ }).click();
+  await page.getByRole("menuitem", { name: /Long rest/i }).click();
   await page.getByRole("dialog").getByRole("button", { name: /Finish long rest/ }).click();
   await expect(ward).toContainText("Not created yet");
   await go(page, "#/print/t-abj");

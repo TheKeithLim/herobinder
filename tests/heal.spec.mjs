@@ -7,7 +7,7 @@ const PC = { viewport: { width: 1280, height: 900 } };
 test.use(PC);
 
 async function sheet(page, edit) {
-  const id = await startHero(page, "Life Cleric");
+  const id = await startHero(page, "The Cleric");
   if (edit)
     await page.evaluate(
       ([k, id, e]) => {
@@ -25,8 +25,9 @@ async function sheet(page, edit) {
 // The latest roll, with its working (the tray opened).
 async function lastRoll(page) {
   const tray = page.getByRole("complementary", { name: "Dice roller" });
-  const show = tray.getByRole("button", { name: "Show" });
-  (await show.count()) && (await show.click());
+  await page.locator(".cf-peek, .roll-head").first().waitFor();
+  const slip = tray.locator(".cf-peek");
+  (await slip.count()) && (await slip.click());
   return tray.locator(".roll-last").first();
 }
 
@@ -70,7 +71,7 @@ test("Supreme Healing (Life 17): healing dice give their maximum, and the roll s
 });
 
 test("a cleric of another domain gets no Disciple of Life bonus", async ({ page }) => {
-  const id = await startHero(page, "Life Cleric");
+  const id = await startHero(page, "The Cleric");
   await page.evaluate(
     ([k, id]) => {
       const cs = JSON.parse(localStorage.getItem(k));

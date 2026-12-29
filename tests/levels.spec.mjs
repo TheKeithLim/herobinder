@@ -21,7 +21,7 @@ async function set(page, change) {
   await page.reload();
 }
 async function monk(page, level, chosen = [], extra = {}) {
-  const id = await startHero(page, "Champion Fighter");
+  const id = await startHero(page, "The Fighter");
   await set(page, { classId: "monk", subclassId: "four-elements", level, multiclass: [], choices: { "elemental-discipline": chosen }, ...extra });
   await go(page, `#/build/${id}/class`);
   return id;
@@ -55,7 +55,7 @@ test("leveling up opens them", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const id = await monk(page, 5, ["water-whip"]);
   await go(page, `#/sheet/${id}`);
-  await page.getByRole("button", { name: /Level up/ }).first().click();
+  await page.getByRole("button", { name: /^(Level Up$|Ready for level)/ }).first().click();
   await page.locator(".modal .btn.primary", { hasText: /^Level up/ }).click();
   await expect(chip(page, "Mist Stance")).toBeDisabled();
   await chip(page, "Gong of the Summit").click();
@@ -76,7 +76,7 @@ test("a lowered hero keeps the pick, sees why it doesn't count, and gets it back
   await expect(page.getByText(/choose -/)).toHaveCount(0);
   // It's named on the sheet, but not among the things to do.
   await go(page, `#/sheet/${id}`);
-  await view(page, "Features");
+  await view(page, "About");
   await expect(page.locator("#sec-features")).toContainText("Mist Stance");
   await expect(page.locator("#sec-features")).not.toContainText("mist-stance");
   await set(page, { level: 11 });
@@ -106,7 +106,7 @@ test("a hero saved with v1.31 is unchanged, and new disciplines are in the Actio
   await go(page, `#/sheet/${id}`);
   expect(await picks(page)).toEqual(old);
   await set(page, { choices: { "elemental-discipline": ["water-whip", "ride-the-wind", "flames-of-the-phoenix"] } });
-  await view(page, "Turn");
+  await view(page, "Actions");
   await expect(page.getByText("Ride the Wind").first()).toBeVisible();
   await expect(page.getByText(/4 ki: cast Fly on yourself/).first()).toBeAttached();
 });

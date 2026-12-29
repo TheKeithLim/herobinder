@@ -15,9 +15,14 @@ export async function storage(page, key) {
   return page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), key);
 }
 
-/** Pick a starter hero on Home; returns the new character's id. */
-export async function startHero(page, name = "Life Cleric") {
+// Keeps every fold on the Actions page open, so a test can go straight to a row.
+const FOLDS = ["attack", "cast", "feature", "other", "spells"];
+export const openFolds = (page) => page.evaluate((ids) => ids.forEach((x) => localStorage.setItem(`cfp.fold.${x}`, "1")), FOLDS);
+
+/** Pick a ready-made hero on Home ("The Cleric"); returns the new character's id. */
+export async function startHero(page, name = "The Cleric") {
   await page.goto("./");
+  await openFolds(page);
   await page.locator(".cf-starter", { hasText: name }).click();
   await page.waitForURL(/#\/build\//);
   return (await storage(page, CHARS))[0].id;
@@ -35,6 +40,7 @@ export async function seed(page, entries) {
     localStorage.clear();
     for (const [k, v] of Object.entries(e)) localStorage.setItem(k, v);
   }, entries);
+  await openFolds(page);
   await page.reload();
 }
 
@@ -74,8 +80,21 @@ export function contrastFailures(page) {
   });
 }
 
-// Opens a view of the play sheet: the tab row on wide screens, the dock on phones.
+// Opens a page of the play sheet: a side tab on wide screens, the bar at the bottom on phones.
+// Stats, saving throws and skills are always in sight on wide screens.
 export async function view(page, name) {
-  const bar = page.locator(".cf-vbar:visible, .cf-dock:visible").first();
-  await bar.getByRole("tab", { name: new RegExp(name) }).click();
+  const btn = page.locator(".cf-vbar:visible button, .cf-dock:visible button").filter({ hasText: name });
+  if (name !== "Skills" || (await btn.count())) await btn.click();
+}
+
+// Takes damage, or adds hit points, with the Hurt and Heal buttons.
+export async function hurt(page, n) {
+  await page.getByRole("button", { name: "Hurt", exact: true }).click();
+  await page.getByLabel("Amount of damage or healing").fill(String(n));
+  await page.getByRole("button", { name: "Take Damage" }).click();
+}
+export async function heal(page, n, how = "Add Hit Points") {
+  await page.getByRole("button", { name: "Heal", exact: true }).click();
+  await page.getByLabel("Amount of damage or healing").fill(String(n));
+  await page.getByRole("button", { name: how }).click();
 }
